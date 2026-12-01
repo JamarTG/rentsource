@@ -17,20 +17,17 @@ export function VerifyEmailBanner() {
         <span className="min-w-0 flex-1 truncate">
           Confirm your email<span className="hidden sm:inline"> ({user.email}) to list items and send enquiries</span>
         </span>
-        {resend.isSuccess ? (
-          <span className="shrink-0 text-subtle">Sent</span>
-        ) : (
-          <Button
-            variant="secondary"
-            size="xs"
-            onClick={() => resend.mutate()}
-            loading={resend.isPending}
-            title={resend.isError ? resend.error.message : undefined}
-            className="shrink-0"
-          >
-            {resend.isError ? 'Try again' : 'Resend'}
-          </Button>
-        )}
+        <Button
+          variant="secondary"
+          size="xs"
+          onClick={() => resend.mutate()}
+          loading={resend.isPending}
+          disabled={resend.isSuccess}
+          title={resend.isError ? resend.error.message : undefined}
+          className="shrink-0"
+        >
+          {resend.isSuccess ? 'Sent' : resend.isError ? 'Try again' : 'Resend'}
+        </Button>
       </Container>
     </div>
   );
