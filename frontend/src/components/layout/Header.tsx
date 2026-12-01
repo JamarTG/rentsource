@@ -31,7 +31,9 @@ import { Logo } from './Logo';
 
 const topLink = 'inline-flex items-center gap-1.5 lowercase hover:underline';
 
-const mobileLink = 'py-3 font-medium lowercase';
+const mobileLink = 'flex items-center gap-3 py-3 font-medium lowercase';
+
+const mobileIcon = 'size-[1.125rem] shrink-0 text-subtle';
 
 const navIcon = 'size-4 shrink-0 text-subtle';
 
@@ -330,60 +332,82 @@ export function Header() {
         <nav id="mobile-menu" className="border-t border-line md:hidden" aria-label="Mobile">
           <Container size="wide" className="flex flex-col py-2">
             <ButtonLink to="/my/listings/new" className="my-2">
+              <PlusCircleIcon className="size-4" />
               List an item
             </ButtonLink>
             <Link to="/" className={mobileLink}>
+              <SearchIcon className={mobileIcon} />
               Browse listings
             </Link>
             <Link to="/wanted" className={mobileLink}>
+              <MegaphoneIcon className={mobileIcon} />
               Wanted
             </Link>
             {user ? (
               <>
                 <Link to="/my/listings" className={mobileLink}>
+                  <ListingsIcon className={mobileIcon} />
                   My listings
                 </Link>
-                <Link to="/messages" className={`inline-flex items-center ${mobileLink}`}>
+                <Link to="/messages" className={mobileLink}>
+                  <ChatIcon className={mobileIcon} />
                   Messages
                   <CountBubble count={unreadMessages} />
                 </Link>
                 <Link to="/my/saved" className={mobileLink}>
+                  <HeartIcon className={mobileIcon} />
                   Saved
                 </Link>
-                <Link to="/my/enquiries" className={`inline-flex items-center ${mobileLink}`}>
+                <Link to="/my/enquiries" className={mobileLink}>
+                  <InboxIcon className={mobileIcon} />
                   Requests
                   <CountBubble count={newRequests} />
                 </Link>
                 <Link to="/account" className={mobileLink}>
+                  <UserIcon className={mobileIcon} />
                   Account settings
                 </Link>
                 {user.role === 'admin' && (
                   <>
                     <Link to="/admin" className={mobileLink}>
-                      Admin overview
+                      <ChartIcon className={mobileIcon} />
+                      Overview
                     </Link>
                     <Link to="/admin/listings" className={mobileLink}>
+                      <CheckIcon className={mobileIcon} />
                       Review listings
                     </Link>
+                    <Link to="/admin/reports" className={mobileLink}>
+                      <FlagIcon className={mobileIcon} />
+                      Reports
+                    </Link>
                     <Link to="/admin/users" className={mobileLink}>
+                      <UsersIcon className={mobileIcon} />
                       Users
+                    </Link>
+                    <Link to="/admin/packages" className={mobileLink}>
+                      <TagIcon className={mobileIcon} />
+                      Packages and prices
                     </Link>
                   </>
                 )}
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className={`text-left text-subtle ${mobileLink}`}
+                  className={`mt-1 border-t border-line text-left text-subtle ${mobileLink}`}
                 >
+                  <SignOutIcon className={mobileIcon} />
                   Sign out
                 </button>
               </>
             ) : (
               <>
                 <Link to="/login" className={mobileLink}>
+                  <UserIcon className={mobileIcon} />
                   Sign in
                 </Link>
                 <Link to="/register" className={mobileLink}>
+                  <PlusCircleIcon className={mobileIcon} />
                   Register
                 </Link>
               </>
