@@ -14,7 +14,7 @@ export function Footer() {
           <span className="hidden sm:inline"> · prices in JMD</span>
         </p>
         <div className="flex min-w-0 items-center gap-3">
-          <p className="hidden truncate text-sm text-ink md:block">
+          <p className="hidden truncate text-base text-ink md:block">
             Got something sitting idle? Earn from it.
           </p>
           <ButtonLink to="/my/listings/new" size="xs">
