@@ -11,13 +11,63 @@ import {
   InboxIcon,
   ListingsIcon,
   PlusCircleIcon,
+  ChartIcon,
+  CheckIcon,
   ShieldIcon,
   SignOutIcon,
+  TagIcon,
   UserIcon,
+  UsersIcon,
 } from '@/components/ui/icons';
 import { Logo } from './Logo';
 
 const topLink = 'hover:underline';
+
+const adminIcon = 'size-[1.125rem] shrink-0 text-subtle';
+
+function AdminMenu() {
+  return (
+    <DropdownMenu
+      openOnHover
+      align="right"
+      label={
+        <span className="inline-flex items-center gap-1">
+          <ShieldIcon className="size-4" />
+          Admin
+        </span>
+      }
+    >
+      {() => (
+        <ul>
+          <li>
+            <Link to="/admin" className={menuItemClass}>
+              <ChartIcon className={adminIcon} />
+              Overview
+            </Link>
+          </li>
+          <li>
+            <Link to="/admin/listings" className={menuItemClass}>
+              <CheckIcon className={adminIcon} />
+              Review listings
+            </Link>
+          </li>
+          <li>
+            <Link to="/admin/users" className={menuItemClass}>
+              <UsersIcon className={adminIcon} />
+              Users
+            </Link>
+          </li>
+          <li>
+            <Link to="/admin/packages" className={menuItemClass}>
+              <TagIcon className={adminIcon} />
+              Packages and prices
+            </Link>
+          </li>
+        </ul>
+      )}
+    </DropdownMenu>
+  );
+}
 
 function CountBubble({ count }: { count: number }) {
   if (count <= 0) return null;
@@ -126,6 +176,7 @@ export function Header() {
             <Link to="/my/listings/new" className={topLink}>
               List an item
             </Link>
+            {user?.role === 'admin' && <AdminMenu />}
             {user && (
               <>
                 <DropdownMenu
@@ -165,14 +216,6 @@ export function Header() {
                           Account settings
                         </Link>
                       </li>
-                      {user.role === 'admin' && (
-                        <li>
-                          <Link to="/admin/listings" className={menuItemClass}>
-                            <ShieldIcon className="size-[1.125rem] shrink-0 text-subtle" />
-                            Admin
-                          </Link>
-                        </li>
-                      )}
                       <li className="mt-1 border-t border-line pt-1">
                         <button
                           type="button"
@@ -246,9 +289,17 @@ export function Header() {
                   Account settings
                 </Link>
                 {user.role === 'admin' && (
-                  <Link to="/admin/listings" className="py-3 font-medium">
-                    Admin
-                  </Link>
+                  <>
+                    <Link to="/admin" className="py-3 font-medium">
+                      Admin overview
+                    </Link>
+                    <Link to="/admin/listings" className="py-3 font-medium">
+                      Review listings
+                    </Link>
+                    <Link to="/admin/users" className="py-3 font-medium">
+                      Users
+                    </Link>
+                  </>
                 )}
                 <button
                   type="button"

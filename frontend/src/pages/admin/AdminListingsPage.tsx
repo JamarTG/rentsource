@@ -11,7 +11,8 @@ import {
 import { Alert } from '@/components/ui/Alert';
 import { PillRow, PillToggle } from '@/components/ui/PillToggle';
 import { Button, ButtonLink } from '@/components/ui/Button';
-import { PageSpinner } from '@/components/ui/Spinner';
+import { PageSpinner, Spinner } from '@/components/ui/Spinner';
+import { CheckIcon, XIcon } from '@/components/ui/icons';
 import { useAdminListings, useModerate } from '@/features/admin/hooks';
 import { Pagination } from '@/features/listings/SearchFilters';
 import { PromotePanel } from '@/features/admin/PromotePanel';
@@ -39,8 +40,8 @@ export function AdminListingsPage() {
   return (
     <Container className="py-8 sm:py-10">
       <PageHeader
-        title="Listing moderation"
-        description="Approve new listings and take down anything inappropriate or misleading."
+        title="Review listings"
+        description="Approve or reject new listings, and take down anything inappropriate."
         action={
           <ButtonLink to="/admin/packages" variant="secondary">
             Packages and prices
@@ -130,8 +131,14 @@ function ModerationCard({ listing }: { listing: AdminListing }) {
           </p>
           <p className="line-clamp-3 whitespace-pre-line text-subtle">{listing.description}</p>
           <p className="text-subtle">
-            Owner: <strong className="text-ink">{listing.owner.fullName}</strong> (
-            {listing.owner.email})
+            Owner:{' '}
+            <Link
+              to={`/admin/users/${listing.owner.id}`}
+              className="font-semibold text-ink hover:underline"
+            >
+              {listing.owner.fullName}
+            </Link>{' '}
+            ({listing.owner.email})
             {listing.owner.status === 'suspended' && (
               <span className="text-danger"> · account suspended</span>
             )}
@@ -144,6 +151,22 @@ function ModerationCard({ listing }: { listing: AdminListing }) {
             <p className="text-subtle">Reason on file: {listing.moderationReason}</p>
           )}
         </div>
+        {listing.status === 'pending_review' && !mode && (
+          <div className="flex shrink-0 items-start gap-4 sm:pl-2">
+            <DecisionButton
+              label="Approve"
+              tone="approve"
+              loading={moderate.isPending}
+              onClick={() => decide({ action: 'approve' })}
+            />
+            <DecisionButton
+              label="Reject"
+              tone="reject"
+              disabled={moderate.isPending}
+              onClick={() => setMode('reject')}
+            />
+          </div>
+        )}
       </div>
 
       {moderate.error && (
@@ -158,7 +181,7 @@ function ModerationCard({ listing }: { listing: AdminListing }) {
         <div className="mt-4 space-y-2">
           <label htmlFor={`reason-${listing.id}`} className="block text-sm font-medium">
             {mode === 'reject'
-              ? 'What needs to change? (sent to the owner)'
+              ? 'Why is it rejected? Tell the owner what to change (sent to them by email)'
               : 'Why is it being taken down? (sent to the owner)'}
           </label>
           <textarea
@@ -176,7 +199,7 @@ function ModerationCard({ listing }: { listing: AdminListing }) {
               disabled={reason.trim().length < 10}
               onClick={() => decide({ action: mode, reason: reason.trim() })}
             >
-              {mode === 'reject' ? 'Send back for changes' : 'Suspend listing'}
+              {mode === 'reject' ? 'Reject listing' : 'Suspend listing'}
             </Button>
             <Button variant="ghost" onClick={() => setMode(null)}>
               Cancel
@@ -185,16 +208,6 @@ function ModerationCard({ listing }: { listing: AdminListing }) {
         </div>
       ) : (
         <div className="mt-4 flex flex-wrap gap-2">
-          {listing.status === 'pending_review' && (
-            <>
-              <Button onClick={() => decide({ action: 'approve' })} loading={moderate.isPending}>
-                Approve
-              </Button>
-              <Button variant="secondary" onClick={() => setMode('reject')}>
-                Request changes
-              </Button>
-            </>
-          )}
           {listing.status === 'suspended' && (
             <Button
               variant="secondary"
@@ -212,5 +225,46 @@ function ModerationCard({ listing }: { listing: AdminListing }) {
         </div>
       )}
     </li>
+  );
+}
+
+function DecisionButton({
+  label,
+  tone,
+  loading,
+  disabled,
+  onClick,
+}: {
+  label: string;
+  tone: 'approve' | 'reject';
+  loading?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled || loading}
+      aria-label={label}
+      className="group flex flex-col items-center gap-1 text-xs font-semibold disabled:opacity-50"
+    >
+      <span
+        className={`flex size-12 items-center justify-center rounded-full transition-colors ${
+          tone === 'approve'
+            ? 'bg-brand-600 text-white group-hover:bg-brand-700'
+            : 'border-2 border-danger bg-white text-danger group-hover:bg-danger-50'
+        }`}
+      >
+        {loading ? (
+          <Spinner className="size-5" />
+        ) : tone === 'approve' ? (
+          <CheckIcon className="size-6" />
+        ) : (
+          <XIcon className="size-6" />
+        )}
+      </span>
+      {label}
+    </button>
   );
 }

@@ -88,3 +88,6 @@ Tokens live in `src/styles/index.css`. Never use raw hex values in components.
   is always labelled with a "Test mode" tag and a "No real money is charged" alert.
 - **Requests stay off-platform**: there is no chat. A request is a simple row (item, who, date
   needed) with buttons to email or call. No status tags, message bubbles or reply tracking.
+- **Admin area**: reached from the "Admin ▾" top-bar menu (admins only): Overview, Review listings,
+  Users, Packages and prices. Listing decisions use the round ✓ (approve) / ✗ (reject) buttons.
+  Anything that bans or unbans a person goes through `ConfirmDialog` first.
