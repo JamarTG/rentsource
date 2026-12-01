@@ -79,8 +79,7 @@ export function ContactPanel({ slug, title, methods }: ContactPanelProps) {
       )}
 
       <p className="mt-4 border-t border-line pt-4 text-xs text-subtle">
-        Rentals are arranged directly with the owner. See the item before paying, and agree the
-        price and return date in writing.
+        See the item before you pay.
       </p>
     </section>
   );

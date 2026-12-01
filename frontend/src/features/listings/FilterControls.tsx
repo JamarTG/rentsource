@@ -275,7 +275,7 @@ function AvailabilityOptions({ filters, onChange, onDone }: FilterProps & { onDo
       value={filters.available ?? ''}
       options={[
         { value: '', label: 'Any availability' },
-        { value: '1', label: `${AVAILABILITY_LABELS.available} now (as marked by owner)` },
+        { value: '1', label: `${AVAILABILITY_LABELS.available} now` },
       ]}
       onSelect={(available) => {
         onChange({ available });

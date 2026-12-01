@@ -55,7 +55,7 @@ export function EnquiryForm({ slug, title }: EnquiryFormProps) {
   if (!user) return null;
 
   if (!user.emailVerified) {
-    return <ConfirmEmailNote action="send a rental request" />;
+    return <ConfirmEmailNote action="request" />;
   }
 
   if (send.isSuccess) {

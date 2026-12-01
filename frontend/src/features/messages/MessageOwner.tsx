@@ -33,7 +33,7 @@ export function MessageOwner({ slug, ownerName }: { slug: string; ownerName: str
   if (!user.emailVerified) {
     return (
       <div className="mt-5">
-        <ConfirmEmailNote action="message the owner" />
+        <ConfirmEmailNote action="message" />
       </div>
     );
   }
@@ -86,9 +86,6 @@ export function MessageOwner({ slug, ownerName }: { slug: string; ownerName: str
         <ChatIcon className="size-5" />
         Send message
       </Button>
-      <p className="mt-2 text-center text-xs text-subtle">
-        Usually the quickest way to get a reply.
-      </p>
     </form>
   );
 }
