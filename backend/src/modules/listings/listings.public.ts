@@ -13,6 +13,7 @@ import {
 import { db } from '../../db/client.js';
 import {
   categories,
+  favourites,
   listings,
   parishes,
   users,
@@ -91,6 +92,25 @@ async function withCoverPhotos(rows: SummaryRow[]): Promise<ListingSummary[]> {
       activePromotionType(promotions.get(row.id)),
     ),
   );
+}
+
+export async function favouriteListings(userId: number): Promise<ListingSummary[]> {
+  const rows = await selectSummaries()
+    .innerJoin(favourites, eq(favourites.listingId, listings.id))
+    .where(and(eq(favourites.userId, userId), publiclyVisible()))
+    .orderBy(desc(favourites.createdAt))
+    .limit(200);
+  return withCoverPhotos(rows);
+}
+
+export async function isVisibleListingId(listingId: number): Promise<boolean> {
+  const [row] = await db
+    .select({ id: listings.id })
+    .from(listings)
+    .innerJoin(users, eq(users.id, listings.ownerId))
+    .where(and(eq(listings.id, listingId), publiclyVisible()))
+    .limit(1);
+  return Boolean(row);
 }
 
 /**

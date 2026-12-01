@@ -10,3 +10,4 @@ export * from './messages.js';
 export * from './saved-searches.js';
 export * from './reports.js';
 export * from './wanted.js';
+export * from './favourites.js';

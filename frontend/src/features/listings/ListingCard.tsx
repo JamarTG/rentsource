@@ -3,6 +3,7 @@ import { formatJMD, type ListingSummary } from '@rentsource/shared';
 import { locationLabel, priceParts } from './format';
 import { CardPhotos } from './CardPhotos';
 import { PhotoLabels } from './PhotoLabels';
+import { FavouriteButton } from '@/features/favourites/FavouriteButton';
 
 export const LISTING_GRID =
   'grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-[repeat(auto-fill,minmax(15.5rem,1fr))]';
@@ -37,7 +38,12 @@ function DeliveryLine({ listing }: { listing: ListingSummary }) {
 
 const photoProps = (listing: ListingSummary) => ({
   dimmed: listing.availabilityStatus === 'unavailable',
-  overlay: <PhotoLabels featured={listing.promotion !== null} status={listing.availabilityStatus} />,
+  overlay: (
+    <>
+      <PhotoLabels featured={listing.promotion !== null} status={listing.availabilityStatus} />
+      <FavouriteButton listingId={listing.id} title={listing.title} />
+    </>
+  ),
 });
 
 export function ListingCard({ listing }: { listing: ListingSummary }) {

@@ -1,3 +1,4 @@
+import { SavedPage } from '@/pages/saved/SavedPage';
 import type { ReactNode } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router';
 import { GuestOnly, RequireAdmin, RequireAuth } from '@/features/auth/guards';
@@ -45,6 +46,7 @@ export const router = createBrowserRouter([
 
       { path: 'account', element: signedIn(<AccountPage />) },
       { path: 'my/listings', element: signedIn(<MyListingsPage />) },
+      { path: 'my/saved', element: signedIn(<SavedPage />) },
       { path: 'my/listings/new', element: signedIn(<NewListingPage />) },
       { path: 'my/listings/:id', element: signedIn(<EditListingPage />) },
       { path: 'my/listings/:id/checkout', element: signedIn(<CheckoutPage />) },

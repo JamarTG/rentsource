@@ -23,6 +23,7 @@ import { messagesRouter } from './modules/messages/messages.routes.js';
 import { reportsRouter } from './modules/reports/reports.routes.js';
 import { wantedRouter } from './modules/wanted/wanted.routes.js';
 import { savedSearchesRouter } from './modules/saved-searches/saved-searches.routes.js';
+import { favouritesRouter } from './modules/favourites/favourites.routes.js';
 
 export function createApp() {
   const app = express();
@@ -52,6 +53,7 @@ export function createApp() {
   api.use('/my/listings', myListingsRouter);
   api.use('/packages', packagesRouter);
   api.use('/my/saved-searches', savedSearchesRouter);
+  api.use('/my/favourites', favouritesRouter);
   api.use('/admin', adminRouter);
   api.use('/', checkoutRouter);
   api.use('/', messagesRouter);

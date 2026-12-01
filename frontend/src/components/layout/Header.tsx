@@ -18,6 +18,7 @@ import {
   ChartIcon,
   ChatIcon,
   FlagIcon,
+  HeartIcon,
   CheckIcon,
   ShieldIcon,
   SignOutIcon,
@@ -249,6 +250,12 @@ export function Header() {
                         </Link>
                       </li>
                       <li>
+                        <Link to="/my/saved" className={menuItemClass}>
+                          <HeartIcon className="size-[1.125rem] shrink-0 text-subtle" />
+                          Saved
+                        </Link>
+                      </li>
+                      <li>
                         <Link to="/my/enquiries" className={menuItemClass}>
                           <InboxIcon className="size-[1.125rem] shrink-0 text-subtle" />
                           <span className="flex-1">Requests</span>
@@ -339,6 +346,9 @@ export function Header() {
                 <Link to="/messages" className={`inline-flex items-center ${mobileLink}`}>
                   Messages
                   <CountBubble count={unreadMessages} />
+                </Link>
+                <Link to="/my/saved" className={mobileLink}>
+                  Saved
                 </Link>
                 <Link to="/my/enquiries" className={`inline-flex items-center ${mobileLink}`}>
                   Requests

@@ -113,6 +113,13 @@
       "when": 1796144642316,
       "tag": "0015_delivery_fee",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "5",
+      "when": 1796159752253,
+      "tag": "0016_favourites",
+      "breakpoints": true
     }
   ]
 }

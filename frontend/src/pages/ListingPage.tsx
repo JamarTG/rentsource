@@ -23,6 +23,7 @@ import { PhotoGallery } from '@/features/listings/PhotoGallery';
 import { locationLabel } from '@/features/listings/format';
 import { ApiError } from '@/lib/api';
 import { PhotoLabels } from '@/features/listings/PhotoLabels';
+import { FavouriteButton } from '@/features/favourites/FavouriteButton';
 
 export function ListingPage() {
   const { slug = '' } = useParams();
@@ -82,7 +83,16 @@ export function ListingPage() {
             photos={listing.photos}
             title={listing.title}
             overlay={
-              <PhotoLabels status={listing.availabilityStatus} className="left-3 top-3" />
+              <>
+                <PhotoLabels status={listing.availabilityStatus} className="left-3 top-3" />
+                {!listing.viewerIsOwner && !listing.isPreview && (
+                  <FavouriteButton
+                    listingId={listing.id}
+                    title={listing.title}
+                    className="right-3 top-3"
+                  />
+                )}
+              </>
             }
           />
           <ListingInfo listing={listing} />
