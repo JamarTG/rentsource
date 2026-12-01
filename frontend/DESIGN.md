@@ -34,7 +34,7 @@ Tokens live in `src/styles/index.css`. Never use raw hex values in components.
 | A button or button-looking link | `Button` / `ButtonLink` (`primary`, `secondary`, `ghost`, `danger`) | Custom `<button className="bg-…">` |
 | "Back to …" at the top of a page | `BackLink` | `← Text` links |
 | A status, category or method label | `Tag` (`neutral`, `positive`, `attention`, `critical`; `inverse` on photos) | Coloured `<span>` badges, filled colour blocks |
-| Something worth flagging on a listing photo (featured, ask for dates, unavailable) | `PhotoLabels`: small white pills with dark text and a soft shadow, top-left of the photo (Airbnb style). Unavailable listings also get a faded photo (`CardPhotos dimmed`). Never label the normal "available" state. | Coloured badges, frames or rings on cards |
+| Something worth flagging on a listing photo (featured, ask for dates, unavailable) | `PhotoLabels`: small pills with a soft shadow, top-left of the photo (Airbnb style): gold for "Featured", white with dark text for availability. Unavailable listings also get a faded photo (`CardPhotos dimmed`). Never label the normal "available" state. | Coloured badges, frames or rings on cards |
 | Delivery and "new" on cards | Plain text, as on eBay: "NEW" in small bold teal caps above the title; "Free delivery" (bold) or "+J$1,500 delivery" under the price | Pills or icons for these |
 | A message or notice in a page | `Alert` (`info`, `success`, `warning`, `error`; optional `title`) | Hand-coloured boxes |
 | A validation message under a field | `FieldError` (built into `TextField`, `SelectField`, `TextAreaField`) | `<p className="text-danger">` |

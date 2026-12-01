@@ -18,15 +18,15 @@ export function PhotoLabels({
   if (!featured && !statusLabel) return null;
   return (
     <span className={`pointer-events-none absolute flex flex-wrap gap-1.5 ${className}`}>
-      {featured && <PhotoLabel>Featured</PhotoLabel>}
+      {featured && <PhotoLabel gold>Featured</PhotoLabel>}
       {statusLabel && <PhotoLabel>{statusLabel}</PhotoLabel>}
     </span>
   );
 }
 
-function PhotoLabel({ children }: { children: string }) {
+function PhotoLabel({ children, gold = false }: { children: string; gold?: boolean }) {
   return (
-    <span className="inline-flex h-6 items-center rounded-full bg-white px-2.5 text-xs font-semibold text-ink shadow-[0_1px_4px_rgba(0,0,0,0.18)]">
+    <span className={`inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.18)] ${gold ? 'bg-gold-300 text-gold-800' : 'bg-white text-ink'}`}>
       {children}
     </span>
   );
