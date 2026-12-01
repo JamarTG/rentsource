@@ -18,7 +18,7 @@ function isNewListing(listing: ListingSummary): boolean {
 
 /**
  * Small tags above a card's title: "Sponsored" for paid placement (always disclosed) and
- * "New listing" for recent items. Renders nothing when neither applies.
+ * "New" for recent items. Renders nothing when neither applies.
  */
 function CardTags({ listing, className = '' }: { listing: ListingSummary; className?: string }) {
   const sponsored = listing.promotion !== null;
@@ -27,7 +27,7 @@ function CardTags({ listing, className = '' }: { listing: ListingSummary; classN
   return (
     <span className={`flex flex-wrap gap-1.5 ${className}`}>
       {sponsored && <Tag>Sponsored</Tag>}
-      {isNew && <Tag tone="positive">New listing</Tag>}
+      {isNew && <Tag tone="positive" caps>New</Tag>}
       <DeliveryTag available={listing.deliveryAvailable} feeCents={listing.deliveryFeeCents} />
     </span>
   );
