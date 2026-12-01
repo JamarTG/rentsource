@@ -15,6 +15,7 @@ import { PageSpinner } from '@/components/ui/Spinner';
 import { ContactPanel } from '@/features/listings/ContactPanel';
 import { useCurrentUser } from '@/features/auth/hooks';
 import { EnquiryForm } from '@/features/enquiries/EnquiryForm';
+import { MessageOwner } from '@/features/messages/MessageOwner';
 import { useListing } from '@/features/listings/hooks';
 import { ListingGrid } from '@/features/listings/ListingCard';
 import { PhotoGallery } from '@/features/listings/PhotoGallery';
@@ -91,6 +92,9 @@ export function ListingPage() {
             </p>
             <p className="mt-3 text-sm">{locationLabel(listing.area, listing.parish.name)}</p>
             <Availability listing={listing} />
+            {!listing.viewerIsOwner && !listing.isPreview && (
+              <MessageOwner slug={listing.slug} ownerName={listing.owner.displayName} />
+            )}
             <div className="mt-5 border-t border-line pt-5">
               <ContactPanel
                 slug={listing.slug}
@@ -186,16 +190,16 @@ function RequestToRent({ listing }: { listing: ListingDetail }) {
       </h2>
       {listing.viewerIsOwner ? (
         <p className="mt-2 text-sm text-subtle">
-          Requests from renters appear in{' '}
-          <Link to="/my/enquiries" className="font-semibold text-ink underline">
-            your requests
-          </Link>{' '}
-          and are emailed to you.
+          Messages and requests from renters appear in{' '}
+          <Link to="/messages" className="font-semibold text-ink underline">
+            your messages
+          </Link>
+          .
         </p>
       ) : (
         <>
           <p className="mb-4 mt-1 text-sm text-subtle">
-            Tell the owner when you need it. They'll reply to you directly.
+            Tell the owner when you need it. They'll reply in your messages.
           </p>
           <EnquiryForm slug={listing.slug} title={listing.title} />
         </>

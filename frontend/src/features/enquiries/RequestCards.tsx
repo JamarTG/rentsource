@@ -8,7 +8,7 @@ import {
   type SentEnquiry,
 } from '@rentsource/shared';
 import { ButtonLink, buttonClasses } from '@/components/ui/Button';
-import { MailSolidIcon, PhoneSolidIcon } from '@/components/ui/icons';
+import { ChatIcon, MailSolidIcon, PhoneSolidIcon } from '@/components/ui/icons';
 
 const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`;
 
@@ -62,9 +62,19 @@ export function ReceivedRow({ enquiry }: { enquiry: ReceivedEnquiry }) {
       createdAt={enquiry.createdAt}
       actions={
         <>
+          {enquiry.conversationId && (
+            <ButtonLink
+              to={`/messages/${enquiry.conversationId}`}
+              size="sm"
+              className="flex-1 sm:flex-none"
+            >
+              <ChatIcon className="size-4" />
+              Message
+            </ButtonLink>
+          )}
           <a
             href={`mailto:${renter.email}?subject=${subject}`}
-            className={buttonClasses('primary', 'sm', 'flex-1 sm:flex-none')}
+            className={buttonClasses('secondary', 'sm', 'flex-1 sm:flex-none')}
           >
             <MailSolidIcon className="size-4" />
             Email
@@ -93,12 +103,16 @@ export function SentRow({ enquiry }: { enquiry: SentEnquiry }) {
       createdAt={enquiry.createdAt}
       actions={
         <ButtonLink
-          to={`/listings/${enquiry.listing.slug}`}
-          variant="secondary"
+          to={
+            enquiry.conversationId
+              ? `/messages/${enquiry.conversationId}`
+              : `/listings/${enquiry.listing.slug}`
+          }
           size="sm"
           className="flex-1 sm:flex-none"
         >
-          Contact owner
+          <ChatIcon className="size-4" />
+          Message
         </ButtonLink>
       }
     />

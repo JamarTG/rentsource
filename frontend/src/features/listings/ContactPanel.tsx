@@ -42,7 +42,7 @@ export function ContactPanel({ slug, title, methods }: ContactPanelProps) {
   return (
     <section aria-labelledby="contact-heading">
       <h2 id="contact-heading" className="text-base font-bold">
-        Contact the owner
+        {user ? 'Other ways to reach them' : 'Contact the owner'}
       </h2>
 
       {userPending ? (
@@ -52,7 +52,7 @@ export function ContactPanel({ slug, title, methods }: ContactPanelProps) {
           <MethodChips methods={methods} />
           <ButtonLink to={`/login?next=${next}`} size="lg" className="w-full">
             <LockIcon />
-            Sign in to see contact details
+            Sign in to message the owner
           </ButtonLink>
           <p className="text-center text-sm text-subtle">
             New here?{' '}

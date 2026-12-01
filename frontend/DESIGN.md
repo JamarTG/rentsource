@@ -86,8 +86,11 @@ Tokens live in `src/styles/index.css`. Never use raw hex values in components.
 - **Payments**: prices always come from admin-managed packages (`/admin/packages`), never from
   code. Pages only show "Payment received" once the backend confirms it; the test payment page
   is always labelled with a "Test mode" tag and a "No real money is charged" alert.
-- **Requests stay off-platform**: there is no chat. A request is a simple row (item, who, date
-  needed) with buttons to email or call. No status tags, message bubbles or reply tracking.
+- **Messaging keeps people on the site**: renters and owners talk in Messages (`/messages`), one
+  chat per renter per listing. Rental requests post into that chat. Chat bubbles: mine = teal on
+  the right, theirs = `surface` on the left. "Message" is the main action wherever two people need
+  to talk (listing page, request rows); email/phone are secondary. Request rows stay simple (no
+  status tags).
 - **Admin area**: reached from the "Admin ▾" top-bar menu (admins only): Overview, Review listings,
   Users, Packages and prices. Listing decisions use the round ✓ (approve) / ✗ (reject) buttons.
   Anything that bans or unbans a person goes through `ConfirmDialog` first.

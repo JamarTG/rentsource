@@ -32,7 +32,7 @@ export function RequestsPage() {
     <Container className="py-8 sm:py-10">
       <PageHeader
         title="Requests"
-        description="Requests you've received and sent. You arrange everything with each other directly by email or phone."
+        description="Requests you've received and sent. Reply in Messages to arrange the rental."
       />
 
       {isPending && <PageSpinner />}

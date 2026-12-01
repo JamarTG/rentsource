@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link } from 'react-router';
 import {
   addDays,
   enquiryInputSchema,
@@ -16,6 +15,10 @@ import { TextField } from '@/components/ui/TextField';
 import { useCurrentUser } from '@/features/auth/hooks';
 import { applyServerErrors } from '@/lib/forms';
 import { useSendEnquiry } from './hooks';
+import { useNavigate } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { api } from '@/lib/api';
+import { messageKeys } from '@/features/messages/hooks';
 
 interface EnquiryFormProps {
   slug: string;
@@ -29,6 +32,8 @@ interface EnquiryFormProps {
 export function EnquiryForm({ slug, title }: EnquiryFormProps) {
   const { data: user } = useCurrentUser();
   const send = useSendEnquiry(slug);
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [formError, setFormError] = useState<string | null>(null);
   const today = jamaicaToday();
 
@@ -61,11 +66,8 @@ export function EnquiryForm({ slug, title }: EnquiryFormProps) {
     const { startDate, endDate } = getValues();
     return (
       <Alert tone="success" title="Request sent">
-        The owner has your request for {formatDayRange(startDate, endDate || null)} and will contact
-        you directly. We also emailed you a copy.{' '}
-        <Link to="/my/enquiries" className="font-semibold underline">
-          View your requests
-        </Link>
+        The owner has your request for {formatDayRange(startDate, endDate || null)}. Opening your
+        chat…
       </Alert>
     );
   }
@@ -73,6 +75,13 @@ export function EnquiryForm({ slug, title }: EnquiryFormProps) {
   const onSubmit = handleSubmit((values) => {
     setFormError(null);
     send.mutate(values, {
+      onSuccess: async () => {
+        const { id } = await api.get<{ id: number | null }>(
+          `/listings/${encodeURIComponent(slug)}/conversation`,
+        );
+        void queryClient.invalidateQueries({ queryKey: messageKeys.all });
+        if (id) navigate(`/messages/${id}`);
+      },
       onError: (error) =>
         setFormError(applyServerErrors(error, setError, ['startDate', 'message'])),
     });

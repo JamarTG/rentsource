@@ -6,12 +6,15 @@ import { DropdownMenu, menuItemClass } from '@/components/ui/DropdownMenu';
 import { useCurrentUser, useLogout } from '@/features/auth/hooks';
 import { useNewRequestCount } from '@/features/enquiries/hooks';
 import { NotificationBell } from '@/features/enquiries/NotificationBell';
+import { MessagesIndicator } from '@/features/messages/MessagesIndicator';
+import { useUnreadMessages } from '@/features/messages/hooks';
 import { BRAND } from '@rentsource/shared';
 import {
   InboxIcon,
   ListingsIcon,
   PlusCircleIcon,
   ChartIcon,
+  ChatIcon,
   CheckIcon,
   ShieldIcon,
   SignOutIcon,
@@ -145,6 +148,7 @@ export function Header() {
   const navigate = useNavigate();
   const location = useLocation();
   const newRequests = useNewRequestCount();
+  const { count: unreadMessages } = useUnreadMessages();
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => setMenuOpen(false), [location.pathname]);
@@ -198,6 +202,13 @@ export function Header() {
                         </Link>
                       </li>
                       <li>
+                        <Link to="/messages" className={menuItemClass}>
+                          <ChatIcon className="size-[1.125rem] shrink-0 text-subtle" />
+                          <span className="flex-1">Messages</span>
+                          <CountBubble count={unreadMessages} />
+                        </Link>
+                      </li>
+                      <li>
                         <Link to="/my/enquiries" className={menuItemClass}>
                           <InboxIcon className="size-[1.125rem] shrink-0 text-subtle" />
                           <span className="flex-1">Requests</span>
@@ -232,6 +243,7 @@ export function Header() {
                     </ul>
                   )}
                 </DropdownMenu>
+                <MessagesIndicator />
                 <NotificationBell />
               </>
             )}
@@ -280,6 +292,10 @@ export function Header() {
               <>
                 <Link to="/my/listings" className="py-3 font-medium">
                   My listings
+                </Link>
+                <Link to="/messages" className="inline-flex items-center py-3 font-medium">
+                  Messages
+                  <CountBubble count={unreadMessages} />
                 </Link>
                 <Link to="/my/enquiries" className="inline-flex items-center py-3 font-medium">
                   Requests
