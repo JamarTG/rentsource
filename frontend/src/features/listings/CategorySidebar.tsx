@@ -43,7 +43,7 @@ export function CategorySidebar({
   };
 
   return (
-    <nav aria-label="Browse by category" className="text-[0.9375rem]">
+    <nav aria-label="Browse by category" className="text-sm lowercase">
       <h2 className="mb-2 font-bold">Browse by category</h2>
       <ul>
         {parent ? (
