@@ -1,8 +1,8 @@
 import { Link } from 'react-router';
-import { DeliveryTag } from './DeliveryTag';
 import type { ListingSummary } from '@rentsource/shared';
 import { locationLabel, priceParts } from './format';
-import { Tag } from '@/components/ui/Tag';
+import { Badge } from '@/components/ui/Badge';
+import { SparkleIcon, TruckIcon } from '@/components/ui/icons';
 import { CardPhotos } from './CardPhotos';
 
 export const LISTING_GRID =
@@ -16,19 +16,23 @@ function isNewListing(listing: ListingSummary): boolean {
   return Date.now() - Date.parse(listing.publishedAt) < NEW_LISTING_DAYS * 86_400_000;
 }
 
-/**
- * Small tags above a card's title: "Sponsored" for paid placement (always disclosed) and
- * "New" for recent items. Renders nothing when neither applies.
- */
 function CardTags({ listing, className = '' }: { listing: ListingSummary; className?: string }) {
-  const sponsored = listing.promotion !== null;
+  const promoted = listing.promotion !== null;
   const isNew = isNewListing(listing);
-  if (!sponsored && !isNew && !listing.deliveryAvailable) return null;
+  if (!promoted && !isNew && !listing.deliveryAvailable) return null;
   return (
     <span className={`flex flex-wrap gap-1.5 ${className}`}>
-      {sponsored && <Tag>Sponsored</Tag>}
-      {isNew && <Tag tone="positive" caps>New</Tag>}
-      <DeliveryTag available={listing.deliveryAvailable} feeCents={listing.deliveryFeeCents} />
+      {promoted && (
+        <Badge tone="promoted" icon={<SparkleIcon className="size-3" />}>
+          Promoted
+        </Badge>
+      )}
+      {isNew && <Badge tone="new">New</Badge>}
+      {listing.deliveryAvailable && (
+        <Badge tone="feature" icon={<TruckIcon className="size-3.5" />}>
+          {listing.deliveryFeeCents === 0 ? 'Free delivery' : 'Delivery'}
+        </Badge>
+      )}
     </span>
   );
 }
@@ -39,7 +43,12 @@ export function ListingCard({ listing }: { listing: ListingSummary }) {
 
   return (
     <div className="group flex w-full flex-col">
-      <CardPhotos photos={listing.photos} href={href} title={listing.title} />
+      <CardPhotos
+        photos={listing.photos}
+        href={href}
+        title={listing.title}
+        highlight={listing.promotion !== null}
+      />
       <Link to={href} className="flex flex-1 flex-col pt-2.5">
         <CardTags listing={listing} className="mb-1" />
         <h3 className="line-clamp-2 text-[0.9375rem] leading-snug text-ink group-hover:underline">
@@ -97,6 +106,7 @@ export function ListingList({ listings }: { listings: ListingSummary[] }) {
                 photos={listing.photos}
                 href={`/listings/${listing.slug}`}
                 title={listing.title}
+                highlight={listing.promotion !== null}
                 className="w-36 shrink-0 sm:w-56"
               />
               <Link to={`/listings/${listing.slug}`} className="min-w-0 flex-1">

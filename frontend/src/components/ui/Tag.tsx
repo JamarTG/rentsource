@@ -18,17 +18,15 @@ const tones: Record<Exclude<TagTone, 'inverse'>, string> = {
 export function Tag({
   tone = 'neutral',
   icon,
-  caps = false,
   className = '',
   children,
 }: {
   tone?: TagTone;
   icon?: ReactNode;
-  caps?: boolean;
   className?: string;
   children: ReactNode;
 }) {
-  const casing = caps ? 'uppercase tracking-wide font-bold' : 'lowercase font-semibold';
+  const casing = 'lowercase font-semibold';
   if (tone === 'inverse') {
     return (
       <span

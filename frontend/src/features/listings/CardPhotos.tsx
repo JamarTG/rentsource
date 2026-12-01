@@ -7,11 +7,13 @@ export function CardPhotos({
   photos,
   href,
   title,
+  highlight = false,
   className = '',
 }: {
   photos: ListingPhoto[];
   href: string;
   title: string;
+  highlight?: boolean;
   className?: string;
 }) {
   const [index, setIndex] = useState(0);
@@ -34,7 +36,9 @@ export function CardPhotos({
 
   return (
     <div className={className}>
-      <div className="group/photos relative aspect-[4/3] overflow-hidden rounded-xl bg-surface">
+      <div
+        className={`group/photos relative aspect-[4/3] overflow-hidden rounded-xl bg-surface ${highlight ? 'ring-2 ring-accent-400 ring-offset-2' : ''}`}
+      >
         <Link to={href} tabIndex={-1} aria-hidden="true" className="block size-full">
           {current ? (
             <img
