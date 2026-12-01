@@ -8,7 +8,7 @@ import {
   requireAuth,
   requireVerifiedEmail,
 } from '../../middleware/auth.js';
-import { enquiryLimiter, messageLimiter } from '../../middleware/rateLimit.js';
+import { messageLimiter, wantedLimiter } from '../../middleware/rateLimit.js';
 import { conversationForWanted, startWantedReply } from '../messages/messages.service.js';
 import * as wanted from './wanted.service.js';
 
@@ -53,7 +53,7 @@ wantedRouter.post(
   '/my/wanted',
   requireAuth,
   requireVerifiedEmail,
-  enquiryLimiter,
+  wantedLimiter,
   async (req, res) => {
     const data = parseInput(wantedInputSchema, req.body);
     res.status(201).json({ post: await wanted.createWanted(currentUser(req), data) });

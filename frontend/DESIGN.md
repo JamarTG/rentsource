@@ -94,3 +94,9 @@ Tokens live in `src/styles/index.css`. Never use raw hex values in components.
 - **Admin area**: reached from the "Admin ▾" top-bar menu (admins only): Overview, Review listings,
   Users, Packages and prices. Listing decisions use the round ✓ (approve) / ✗ (reject) buttons.
   Anything that bans or unbans a person goes through `ConfirmDialog` first.
+- **Saved searches** live in the header search bar: the bookmark saves the current search, and
+  focusing the bar lists saved searches (bell = email alerts, × = delete). No separate page.
+- **Parish**: the top-bar location picker remembers the user's parish and browse opens there.
+- **Handover**: "Pick up / meet up" and "Delivery" (optional fee; 0 = free). Cards show a
+  "Delivery" / "Free delivery" tag.
+- **Copy**: keep text minimal. If a word isn't needed, leave it out.

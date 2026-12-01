@@ -53,3 +53,7 @@ export const messageLimiter = limiter(
   120,
   'You are sending messages too quickly. Please wait a moment.',
 );
+
+export const reportLimiter = limiter(60, 20, 'Too many reports. Please try again later.');
+
+export const wantedLimiter = limiter(60, 10, 'Too many posts. Please try again later.');
