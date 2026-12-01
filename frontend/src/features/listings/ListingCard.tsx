@@ -1,10 +1,8 @@
 import { Link } from 'react-router';
-import type { ListingSummary } from '@rentsource/shared';
+import { formatJMD, type ListingSummary } from '@rentsource/shared';
 import { locationLabel, priceParts } from './format';
-import { Badge } from '@/components/ui/Badge';
-import { SparkleIcon, TruckIcon } from '@/components/ui/icons';
 import { CardPhotos } from './CardPhotos';
-import { AvailabilityBadge } from './AvailabilityBadge';
+import { PhotoLabels } from './PhotoLabels';
 
 export const LISTING_GRID =
   'grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-[repeat(auto-fill,minmax(15.5rem,1fr))]';
@@ -17,26 +15,30 @@ function isNewListing(listing: ListingSummary): boolean {
   return Date.now() - Date.parse(listing.publishedAt) < NEW_LISTING_DAYS * 86_400_000;
 }
 
-function CardTags({ listing, className = '' }: { listing: ListingSummary; className?: string }) {
-  const promoted = listing.promotion !== null;
-  const isNew = isNewListing(listing);
-  if (!promoted && !isNew && !listing.deliveryAvailable) return null;
+function NewLabel({ listing }: { listing: ListingSummary }) {
+  if (!isNewListing(listing)) return null;
   return (
-    <span className={`flex flex-wrap gap-1.5 ${className}`}>
-      {promoted && (
-        <Badge tone="promoted" icon={<SparkleIcon className="size-3" />}>
-          Promoted
-        </Badge>
-      )}
-      {isNew && <Badge tone="new">New</Badge>}
-      {listing.deliveryAvailable && (
-        <Badge tone="feature" icon={<TruckIcon className="size-3.5" />}>
-          {listing.deliveryFeeCents === 0 ? 'Free delivery' : 'Delivery'}
-        </Badge>
-      )}
+    <span className="mb-0.5 text-[0.6875rem] font-bold uppercase tracking-wide text-brand-700">
+      New
     </span>
   );
 }
+
+function DeliveryLine({ listing }: { listing: ListingSummary }) {
+  if (!listing.deliveryAvailable) return null;
+  const fee = listing.deliveryFeeCents;
+  if (fee === 0) return <p className="text-[0.8125rem] font-semibold text-ink">Free delivery</p>;
+  return (
+    <p className="text-[0.8125rem] text-subtle">
+      {fee === null ? 'Delivery available' : `+${formatJMD(fee)} delivery`}
+    </p>
+  );
+}
+
+const photoProps = (listing: ListingSummary) => ({
+  dimmed: listing.availabilityStatus === 'unavailable',
+  overlay: <PhotoLabels featured={listing.promotion !== null} status={listing.availabilityStatus} />,
+});
 
 export function ListingCard({ listing }: { listing: ListingSummary }) {
   const price = priceParts(listing.priceCents, listing.pricePeriod);
@@ -48,17 +50,17 @@ export function ListingCard({ listing }: { listing: ListingSummary }) {
         photos={listing.photos}
         href={href}
         title={listing.title}
-        highlight={listing.promotion !== null}
-        overlay={<AvailabilityBadge status={listing.availabilityStatus} />}
+        {...photoProps(listing)}
       />
       <Link to={href} className="flex flex-1 flex-col pt-2.5">
-        <CardTags listing={listing} className="mb-1" />
+        <NewLabel listing={listing} />
         <h3 className="line-clamp-2 text-[0.9375rem] leading-snug text-ink group-hover:underline">
           {listing.title}
         </h3>
         <p className="mt-1 text-lg font-bold leading-tight">
           {price.amount} <span className="text-sm font-medium text-subtle">{price.period}</span>
         </p>
+        <DeliveryLine listing={listing} />
         <p className="mt-0.5 text-[0.8125rem] text-subtle">
           {locationLabel(listing.area, listing.parish.name)}
         </p>
@@ -108,12 +110,11 @@ export function ListingList({ listings }: { listings: ListingSummary[] }) {
                 photos={listing.photos}
                 href={`/listings/${listing.slug}`}
                 title={listing.title}
-                highlight={listing.promotion !== null}
-                overlay={<AvailabilityBadge status={listing.availabilityStatus} />}
+                {...photoProps(listing)}
                 className="w-36 shrink-0 sm:w-56"
               />
               <Link to={`/listings/${listing.slug}`} className="min-w-0 flex-1">
-                <CardTags listing={listing} className="mb-1.5" />
+                <NewLabel listing={listing} />
                 <h3 className="line-clamp-2 text-base font-medium group-hover:underline sm:text-lg">
                   {listing.title}
                 </h3>
@@ -124,6 +125,7 @@ export function ListingList({ listings }: { listings: ListingSummary[] }) {
                   {price.amount}{' '}
                   <span className="text-sm font-normal text-subtle">{price.period}</span>
                 </p>
+                <DeliveryLine listing={listing} />
               </Link>
             </div>
           </li>

@@ -7,7 +7,7 @@ import { useMyListings } from '@/features/my-listings/hooks';
 import { PromotionBadges } from '@/features/my-listings/PromotionBadges';
 import { StatusBadge } from '@/features/my-listings/StatusBadge';
 import { AvailabilitySwitch } from '@/features/my-listings/AvailabilitySwitch';
-import { AvailabilityBadge } from '@/features/listings/AvailabilityBadge';
+import { PhotoLabels } from '@/features/listings/PhotoLabels';
 import { Container } from '@/components/ui/Container';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { CardPhotos } from '@/features/listings/CardPhotos';
@@ -88,7 +88,8 @@ function MyListingCard({ listing }: { listing: OwnerListing }) {
         photos={listing.photos}
         href={href}
         title={listing.title}
-        overlay={<AvailabilityBadge status={listing.availabilityStatus} />}
+        dimmed={listing.availabilityStatus === 'unavailable'}
+        overlay={<PhotoLabels status={listing.availabilityStatus} />}
       />
       <Link to={href} className="flex flex-1 flex-col pt-2.5">
         <span className="mb-1 flex flex-wrap gap-1.5">

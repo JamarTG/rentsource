@@ -22,8 +22,7 @@ import { ListingGrid } from '@/features/listings/ListingCard';
 import { PhotoGallery } from '@/features/listings/PhotoGallery';
 import { locationLabel } from '@/features/listings/format';
 import { ApiError } from '@/lib/api';
-import { TruckIcon } from '@/components/ui/icons';
-import { AvailabilityBadge } from '@/features/listings/AvailabilityBadge';
+import { PhotoLabels } from '@/features/listings/PhotoLabels';
 
 export function ListingPage() {
   const { slug = '' } = useParams();
@@ -83,7 +82,7 @@ export function ListingPage() {
             photos={listing.photos}
             title={listing.title}
             overlay={
-              <AvailabilityBadge status={listing.availabilityStatus} className="left-3 top-3" />
+              <PhotoLabels status={listing.availabilityStatus} className="left-3 top-3" />
             }
           />
           <ListingInfo listing={listing} />
@@ -100,8 +99,7 @@ export function ListingPage() {
             </p>
             <p className="mt-3 text-sm">{locationLabel(listing.area, listing.parish.name)}</p>
             {listing.deliveryAvailable && (
-              <p className="mt-2 flex items-center gap-2 text-sm font-medium">
-                <TruckIcon className="size-4 shrink-0 text-brand-600" />
+              <p className="mt-1 text-sm">
                 {deliveryLabel(listing.deliveryFeeCents)}
               </p>
             )}

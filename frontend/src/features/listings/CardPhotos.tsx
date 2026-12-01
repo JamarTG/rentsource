@@ -7,14 +7,14 @@ export function CardPhotos({
   photos,
   href,
   title,
-  highlight = false,
+  dimmed = false,
   overlay,
   className = '',
 }: {
   photos: ListingPhoto[];
   href: string;
   title: string;
-  highlight?: boolean;
+  dimmed?: boolean;
   overlay?: ReactNode;
   className?: string;
 }) {
@@ -39,7 +39,7 @@ export function CardPhotos({
   return (
     <div className={className}>
       <div
-        className={`group/photos relative aspect-[4/3] overflow-hidden rounded-xl bg-surface ${highlight ? 'ring-2 ring-accent-400 ring-offset-2' : ''}`}
+        className="group/photos relative aspect-[4/3] overflow-hidden rounded-xl bg-surface"
       >
         <Link to={href} tabIndex={-1} aria-hidden="true" className="block size-full">
           {current ? (
@@ -48,7 +48,7 @@ export function CardPhotos({
               alt=""
               loading="lazy"
               decoding="async"
-              className="size-full object-cover"
+              className={`size-full object-cover ${dimmed ? 'opacity-55' : ''}`}
             />
           ) : (
             <span className="flex size-full items-center justify-center text-sm text-muted">
