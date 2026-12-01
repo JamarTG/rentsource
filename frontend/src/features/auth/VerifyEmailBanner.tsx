@@ -11,24 +11,24 @@ export function VerifyEmailBanner() {
 
   return (
     <div className="border-b border-line bg-surface text-sm" role="status">
-      <Container size="wide" className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
-        <MailIcon className="size-5 shrink-0 text-brand-600" />
-        <span>
-          Confirm your email (<strong>{user.email}</strong>) to list items and send enquiries.
+      <Container size="wide" className="flex items-center gap-2 py-2">
+        <MailIcon className="size-4 shrink-0 text-brand-600" />
+        <span className="min-w-0 flex-1 truncate">
+          Confirm your email<span className="hidden sm:inline"> ({user.email}) to list items and send enquiries</span>
         </span>
         {resend.isSuccess ? (
-          <span className="font-semibold">New link sent. Check your inbox.</span>
+          <span className="shrink-0 text-subtle">Sent</span>
         ) : (
           <button
             type="button"
             onClick={() => resend.mutate()}
             disabled={resend.isPending}
-            className="font-semibold underline underline-offset-2 disabled:opacity-60"
+            title={resend.isError ? resend.error.message : undefined}
+            className="shrink-0 whitespace-nowrap font-semibold text-brand-700 hover:text-brand-800 disabled:opacity-60"
           >
-            {resend.isPending ? 'Sending…' : 'Resend link'}
+            {resend.isPending ? 'Sending…' : resend.isError ? 'Try again' : 'Resend'}
           </button>
         )}
-        {resend.isError && <span className="text-danger">{resend.error.message}</span>}
       </Container>
     </div>
   );
