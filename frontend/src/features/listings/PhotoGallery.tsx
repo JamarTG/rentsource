@@ -43,7 +43,7 @@ export function PhotoGallery({
           alt={`${title}, photo ${index + 1} of ${photos.length}`}
           width={current.width}
           height={current.height}
-          className="mx-auto aspect-[4/3] w-full object-contain"
+          className="mx-auto aspect-[4/3] max-h-[min(34rem,65vh)] w-full object-contain"
         />
         {overlay}
         {photos.length > 1 && (
