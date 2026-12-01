@@ -4,15 +4,22 @@ import { BRAND, type ContactMethod } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
-import { CheckIcon, LockIcon, MailIcon, PhoneIcon, WhatsAppIcon } from '@/components/ui/icons';
+import {
+  CheckIcon,
+  CopyIcon,
+  LockIcon,
+  MailSolidIcon,
+  PhoneSolidIcon,
+  WhatsAppIcon,
+} from '@/components/ui/icons';
 import { useCurrentUser } from '@/features/auth/hooks';
 import { useListingContact } from './hooks';
 import { Tag } from '@/components/ui/Tag';
 
 const METHOD_INFO: Record<ContactMethod, { label: string; icon: ReactNode }> = {
   whatsapp: { label: 'WhatsApp', icon: <WhatsAppIcon className="size-3" /> },
-  phone: { label: 'Phone', icon: <PhoneIcon className="size-3" /> },
-  email: { label: 'Email', icon: <MailIcon className="size-3" /> },
+  phone: { label: 'Phone', icon: <PhoneSolidIcon className="size-3" /> },
+  email: { label: 'Email', icon: <MailSolidIcon className="size-3" /> },
 };
 
 interface ContactPanelProps {
@@ -137,36 +144,52 @@ function ContactOptions({
       <ul className="divide-y divide-line rounded-xl border border-line bg-white">
         {whatsappNumber && whatsappLink && (
           <ContactRow
-            icon={<WhatsAppIcon className="size-[1.125rem]" />}
+            icon={<WhatsAppIcon className="size-6" />}
             label="WhatsApp"
             value={whatsappNumber}
             valueHref={whatsappLink}
             actions={[
-              { kind: 'link', href: whatsappLink, label: 'Chat', external: true },
+              {
+                kind: 'link',
+                href: whatsappLink,
+                label: 'Chat',
+                icon: <WhatsAppIcon className="size-4" />,
+                external: true,
+              },
               { kind: 'copy', label: 'Copy WhatsApp number' },
             ]}
           />
         )}
         {phone && (
           <ContactRow
-            icon={<PhoneIcon className="size-5" />}
+            icon={<PhoneSolidIcon className="size-6" />}
             label="Phone"
             value={phone}
             valueHref={telHref(phone)}
             actions={[
-              { kind: 'link', href: telHref(phone), label: 'Call' },
+              {
+                kind: 'link',
+                href: telHref(phone),
+                label: 'Call',
+                icon: <PhoneSolidIcon className="size-4" />,
+              },
               { kind: 'copy', label: 'Copy phone number' },
             ]}
           />
         )}
         {email && mailLink && (
           <ContactRow
-            icon={<MailIcon className="size-5" />}
+            icon={<MailSolidIcon className="size-6" />}
             label="Email"
             value={email}
             actions={[
+              {
+                kind: 'link',
+                href: mailLink,
+                label: 'Email',
+                icon: <MailSolidIcon className="size-4" />,
+              },
               { kind: 'copy', label: 'Copy email address' },
-              { kind: 'link', href: mailLink, label: 'Email' },
             ]}
           />
         )}
@@ -176,11 +199,11 @@ function ContactOptions({
 }
 
 type RowAction =
-  | { kind: 'link'; href: string; label: string; external?: boolean }
+  | { kind: 'link'; href: string; label: string; icon: ReactNode; external?: boolean }
   | { kind: 'copy'; label: string };
 
 const actionPill =
-  'inline-flex h-8 items-center gap-1 rounded-full border border-ink/50 px-3 text-sm font-semibold hover:border-ink hover:bg-surface';
+  'inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-ink/50 px-3 text-sm font-semibold hover:border-ink hover:bg-surface';
 
 /**
  * One way to reach the owner: icon, label, the number/address (tappable when `valueHref`
@@ -200,28 +223,25 @@ function ContactRow({
   actions: RowAction[];
 }) {
   return (
-    <li className="flex items-center gap-3 px-3 py-3">
-      {/* Every icon sits in the same 36px badge at the same 20px size. */}
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface text-ink">
-        <span className="flex size-5 items-center justify-center">{icon}</span>
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-xs text-subtle">{label}</p>
-        {valueHref ? (
-          <a
-            href={valueHref}
-            className="block truncate text-sm font-semibold hover:underline"
-            title={value}
-          >
-            {value}
-          </a>
-        ) : (
-          <p className="truncate text-sm font-semibold" title={value}>
-            {value}
-          </p>
-        )}
+    <li className="px-4 py-4">
+      <div className="flex items-center gap-3">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+          {icon}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-medium uppercase tracking-wide text-subtle">{label}</p>
+          {valueHref ? (
+            <a href={valueHref} className="block break-words font-semibold hover:underline">
+              <WrappableValue value={value} />
+            </a>
+          ) : (
+            <p className="break-words font-semibold">
+              <WrappableValue value={value} />
+            </p>
+          )}
+        </div>
       </div>
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="mt-3 flex gap-2">
         {actions.map((action) =>
           action.kind === 'copy' ? (
             <CopyButton key="copy" value={value} label={action.label} />
@@ -232,12 +252,25 @@ function ContactRow({
               {...(action.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
               className={actionPill}
             >
+              {action.icon}
               {action.label}
             </a>
           ),
         )}
       </div>
     </li>
+  );
+}
+
+function WrappableValue({ value }: { value: string }) {
+  const at = value.indexOf('@');
+  if (at < 0) return <>{value}</>;
+  return (
+    <>
+      {value.slice(0, at)}
+      <wbr />
+      {value.slice(at)}
+    </>
   );
 }
 
@@ -272,7 +305,10 @@ function CopyButton({ value, label }: { value: string; label: string }) {
           Copied
         </>
       ) : (
-        'Copy'
+        <>
+          <CopyIcon className="size-4" />
+          Copy
+        </>
       )}
       <span className="sr-only" aria-live="polite">
         {copied ? 'Copied to clipboard' : ''}
