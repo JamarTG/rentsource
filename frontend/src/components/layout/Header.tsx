@@ -13,6 +13,7 @@ import {
   InboxIcon,
   ListingsIcon,
   PlusCircleIcon,
+  BookmarkIcon,
   ChartIcon,
   ChatIcon,
   CheckIcon,
@@ -216,6 +217,12 @@ export function Header() {
                         </Link>
                       </li>
                       <li>
+                        <Link to="/my/saved-searches" className={menuItemClass}>
+                          <BookmarkIcon className="size-[1.125rem] shrink-0 text-subtle" />
+                          Saved searches
+                        </Link>
+                      </li>
+                      <li>
                         <Link to="/my/listings/new" className={menuItemClass}>
                           <PlusCircleIcon className="size-[1.125rem] shrink-0 text-subtle" />
                           List an item
@@ -300,6 +307,9 @@ export function Header() {
                 <Link to="/my/enquiries" className="inline-flex items-center py-3 font-medium">
                   Requests
                   <CountBubble count={newRequests} />
+                </Link>
+                <Link to="/my/saved-searches" className="py-3 font-medium">
+                  Saved searches
                 </Link>
                 <Link to="/account" className="py-3 font-medium">
                   Account settings

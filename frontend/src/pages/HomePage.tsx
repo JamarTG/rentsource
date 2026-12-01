@@ -16,6 +16,7 @@ import { useListingSearch } from '@/features/listings/hooks';
 import { ListingGrid, ListingGridSkeleton, ListingList } from '@/features/listings/ListingCard';
 import { FilterDrawer, Pagination } from '@/features/listings/SearchFilters';
 import { useSearchFilters } from '@/features/listings/useSearchFilters';
+import { SaveSearchButton } from '@/features/saved-searches/SaveSearchButton';
 
 const VIEW_KEY = 'rentsource:view';
 
@@ -106,6 +107,7 @@ export function HomePage() {
               )}
             </p>
             <div className="flex items-center gap-4">
+              <SaveSearchButton filters={filters} />
               <SortControl
                 value={filters.sort}
                 hasQuery={Boolean(filters.q)}

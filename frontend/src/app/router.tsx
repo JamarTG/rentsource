@@ -20,6 +20,7 @@ import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage';
 import { VerifyEmailPage } from '@/pages/auth/VerifyEmailPage';
 import { RequestsPage } from '@/pages/enquiries/RequestsPage';
 import { MessagesPage } from '@/pages/messages/MessagesPage';
+import { SavedSearchesPage } from '@/pages/saved-searches/SavedSearchesPage';
 import { EditListingPage } from '@/pages/my-listings/EditListingPage';
 import { MyListingsPage } from '@/pages/my-listings/MyListingsPage';
 import { NewListingPage } from '@/pages/my-listings/NewListingPage';
@@ -44,6 +45,7 @@ export const router = createBrowserRouter([
       { path: 'checkout/test/:reference', element: signedIn(<TestPaymentPage />) },
       { path: 'checkout/orders/:id', element: signedIn(<OrderStatusPage />) },
       { path: 'my/enquiries', element: signedIn(<RequestsPage />) },
+      { path: 'my/saved-searches', element: signedIn(<SavedSearchesPage />) },
       { path: 'messages', element: signedIn(<MessagesPage />), handle: { fullHeight: true } },
       { path: 'messages/:id', element: signedIn(<MessagesPage />), handle: { fullHeight: true } },
       { path: 'my/enquiries/sent', element: <Navigate to="/my/enquiries" replace /> },
