@@ -15,8 +15,9 @@ function useHashScroll() {
 
 /**
  * Routes with `handle: { fullHeight: true }` fill the screen on desktop and scroll inside
- * their own panes (the page itself doesn't scroll, so it never changes size). They render
- * the footer at the end of their scroll area; on phones the page scrolls normally.
+ * their own panes (the page itself doesn't scroll, so it never changes size).
+ * The footer is always the last thing on the page: pinned under the panes on those routes,
+ * and pushed to the bottom of the screen on short pages.
  */
 function useFullHeight(): boolean {
   return useMatches().some(
@@ -40,13 +41,7 @@ export function RootLayout() {
       <main id="main" className={`flex-1 ${fullHeight ? 'lg:min-h-0' : ''}`}>
         <Outlet />
       </main>
-      {fullHeight ? (
-        <div className="lg:hidden">
-          <Footer />
-        </div>
-      ) : (
-        <Footer />
-      )}
+      <Footer />
       <ScrollRestoration />
     </div>
   );

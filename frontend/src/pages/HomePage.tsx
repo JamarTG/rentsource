@@ -3,7 +3,6 @@ import { BRAND } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
-import { Footer } from '@/components/layout/Footer';
 import { CategorySidebar } from '@/features/listings/CategorySidebar';
 import {
   AllFilters,
@@ -163,10 +162,6 @@ export function HomePage() {
                 List an item
               </ButtonLink>
             </section>
-            {/* On desktop the page doesn't scroll, so the footer lives at the end of the results. */}
-            <div className="mt-10 hidden lg:block">
-              <Footer />
-            </div>
           </div>
         </div>
       </div>
