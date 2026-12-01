@@ -76,12 +76,3 @@ export function deliveryLabel(feeCents: number | null): string {
 }
 
 export const NEW_LISTING_DAYS = 3;
-
-export const HANDOVER_FILTERS = ['delivery', 'free_delivery', 'pickup'] as const;
-export type HandoverFilter = (typeof HANDOVER_FILTERS)[number];
-
-export const HANDOVER_FILTER_LABELS: Record<HandoverFilter, string> = {
-  delivery: 'Delivery',
-  free_delivery: 'Free delivery',
-  pickup: 'Pick up / meet up',
-};

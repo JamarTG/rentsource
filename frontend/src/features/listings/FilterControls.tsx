@@ -1,12 +1,9 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
   AVAILABILITY_LABELS,
-  HANDOVER_FILTER_LABELS,
-  HANDOVER_FILTERS,
   NEW_LISTING_DAYS,
   PRICE_PERIOD_LABELS,
   PRICE_PERIODS,
-  type HandoverFilter,
 } from '@rentsource/shared';
 import { Button, pressable } from '@/components/ui/Button';
 import { PillToggle } from '@/components/ui/PillToggle';
@@ -72,7 +69,7 @@ function RadioList({
     <ul className="space-y-0.5">
       {options.map((option) => (
         <li key={option.value || 'any'}>
-          <label className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-surface">
+          <label className="flex cursor-pointer items-center gap-3 px-2 py-1.5 hover:bg-surface">
             <input
               type="radio"
               name={name}
@@ -277,58 +274,63 @@ function PeriodOptions({ filters, onChange, onDone }: FilterProps & { onDone?: (
   );
 }
 
-function AvailabilityOptions({ filters, onChange, onDone }: FilterProps & { onDone?: () => void }) {
+function CheckboxList({
+  options,
+}: {
+  options: { label: string; checked: boolean; onToggle: (checked: boolean) => void }[];
+}) {
   return (
-    <RadioList
-      name="available"
-      value={filters.available ?? ''}
+    <ul className="space-y-0.5">
+      {options.map((option) => (
+        <li key={option.label}>
+          <label className="flex cursor-pointer items-center gap-3 px-2 py-1.5 hover:bg-surface">
+            <input
+              type="checkbox"
+              checked={option.checked}
+              onChange={(e) => option.onToggle(e.target.checked)}
+              className="size-[1.125rem] accent-ink"
+            />
+            <span className="text-sm">{option.label}</span>
+          </label>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function DeliveryOptions({ filters, onChange }: FilterProps) {
+  return (
+    <CheckboxList
       options={[
-        { value: '', label: 'Any availability' },
-        { value: '1', label: `${AVAILABILITY_LABELS.available} now` },
+        {
+          label: 'Delivery',
+          checked: Boolean(filters.delivery),
+          onToggle: (on) => onChange({ delivery: on ? '1' : '' }),
+        },
+        {
+          label: 'Free delivery',
+          checked: filters.delivery === 'free',
+          onToggle: (on) => onChange({ delivery: on ? 'free' : '1' }),
+        },
+        {
+          label: 'Pick up / meet up',
+          checked: Boolean(filters.pickup),
+          onToggle: (on) => onChange({ pickup: on ? '1' : '' }),
+        },
       ]}
-      onSelect={(available) => {
-        onChange({ available });
-        onDone?.();
-      }}
     />
   );
 }
 
-function HandoverOptions({ filters, onChange, onDone }: FilterProps & { onDone?: () => void }) {
-  return (
-    <RadioList
-      name="handover"
-      value={filters.handover ?? ''}
-      options={[
-        { value: '', label: 'Any' },
-        ...HANDOVER_FILTERS.map((h) => ({ value: h, label: HANDOVER_FILTER_LABELS[h] })),
-      ]}
-      onSelect={(handover) => {
-        onChange({ handover });
-        onDone?.();
-      }}
-    />
-  );
+function deliveryLabel(filters: Filters): string | null {
+  const parts = [
+    filters.delivery === 'free' ? 'free delivery' : filters.delivery ? 'delivery' : null,
+    filters.pickup ? 'pick up' : null,
+  ].filter(Boolean);
+  return parts.length ? parts.join(' + ') : null;
 }
 
-function NewOptions({ filters, onChange }: FilterProps) {
-  return (
-    <RadioList
-      name="new"
-      value={filters.new ?? ''}
-      options={[
-        { value: '', label: 'Any time' },
-        { value: '1', label: `Listed in the last ${NEW_LISTING_DAYS} days` },
-      ]}
-      onSelect={(value) => onChange({ new: value })}
-    />
-  );
-}
-
-const handoverLabel = (value: string | undefined) =>
-  value && value in HANDOVER_FILTER_LABELS
-    ? HANDOVER_FILTER_LABELS[value as HandoverFilter]
-    : null;
+const availableLabel = `${AVAILABILITY_LABELS.available} now`;
 
 export function FilterPills({
   filters,
@@ -356,16 +358,19 @@ export function FilterPills({
         </FilterPill>
         <FilterPill
           label="Rental period"
-          activeLabel={filters.period ? periodLabel(filters.period) : null}
+          activeLabel={filters.period ? periodLabel(filters.period).toLowerCase() : null}
         >
           {(close) => <PeriodOptions filters={filters} onChange={onChange} onDone={close} />}
         </FilterPill>
-        <FilterPill label="Availability" activeLabel={filters.available ? 'Available now' : null}>
-          {(close) => <AvailabilityOptions filters={filters} onChange={onChange} onDone={close} />}
+        <FilterPill label="Delivery / pickup" activeLabel={deliveryLabel(filters)}>
+          {() => <DeliveryOptions filters={filters} onChange={onChange} />}
         </FilterPill>
-        <FilterPill label="Delivery / pickup" activeLabel={handoverLabel(filters.handover)}>
-          {(close) => <HandoverOptions filters={filters} onChange={onChange} onDone={close} />}
-        </FilterPill>
+        <PillToggle
+          active={Boolean(filters.available)}
+          onClick={() => onChange({ available: filters.available ? '' : '1' })}
+        >
+          {availableLabel}
+        </PillToggle>
         <PillToggle
           active={Boolean(filters.new)}
           onClick={() => onChange({ new: filters.new ? '' : '1' })}
@@ -415,9 +420,24 @@ export function AllFilters({
       {section('Location', <LocationOptions filters={filters} onChange={onChange} />)}
       {section('Price', <PriceOptions filters={filters} onChange={onChange} />)}
       {section('Rental period', <PeriodOptions filters={filters} onChange={onChange} />)}
-      {section('Availability', <AvailabilityOptions filters={filters} onChange={onChange} />)}
-      {section('Delivery / pickup', <HandoverOptions filters={filters} onChange={onChange} />)}
-      {section('Listed', <NewOptions filters={filters} onChange={onChange} />)}
+      {section('Delivery / pickup', <DeliveryOptions filters={filters} onChange={onChange} />)}
+      {section(
+        'Show only',
+        <CheckboxList
+          options={[
+            {
+              label: availableLabel,
+              checked: Boolean(filters.available),
+              onToggle: (on) => onChange({ available: on ? '1' : '' }),
+            },
+            {
+              label: `New listings (last ${NEW_LISTING_DAYS} days)`,
+              checked: Boolean(filters.new),
+              onToggle: (on) => onChange({ new: on ? '1' : '' }),
+            },
+          ]}
+        />,
+      )}
     </div>
   );
 }

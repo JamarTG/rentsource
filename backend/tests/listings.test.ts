@@ -400,7 +400,7 @@ describe('delivery fee', () => {
   });
 });
 
-describe('handover and new filters', () => {
+describe('delivery, pickup and new filters', () => {
   it('filters by delivery, free delivery, pickup and new listings', async () => {
     const { client: owner } = await registerVerifiedUser();
     const { client: admin } = await registerAdmin();
@@ -422,10 +422,11 @@ describe('handover and new filters', () => {
         .map((l) => l.id)
         .sort();
 
-    expect(await ids('handover=delivery')).toEqual([paidDelivery.id, freeDelivery.id].sort());
-    expect(await ids('handover=free_delivery')).toEqual([freeDelivery.id]);
-    expect(await ids('handover=pickup')).toEqual([pickupOnly.id]);
-    expect((await client().get('/api/listings?handover=teleport')).status).toBe(400);
+    expect(await ids('delivery=1')).toEqual([paidDelivery.id, freeDelivery.id].sort());
+    expect(await ids('delivery=free')).toEqual([freeDelivery.id]);
+    expect(await ids('pickup=1')).toEqual([pickupOnly.id]);
+    expect(await ids('delivery=1&pickup=1')).toEqual([]);
+    expect((await client().get('/api/listings?delivery=teleport')).status).toBe(400);
 
     await db
       .update(listings)

@@ -10,7 +10,8 @@ export const FILTER_KEYS = [
   'maxPrice',
   'period',
   'available',
-  'handover',
+  'delivery',
+  'pickup',
   'new',
   'sort',
   'page',
@@ -66,7 +67,16 @@ export function useSearchFilters() {
   }, [setParams]);
 
   const activeCount = (
-    ['parish', 'minPrice', 'maxPrice', 'period', 'available', 'handover', 'new'] as const
+    [
+      'parish',
+      'minPrice',
+      'maxPrice',
+      'period',
+      'available',
+      'delivery',
+      'pickup',
+      'new',
+    ] as const
   ).filter(
     (k) => filters[k],
   ).length;
