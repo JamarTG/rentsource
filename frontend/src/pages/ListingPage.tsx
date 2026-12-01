@@ -19,13 +19,12 @@ import { useCurrentUser } from '@/features/auth/hooks';
 import { EnquiryForm } from '@/features/enquiries/EnquiryForm';
 import { MessageOwner } from '@/features/messages/MessageOwner';
 import { ReportListing } from '@/features/reports/ReportListing';
-import { DeliveryTag } from '@/features/listings/DeliveryTag';
 import { useListing } from '@/features/listings/hooks';
 import { ListingGrid } from '@/features/listings/ListingCard';
 import { PhotoGallery } from '@/features/listings/PhotoGallery';
 import { locationLabel } from '@/features/listings/format';
 import { ApiError } from '@/lib/api';
-import { Tag, type TagTone } from '@/components/ui/Tag';
+import { TruckIcon } from '@/components/ui/icons';
 
 export function ListingPage() {
   const { slug = '' } = useParams();
@@ -97,9 +96,9 @@ export function ListingPage() {
             <p className="mt-3 text-sm">{locationLabel(listing.area, listing.parish.name)}</p>
             <Availability listing={listing} />
             {listing.deliveryAvailable && (
-              <p className="mt-2 flex items-center gap-2 text-sm">
-                <DeliveryTag available feeCents={listing.deliveryFeeCents} />
-                {listing.deliveryFeeCents ? deliveryLabel(listing.deliveryFeeCents) : null}
+              <p className="mt-2 flex items-center gap-2 text-sm font-medium">
+                <TruckIcon className="size-4 shrink-0 text-brand-600" />
+                {deliveryLabel(listing.deliveryFeeCents)}
               </p>
             )}
             {!listing.viewerIsOwner && !listing.isPreview && (
@@ -138,16 +137,17 @@ export function ListingPage() {
 
 /** States only what the owner told us, and when. Never promises availability. */
 function Availability({ listing }: { listing: ListingDetail }) {
-  const tone: TagTone =
+  const dot =
     listing.availabilityStatus === 'available'
-      ? 'positive'
+      ? 'bg-brand-600'
       : listing.availabilityStatus === 'unavailable'
-        ? 'critical'
-        : 'neutral';
+        ? 'bg-danger'
+        : 'bg-ink/30';
   return (
-    <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-subtle">
-      <Tag tone={tone}>{AVAILABILITY_LABELS[listing.availabilityStatus]}</Tag>
-      updated {formatRelativeDays(listing.availabilityUpdatedAt)}
+    <p className="mt-3 flex flex-wrap items-center gap-x-2 text-sm">
+      <span className={`size-2 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
+      <span className="font-medium">{AVAILABILITY_LABELS[listing.availabilityStatus]}</span>
+      <span className="text-subtle">· updated {formatRelativeDays(listing.availabilityUpdatedAt)}</span>
     </p>
   );
 }
