@@ -195,3 +195,76 @@ export function MailSolidIcon({ className = 'size-5' }: IconProps) {
     </svg>
   );
 }
+
+function OutlineIcon({ className, children }: IconProps & { children: React.ReactNode }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
+
+export function ListingsIcon({ className = 'size-5' }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+      <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+    </OutlineIcon>
+  );
+}
+
+export function InboxIcon({ className = 'size-5' }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <path d="M3 13h5l1.5 2.5h5L16 13h5" />
+      <path d="M5.4 5.3 3 13v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5l-2.4-7.7A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.9 1.3Z" />
+    </OutlineIcon>
+  );
+}
+
+export function PlusCircleIcon({ className = 'size-5' }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8v8M8 12h8" />
+    </OutlineIcon>
+  );
+}
+
+export function UserIcon({ className = 'size-5' }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0" />
+    </OutlineIcon>
+  );
+}
+
+export function ShieldIcon({ className = 'size-5' }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z" />
+      <path d="m9 12 2 2 4-4" />
+    </OutlineIcon>
+  );
+}
+
+export function SignOutIcon({ className = 'size-5' }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <path d="m16 17 5-5-5-5M21 12H9" />
+    </OutlineIcon>
+  );
+}

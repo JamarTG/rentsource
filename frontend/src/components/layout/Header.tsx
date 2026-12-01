@@ -7,6 +7,14 @@ import { useCurrentUser, useLogout } from '@/features/auth/hooks';
 import { useNewRequestCount } from '@/features/enquiries/hooks';
 import { NotificationBell } from '@/features/enquiries/NotificationBell';
 import { BRAND } from '@rentsource/shared';
+import {
+  InboxIcon,
+  ListingsIcon,
+  PlusCircleIcon,
+  ShieldIcon,
+  SignOutIcon,
+  UserIcon,
+} from '@/components/ui/icons';
 import { Logo } from './Logo';
 
 const topLink = 'hover:underline';
@@ -131,28 +139,33 @@ export function Header() {
                     <ul>
                       <li>
                         <Link to="/my/listings" className={menuItemClass}>
+                          <ListingsIcon className="size-[1.125rem] shrink-0 text-subtle" />
                           My listings
                         </Link>
                       </li>
                       <li>
                         <Link to="/my/enquiries" className={menuItemClass}>
-                          Requests
+                          <InboxIcon className="size-[1.125rem] shrink-0 text-subtle" />
+                          <span className="flex-1">Requests</span>
                           <CountBubble count={newRequests} />
                         </Link>
                       </li>
                       <li>
                         <Link to="/my/listings/new" className={menuItemClass}>
+                          <PlusCircleIcon className="size-[1.125rem] shrink-0 text-subtle" />
                           List an item
                         </Link>
                       </li>
                       <li>
                         <Link to="/account" className={menuItemClass}>
+                          <UserIcon className="size-[1.125rem] shrink-0 text-subtle" />
                           Account settings
                         </Link>
                       </li>
                       {user.role === 'admin' && (
                         <li>
                           <Link to="/admin/listings" className={menuItemClass}>
+                            <ShieldIcon className="size-[1.125rem] shrink-0 text-subtle" />
                             Admin
                           </Link>
                         </li>
@@ -166,6 +179,7 @@ export function Header() {
                             handleLogout();
                           }}
                         >
+                          <SignOutIcon className="size-[1.125rem] shrink-0 text-subtle" />
                           Sign out
                         </button>
                       </li>

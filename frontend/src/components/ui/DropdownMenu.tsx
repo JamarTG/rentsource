@@ -94,4 +94,4 @@ export function DropdownMenu({
 }
 
 export const menuItemClass =
-  'flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-ink hover:bg-surface';
+  'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-ink hover:bg-surface';
