@@ -54,6 +54,7 @@ export const listings = mysqlTable(
     approvedAt: utcDatetime('approved_at'),
     activatedAt: utcDatetime('activated_at'),
     expiresAt: utcDatetime('expires_at'),
+    expiryReminderSentAt: utcDatetime('expiry_reminder_sent_at'),
     ...timestamps,
   },
   (t) => [
