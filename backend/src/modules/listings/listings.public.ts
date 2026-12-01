@@ -128,12 +128,8 @@ async function countByCategory(where: SQL | undefined): Promise<Record<string, n
   return counts;
 }
 
-export async function searchListings(params: ListingSearchParams): Promise<ListingSearchResults> {
-  const page = params.page ?? 1;
-  // Every filter except category; the category filter is added separately below so the
-  // sidebar counts can show what each category would contain.
+function filterConditions(params: ListingSearchParams): { conditions: SQL[]; relevance: SQL | null } {
   const conditions: SQL[] = [publiclyVisible()];
-
   let relevance: SQL | null = null;
   const booleanQuery = toBooleanQuery(params.q);
   if (booleanQuery) {
@@ -141,7 +137,6 @@ export async function searchListings(params: ListingSearchParams): Promise<Listi
     conditions.push(matchAll);
     relevance = sql`(MATCH(${listings.title}) AGAINST (${booleanQuery} IN BOOLEAN MODE) * 2 + ${matchAll})`;
   }
-
   if (params.parish) conditions.push(eq(parishes.slug, params.parish));
   if (params.minPrice !== undefined)
     conditions.push(gte(listings.priceCents, params.minPrice * 100));
@@ -149,6 +144,37 @@ export async function searchListings(params: ListingSearchParams): Promise<Listi
     conditions.push(lte(listings.priceCents, params.maxPrice * 100));
   if (params.period) conditions.push(eq(listings.pricePeriod, params.period));
   if (params.available) conditions.push(eq(listings.availabilityStatus, 'available'));
+  return { conditions, relevance };
+}
+
+export async function newMatchingListings(
+  params: ListingSearchParams,
+  since: Date,
+  limit = 6,
+): Promise<{ items: ListingSummary[]; total: number }> {
+  const { conditions } = filterConditions(params);
+  conditions.push(gt(listings.activatedAt, since));
+  if (params.category) {
+    const ids = await categoryIdsForSlug(params.category);
+    if (ids.length === 0) return { items: [], total: 0 };
+    conditions.push(inArray(listings.categoryId, ids));
+  }
+  const where = and(...conditions);
+  const [totals] = await db
+    .select({ total: count() })
+    .from(listings)
+    .innerJoin(users, eq(users.id, listings.ownerId))
+    .innerJoin(parishes, eq(parishes.id, listings.parishId))
+    .where(where);
+  const total = totals?.total ?? 0;
+  if (total === 0) return { items: [], total: 0 };
+  const rows = await selectSummaries().where(where).orderBy(desc(listings.activatedAt)).limit(limit);
+  return { items: await withCoverPhotos(rows), total };
+}
+
+export async function searchListings(params: ListingSearchParams): Promise<ListingSearchResults> {
+  const page = params.page ?? 1;
+  const { conditions, relevance } = filterConditions(params);
 
   const categoryCounts = await countByCategory(and(...conditions));
   const empty = {

@@ -366,3 +366,11 @@ export interface ConversationThread {
   messages: ChatMessage[];
   otherLastReadAt: string | null;
 }
+
+export interface SavedSearch {
+  id: number;
+  label: string;
+  query: Record<string, string>;
+  emailAlerts: boolean;
+  createdAt: string;
+}

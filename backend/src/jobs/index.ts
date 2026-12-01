@@ -4,6 +4,7 @@ import { processOutbox } from '../lib/email/outbox.js';
 import { expireListings, remindExpiringListings } from '../modules/listings/listings.jobs.js';
 import { deleteExpiredSessions } from '../modules/auth/session.service.js';
 import { emailUnreadMessages } from '../modules/messages/messages.service.js';
+import { sendSavedSearchAlerts } from '../modules/saved-searches/saved-searches.service.js';
 
 interface JobDefinition {
   name: string;
@@ -16,6 +17,7 @@ const jobs: JobDefinition[] = [
   { name: 'expire-listings', schedule: '*/5 * * * *', run: expireListings },
   { name: 'remind-expiring-listings', schedule: '17 * * * *', run: remindExpiringListings },
   { name: 'email-unread-messages', schedule: '* * * * *', run: emailUnreadMessages },
+  { name: 'saved-search-alerts', schedule: '*/30 * * * *', run: sendSavedSearchAlerts },
   { name: 'cleanup-sessions', schedule: '17 3 * * *', run: deleteExpiredSessions },
 ];
 
