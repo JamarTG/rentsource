@@ -18,7 +18,7 @@ import {
 import { alias } from 'drizzle-orm/mysql-core';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const FEED_SIZE = 40;
+const FEED_SIZE = 20;
 
 const LISTING_VERBS = {
   approve: 'approved',

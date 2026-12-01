@@ -268,3 +268,46 @@ export function SignOutIcon({ className = 'size-5' }: IconProps) {
     </OutlineIcon>
   );
 }
+
+export function XIcon({ className = 'size-5' }: IconProps) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  );
+}
+
+export function UsersIcon({ className = 'size-5' }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+      <path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.2A6.5 6.5 0 0 1 21.5 20" />
+    </OutlineIcon>
+  );
+}
+
+export function ChartIcon({ className = 'size-5' }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+    </OutlineIcon>
+  );
+}
+
+export function TagIcon({ className = 'size-5' }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9Z" />
+      <circle cx="7.5" cy="7.5" r="1.5" />
+    </OutlineIcon>
+  );
+}

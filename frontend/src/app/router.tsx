@@ -3,7 +3,10 @@ import { createBrowserRouter, Navigate } from 'react-router';
 import { GuestOnly, RequireAdmin, RequireAuth } from '@/features/auth/guards';
 import { AccountPage } from '@/pages/AccountPage';
 import { AdminListingsPage } from '@/pages/admin/AdminListingsPage';
+import { AdminOverviewPage } from '@/pages/admin/AdminOverviewPage';
 import { AdminPackagesPage } from '@/pages/admin/AdminPackagesPage';
+import { AdminUserPage } from '@/pages/admin/AdminUserPage';
+import { AdminUsersPage } from '@/pages/admin/AdminUsersPage';
 import { CheckoutPage } from '@/pages/checkout/CheckoutPage';
 import { OrderStatusPage } from '@/pages/checkout/OrderStatusPage';
 import { TestPaymentPage } from '@/pages/checkout/TestPaymentPage';
@@ -47,6 +50,30 @@ export const router = createBrowserRouter([
         element: (
           <RequireAdmin>
             <AdminListingsPage />
+          </RequireAdmin>
+        ),
+      },
+      {
+        path: 'admin',
+        element: (
+          <RequireAdmin>
+            <AdminOverviewPage />
+          </RequireAdmin>
+        ),
+      },
+      {
+        path: 'admin/users',
+        element: (
+          <RequireAdmin>
+            <AdminUsersPage />
+          </RequireAdmin>
+        ),
+      },
+      {
+        path: 'admin/users/:id',
+        element: (
+          <RequireAdmin>
+            <AdminUserPage />
           </RequireAdmin>
         ),
       },
