@@ -43,6 +43,20 @@
       "when": 1796084819672,
       "tag": "0005_enquiries",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1796086008880,
+      "tag": "0006_listing_promotions",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1796098374049,
+      "tag": "0007_enable_vehicles_add_property",
+      "breakpoints": true
     }
   ]
 }

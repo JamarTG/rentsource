@@ -10,3 +10,5 @@ export * from './schemas/contact.js';
 export * from './dates.js';
 export * from './constants/enquiries.js';
 export * from './schemas/enquiries.js';
+export * from './constants/promotions.js';
+export * from './schemas/promotions.js';

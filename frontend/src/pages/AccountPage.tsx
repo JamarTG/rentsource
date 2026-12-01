@@ -10,24 +10,25 @@ import {
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Container } from '@/components/ui/Container';
 import { TextField } from '@/components/ui/TextField';
 import { useChangePassword, useCurrentUser, useUpdateProfile } from '@/features/auth/hooks';
 import { ContactSettingsCard } from '@/features/my-listings/ContactSettingsForm';
 import { applyServerErrors } from '@/lib/forms';
+import { Container } from '@/components/ui/Container';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { PhoneField } from '@/components/ui/SpecialFields';
 
 export function AccountPage() {
   const { data: user } = useCurrentUser();
   if (!user) return null; // RequireAuth guarantees a user; this narrows the type.
 
   return (
-    <Container className="py-8 sm:py-12">
-      <h1 className="text-2xl font-bold tracking-tight">Your account</h1>
-      <p className="mt-1 text-subtle">{user.email}</p>
-      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+    <Container className="py-8 sm:py-10">
+      <PageHeader title="Your account" description={user.email} />
+      <div className="grid gap-6 lg:grid-cols-2">
         <ProfileForm user={user} />
         <PasswordForm />
-        <ContactSettingsCard />
+        <ContactSettingsCard className="lg:col-span-2" />
       </div>
     </Container>
   );
@@ -71,10 +72,8 @@ function ProfileForm({ user }: { user: CurrentUser }) {
           error={errors.fullName?.message}
           {...register('fullName')}
         />
-        <TextField
+        <PhoneField
           label="Phone (optional)"
-          type="tel"
-          autoComplete="tel"
           hint="Only used to contact you about your account. It's never shown publicly unless you choose to."
           error={errors.phone?.message}
           {...register('phone')}

@@ -14,9 +14,9 @@ export function AuthCard({
   footer?: ReactNode;
 }) {
   return (
-    <Container className="py-10 sm:py-16">
+    <Container size="wide" className="py-10 sm:py-16">
       <div className="mx-auto max-w-md">
-        <div className="rounded-2xl border border-line bg-white p-6 sm:p-8">
+        <div className="rounded-2xl bg-surface p-6 sm:p-8">
           <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
           {subtitle && <p className="mt-2 text-subtle">{subtitle}</p>}
           <div className="mt-6">{children}</div>

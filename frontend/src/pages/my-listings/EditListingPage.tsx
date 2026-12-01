@@ -3,10 +3,10 @@ import { useLocation, useNavigate, useParams } from 'react-router';
 import { formatDate, type OwnerListing } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
 import { Button, ButtonLink } from '@/components/ui/Button';
-import { Container } from '@/components/ui/Container';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { ListingForm } from '@/features/my-listings/ListingForm';
 import { PhotoManager } from '@/features/my-listings/PhotoManager';
+import { PromotionBadges } from '@/features/my-listings/PromotionBadges';
 import { StatusBadge } from '@/features/my-listings/StatusBadge';
 import {
   useDeleteListing,
@@ -17,6 +17,8 @@ import {
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import type { CreatedState } from './NewListingPage';
 import { BackLink } from '@/components/ui/BackLink';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { Container } from '@/components/ui/Container';
 
 export function EditListingPage() {
   const id = Number(useParams().id);
@@ -27,15 +29,20 @@ export function EditListingPage() {
 
   return (
     <Container size="narrow" className="py-8 sm:py-10">
-      <BackLink to="/my/listings">My listings</BackLink>
-      <div className="mt-2 flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-bold tracking-tight">{listing.title}</h1>
-        <StatusBadge status={listing.status} />
-      </div>
+      <PageHeader
+        before={<BackLink to="/my/listings">My listings</BackLink>}
+        title={listing.title}
+        description={
+          <span className="flex flex-wrap items-center gap-3">
+            <StatusBadge status={listing.status} />
+            <PromotionBadges promotions={listing.promotions} />
+          </span>
+        }
+      />
 
       <StatusPanel listing={listing} />
 
-      <section className="mt-6 rounded-xl border border-line bg-white p-5 sm:p-8">
+      <section className="mt-6 rounded-2xl bg-surface p-5 sm:p-8">
         <PhotoManager listing={listing} />
       </section>
 
@@ -89,7 +96,7 @@ function StatusPanel({ listing }: { listing: OwnerListing }) {
       {action.error && <Alert tone="error">{action.error.message}</Alert>}
       {remove.error && <Alert tone="error">{remove.error.message}</Alert>}
 
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-white p-4">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-surface p-4">
         <p className="mr-auto text-sm text-subtle">
           {listing.status === 'active' && listing.expiresAt && (
             <>
@@ -154,7 +161,7 @@ function EditDetails({ listing }: { listing: OwnerListing }) {
   if (listing.status === 'suspended') return null;
 
   return (
-    <section className="mt-6 rounded-xl border border-line bg-white p-5 sm:p-8">
+    <section className="mt-6 rounded-2xl bg-surface p-5 sm:p-8">
       <h2 className="mb-6 text-lg font-semibold">Details</h2>
       {saved && (
         <Alert tone="success" className="mb-6">

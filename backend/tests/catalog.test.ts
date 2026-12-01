@@ -16,14 +16,15 @@ describe('reference data', () => {
     });
   });
 
-  it('returns active categories as a tree and hides inactive ones', async () => {
+  it('returns active categories as a tree, with Other last', async () => {
     await seedReferenceData();
     const res = await client().get('/api/categories');
     expect(res.status).toBe(200);
 
     const slugs = res.body.categories.map((c: { slug: string }) => c.slug);
     expect(slugs).toContain('tools-equipment');
-    expect(slugs).not.toContain('vehicles');
+    expect(slugs).toEqual(expect.arrayContaining(['vehicles', 'property']));
+    expect(slugs.at(-1)).toBe('other');
 
     const tools = res.body.categories.find((c: { slug: string }) => c.slug === 'tools-equipment');
     expect(tools.children.map((c: { slug: string }) => c.slug)).toContain('generators');

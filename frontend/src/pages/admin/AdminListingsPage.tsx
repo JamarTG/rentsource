@@ -9,12 +9,15 @@ import {
   type ListingStatus,
 } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
+import { PillRow, PillToggle } from '@/components/ui/PillToggle';
 import { Button } from '@/components/ui/Button';
-import { Container } from '@/components/ui/Container';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { useAdminListings, useModerate } from '@/features/admin/hooks';
 import { Pagination } from '@/features/listings/SearchFilters';
+import { PromotePanel } from '@/features/admin/PromotePanel';
 import { StatusBadge } from '@/features/my-listings/StatusBadge';
+import { Container } from '@/components/ui/Container';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 const TABS: ListingStatus[] = [
   'pending_review',
@@ -35,27 +38,23 @@ export function AdminListingsPage() {
 
   return (
     <Container className="py-8 sm:py-10">
-      <h1 className="text-2xl font-bold tracking-tight">Listing moderation</h1>
-      <p className="mt-1 text-subtle">
-        Approve new listings and take down anything inappropriate or misleading.
-      </p>
+      <PageHeader
+        title="Listing moderation"
+        description="Approve new listings and take down anything inappropriate or misleading."
+      />
 
-      <div
-        className="-mx-4 mt-6 flex gap-1 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:px-0"
-        role="tablist"
-      >
-        {TABS.map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            role="tab"
-            aria-selected={tab === status}
-            onClick={() => setParams({ status: tab })}
-            className={`shrink-0 border-b-2 px-3 py-2.5 text-sm font-medium ${tab === status ? 'border-ink font-semibold text-ink' : 'border-transparent text-subtle hover:text-ink'}`}
-          >
-            {LISTING_STATUS_LABELS[tab]}
-          </button>
-        ))}
+      <div>
+        <PillRow label="Listing status">
+          {TABS.map((tab) => (
+            <PillToggle
+              key={tab}
+              active={tab === status}
+              onClick={() => setParams({ status: tab })}
+            >
+              {LISTING_STATUS_LABELS[tab]}
+            </PillToggle>
+          ))}
+        </PillRow>
       </div>
 
       <div className="mt-6">
@@ -98,7 +97,7 @@ function ModerationCard({ listing }: { listing: AdminListing }) {
   const canSuspend = !['draft', 'rejected', 'suspended'].includes(listing.status);
 
   return (
-    <li className="rounded-xl border border-line bg-white p-4 sm:p-5">
+    <li className="rounded-2xl bg-surface p-4 sm:p-5">
       <div className="flex flex-col gap-4 sm:flex-row">
         <div className="flex shrink-0 gap-2 overflow-x-auto sm:w-64 sm:flex-wrap">
           {listing.photos.slice(0, 4).map((photo) => (
@@ -147,6 +146,8 @@ function ModerationCard({ listing }: { listing: AdminListing }) {
           {moderate.error.message}
         </Alert>
       )}
+
+      {listing.status === 'active' && <PromotePanel listing={listing} />}
 
       {mode ? (
         <div className="mt-4 space-y-2">

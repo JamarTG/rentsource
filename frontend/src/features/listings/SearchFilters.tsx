@@ -6,12 +6,14 @@ export function FilterDrawer({
   onClose,
   resultCount,
   title = 'Filters',
+  onClear,
   children,
 }: {
   open: boolean;
   onClose: () => void;
   resultCount?: number;
   title?: string;
+  onClear?: () => void;
   children: ReactNode;
 }) {
   useEffect(() => {
@@ -34,7 +36,7 @@ export function FilterDrawer({
         aria-label="Close filters"
         onClick={onClose}
       />
-      <div className="absolute inset-y-0 left-0 flex w-[85%] max-w-sm flex-col rounded-r-2xl bg-white shadow-xl">
+      <div className="absolute inset-y-0 left-0 flex w-[85%] max-w-sm flex-col bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <h2 className="text-lg font-bold">{title}</h2>
           <button
@@ -56,11 +58,20 @@ export function FilterDrawer({
           </button>
         </div>
         <div className="flex-1 overflow-y-auto p-4">{children}</div>
-        <div className="border-t border-line p-4">
+        <div className="flex items-center gap-3 border-t border-line p-4">
+          {onClear && (
+            <button
+              type="button"
+              onClick={onClear}
+              className="h-11 shrink-0 rounded-full px-4 font-semibold text-ink underline-offset-2 hover:underline"
+            >
+              Clear all
+            </button>
+          )}
           <button
             type="button"
             onClick={onClose}
-            className="h-11 w-full rounded-full bg-ink font-semibold text-white"
+            className="h-11 flex-1 rounded-full bg-ink font-semibold text-white"
           >
             {resultCount === undefined
               ? 'Show results'

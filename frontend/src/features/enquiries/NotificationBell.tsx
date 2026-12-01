@@ -5,11 +5,6 @@ import { DropdownMenu } from '@/components/ui/DropdownMenu';
 import { BellIcon } from '@/components/ui/icons';
 import { useNewRequestSummary, useReceivedEnquiries } from './hooks';
 
-/**
- * Bell in the top bar showing how many new rental requests are waiting, with the latest
- * ones in a dropdown. Also pops up a short notice when a new request arrives while the
- * user is on the site (the count is re-checked every minute and when the tab regains focus).
- */
 export function NotificationBell() {
   const { count, loaded } = useNewRequestSummary();
   const { data: requests, refetch } = useReceivedEnquiries('new');
@@ -17,7 +12,6 @@ export function NotificationBell() {
   const previous = useRef<number | null>(null);
 
   useEffect(() => {
-    // Only pop up for requests that arrive while the user is here, not ones already waiting.
     if (!loaded) return;
     if (previous.current !== null && count > previous.current) {
       const added = count - previous.current;
@@ -26,7 +20,7 @@ export function NotificationBell() {
       );
     }
     previous.current = count;
-    void refetch(); // keep the dropdown list in step with the count
+    void refetch();
   }, [count, loaded, refetch]);
 
   useEffect(() => {
@@ -43,13 +37,13 @@ export function NotificationBell() {
         align="right"
         label={
           <span
-            className="relative inline-flex"
+            className="inline-flex items-center gap-1"
             aria-label={`Notifications${count ? `, ${count} new` : ''}`}
           >
-            <BellIcon className="size-[1.125rem]" />
+            <BellIcon className="size-4" />
             {count > 0 && (
-              <span className="absolute -right-2 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-accent-400 px-1 text-[0.625rem] font-bold text-ink">
-                {count > 9 ? '9+' : count}
+              <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-accent-400 px-1 text-[0.6875rem] font-bold leading-none text-ink">
+                {count > 99 ? '99+' : count}
               </span>
             )}
           </span>

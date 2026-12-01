@@ -103,15 +103,27 @@ const BASE_CATEGORIES: SeedCategory[] = [
     ],
   },
   {
-    // Inactive until the business decides how to handle vehicle rental (insurance/licensing).
     slug: 'vehicles',
     name: 'Vehicles',
-    description: 'Cars, vans, trucks and trailers',
-    isActive: false,
+    description: 'Cars, vans, motorcycles and trailers',
     children: [
       { slug: 'cars', name: 'Cars' },
       { slug: 'vans-trucks', name: 'Vans & trucks' },
+      { slug: 'motorcycles-scooters', name: 'Motorcycles & scooters' },
       { slug: 'trailers', name: 'Trailers' },
+    ],
+  },
+  {
+    slug: 'property',
+    name: 'Property',
+    description: 'Homes, rooms, venues and commercial space',
+    children: [
+      { slug: 'apartments', name: 'Apartments' },
+      { slug: 'houses', name: 'Houses' },
+      { slug: 'rooms', name: 'Rooms' },
+      { slug: 'event-venues', name: 'Event venues' },
+      { slug: 'commercial-space', name: 'Commercial space' },
+      { slug: 'land-parking', name: 'Land & parking' },
     ],
   },
   { slug: 'other', name: 'Other', description: 'Anything else worth renting' },

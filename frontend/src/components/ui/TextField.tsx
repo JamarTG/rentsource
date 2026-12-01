@@ -1,10 +1,11 @@
-import { useId, useState, type InputHTMLAttributes, type Ref } from 'react';
+import { useId, useState, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
 import { FieldError } from './FieldError';
 
 interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   error?: string;
   hint?: string;
+  adornment?: ReactNode;
   ref?: Ref<HTMLInputElement>;
 }
 
@@ -18,6 +19,7 @@ export function TextField({
   id,
   className = '',
   type = 'text',
+  adornment,
   ref,
   ...rest
 }: TextFieldProps) {
@@ -34,13 +36,18 @@ export function TextField({
         {label}
       </label>
       <div className="relative">
+        {adornment && (
+          <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center gap-1.5 border-r border-ink/15 pl-3 pr-2.5 text-base text-subtle">
+            {adornment}
+          </span>
+        )}
         <input
           id={inputId}
           ref={ref}
           type={isPassword && revealed ? 'text' : type}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className={`${inputClasses} ${error ? 'border-danger' : 'border-ink/25 focus:border-ink'} ${isPassword ? 'pr-16' : ''}`}
+          className={`${inputClasses} ${error ? 'border-danger' : 'border-ink/25 focus:border-ink'} ${isPassword ? 'pr-16' : ''} ${adornment ? 'pl-[5.25rem]' : ''}`}
           {...rest}
         />
         {isPassword && (

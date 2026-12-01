@@ -139,7 +139,7 @@ export function PhotoPicker({
               onDrop={onDrop}
               className={`flex w-full flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed px-4 text-center transition-colors ${
                 files.length === 0 ? 'py-12' : 'aspect-[4/3] h-full'
-              } ${dragging ? 'border-brand-600 bg-brand-50' : error ? 'border-danger bg-danger-50' : 'border-ink/20 bg-surface hover:border-ink/40'}`}
+              } ${dragging ? 'border-brand-600 bg-brand-50' : error ? 'border-danger bg-danger-50' : 'border-ink/20 bg-white hover:border-ink/40'}`}
             >
               <svg
                 className="size-7 text-subtle"

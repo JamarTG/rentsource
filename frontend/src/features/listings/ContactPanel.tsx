@@ -134,7 +134,7 @@ function ContactOptions({
 
   return (
     <div className="mt-3 space-y-3">
-      <ul className="divide-y divide-line rounded-xl border border-line">
+      <ul className="divide-y divide-line rounded-xl border border-line bg-white">
         {whatsappNumber && whatsappLink && (
           <ContactRow
             icon={<WhatsAppIcon className="size-[1.125rem]" />}

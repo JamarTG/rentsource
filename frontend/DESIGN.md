@@ -8,7 +8,7 @@ component in `src/components/ui/` rather than hand-rolling classes on a page.
 
 | Token | Value | Use |
 |---|---|---|
-| Font | Inter | Everything |
+| Font | DM Sans | Everything |
 | `brand-600` | #0F766E (deep teal) | Primary actions only (main button, search button) |
 | `accent-400` | #F97362 (coral) | Sparingly: "attention" dots and icons |
 | `ink` | #0F172A | Text, selected states (active filter pills, selected options) |
@@ -37,6 +37,8 @@ Tokens live in `src/styles/index.css`. Never use raw hex values in components.
 | A message or notice in a page | `Alert` (`info`, `success`, `warning`, `error`; optional `title`) | Hand-coloured boxes |
 | A validation message under a field | `FieldError` (built into `TextField`, `SelectField`, `TextAreaField`) | `<p className="text-danger">` |
 | Text inputs, selects, textareas, checkboxes | `TextField`, `SelectField`, `TextAreaField`, `Checkbox` | Raw `<input>` with custom classes |
+| Phone numbers | `PhoneField` (🇯🇲 +1 prefix, digits only, formats as 876-555-1234) | `TextField type="tel"` |
+| Money / whole numbers | `AmountField` / `WholeNumberField` (letters can't be typed) | Free-text inputs for numbers |
 | Icons | `src/components/ui/icons.tsx` | New inline SVGs scattered in pages |
 | Page width | `Container` (`wide` for browse/header/footer, `default`, `narrow` for forms) | Custom `max-w-*` wrappers |
 
@@ -62,3 +64,20 @@ Tokens live in `src/styles/index.css`. Never use raw hex values in components.
 - **Card photos** use `CardPhotos`: ‹ › buttons and dots only when there's more than one photo.
 - **Notifications**: the bell in the top bar (count bubble in `accent-400`) and a short pop-up
   when something new arrives while the user is on the site. Every notification also goes by email.
+- **Sponsored**: any promoted listing shows a neutral `Tag` "Sponsored" above its title, and the
+  Featured row is labelled "Sponsored listings". Paid placement is always disclosed.
+- **Top-bar menus** (Lichess-style): "Requests ▾" and "My RentSource ▾" open on hover (tap on
+  phones) using `DropdownMenu openOnHover`. Requests are reached only from "Requests ▾" and the
+  bell. No sidebars or tab bars for account pages, and don't scatter the same links elsewhere.
+- **Page layout**: account, request, admin and form pages are centred (`Container` default or
+  `narrow`); only browse pages, the header and footer use `wide`.
+- **Page header**: start every page with `PageHeader` (title, short description, optional action,
+  divider line), like the browse page's top row.
+- **Panels**: page sections and cards use the soft borderless panel (`Card`, i.e.
+  `rounded-2xl bg-surface`), like the Featured box. Popovers and menus stay white with a shadow.
+  Inside a panel, nested boxes are white so they stay visible.
+- **Choosing one option from a row** uses `PillToggle` (same look as the filter buttons).
+- **Keep it simple**: don't add filters, tabs or extra controls a page doesn't clearly need.
+
+- **Filters by screen size**: large screens show the individual filter pills; smaller screens show one
+  "Filters (n)" button that opens a drawer with every filter and the categories. Never both.

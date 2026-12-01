@@ -1,5 +1,6 @@
 import type { AvailabilityStatus, ListingStatus, PricePeriod } from './constants/listings.js';
 import type { EnquiryStatus, Fulfilment } from './constants/enquiries.js';
+import type { PromotionType } from './constants/promotions.js';
 
 /** Shapes returned by the API. Kept here so the frontend and backend agree. */
 
@@ -63,6 +64,8 @@ export interface ListingSummary {
   /** Up to the first few photos, cover first, so cards can flip through them. */
   photos: ListingPhoto[];
   publishedAt: string | null;
+  /** Set while the listing has an active promotion; cards show a "Sponsored" tag. */
+  promotion: PromotionType | null;
 }
 
 /** Public owner details. Never includes email or phone. */
@@ -116,6 +119,8 @@ export interface OwnerListing {
   createdAt: string;
   updatedAt: string;
   photos: ListingPhoto[];
+  /** Current and upcoming promotions. */
+  promotions: ListingPromotion[];
 }
 
 export interface AdminListing extends OwnerListing {
@@ -138,6 +143,8 @@ export interface ListingSearchResults extends Paginated<ListingSummary> {
    * filter except the category itself, for the "(4)" counts in the sidebar.
    */
   categoryCounts: Record<string, number>;
+  /** Featured listings matching the same filters (first page only). */
+  featured: ListingSummary[];
 }
 
 // ---------------------------------------------------------------- Contact
@@ -189,4 +196,15 @@ export interface SentEnquiry {
   message: string;
   ownerName: string;
   listing: { slug: string; title: string; thumbUrl: string | null };
+}
+
+// ---------------------------------------------------------------- Promotions
+
+export interface ListingPromotion {
+  id: number;
+  type: PromotionType;
+  startsAt: string;
+  endsAt: string;
+  /** True while running now (started, not ended, not cancelled). */
+  isActive: boolean;
 }

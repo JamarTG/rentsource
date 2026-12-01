@@ -20,6 +20,7 @@ import {
   listingSuspendedTemplate,
 } from '../../lib/email/templates/listings.js';
 import { photosByListing } from '../listings/photos.queries.js';
+import { promotionsByListing } from '../promotions/promotions.service.js';
 import { toOwnerListing } from '../listings/listings.serializer.js';
 
 const PAGE_SIZE = 25;
@@ -44,9 +45,10 @@ function selectAdminListings() {
 type AdminRow = Awaited<ReturnType<typeof selectAdminListings>>[number];
 
 async function toAdminListings(rows: AdminRow[]): Promise<AdminListing[]> {
-  const photos = await photosByListing(rows.map((r) => r.listing.id));
+  const ids = rows.map((r) => r.listing.id);
+  const [photos, promotions] = await Promise.all([photosByListing(ids), promotionsByListing(ids)]);
   return rows.map((r) => ({
-    ...toOwnerListing(r.listing, photos.get(r.listing.id) ?? []),
+    ...toOwnerListing(r.listing, photos.get(r.listing.id) ?? [], promotions.get(r.listing.id)),
     owner: r.owner,
     categoryName: r.categoryName,
     parishName: r.parishName,

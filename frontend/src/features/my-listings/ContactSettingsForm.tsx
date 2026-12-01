@@ -7,16 +7,15 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Checkbox } from '@/components/ui/fields';
 import { Spinner } from '@/components/ui/Spinner';
-import { TextField } from '@/components/ui/TextField';
 import { applyServerErrors } from '@/lib/forms';
 import { useContactSettings, useSaveContactSettings } from './hooks';
 import { FieldError } from '@/components/ui/FieldError';
+import { PhoneField } from '@/components/ui/SpecialFields';
 
-/** How renters can reach this owner. Only shown to signed-in users on listing pages. */
-export function ContactSettingsCard() {
+export function ContactSettingsCard({ className = '' }: { className?: string }) {
   const { data, isPending } = useContactSettings();
   return (
-    <Card>
+    <Card className={className}>
       <h2 className="text-lg font-semibold">How renters contact you</h2>
       <p className="mt-1 text-sm text-subtle">
         Shown on your listings to signed-in users only. Choose what you're comfortable sharing.
@@ -72,47 +71,49 @@ function ContactSettingsForm({ settings }: { settings: ContactSettings }) {
       {formError && <Alert tone="error">{formError}</Alert>}
       {save.isSuccess && !isDirty && <Alert tone="success">Contact preferences saved.</Alert>}
 
-      <Checkbox
-        label="Show my account email"
-        description="Renters can email you directly. Your email address is visible to them."
-        {...register('showEmail')}
-      />
-      {errors.showEmail && (
-        <FieldError className="-mt-3">{errors.showEmail.message ?? ''}</FieldError>
-      )}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="flex flex-col gap-3">
+          <Checkbox
+            label="Show my account email"
+            description="Renters can email you directly. Your email address is visible to them."
+            {...register('showEmail')}
+          />
+          {errors.showEmail && <FieldError>{errors.showEmail.message ?? ''}</FieldError>}
+        </div>
 
-      <div className="space-y-3">
-        <Checkbox
-          label="Show a WhatsApp button"
-          description="Opens a chat with you. Anyone who opens it can see this phone number."
-          {...register('showWhatsapp')}
-        />
-        {watch('showWhatsapp') && (
-          <TextField
+        <div className="flex flex-col gap-3">
+          <Checkbox
+            label="Show a WhatsApp button"
+            description="Opens a WhatsApp chat with you."
+            {...register('showWhatsapp')}
+          />
+          <PhoneField
             label="WhatsApp number"
-            type="tel"
-            placeholder="876-555-1234"
+            readOnly={!watch('showWhatsapp')}
+            aria-disabled={!watch('showWhatsapp')}
+            tabIndex={watch('showWhatsapp') ? undefined : -1}
+            className={`mt-auto ${watch('showWhatsapp') ? '' : 'opacity-50'}`}
             error={errors.whatsappNumber?.message}
             {...register('whatsappNumber')}
           />
-        )}
-      </div>
+        </div>
 
-      <div className="space-y-3">
-        <Checkbox
-          label="Show a phone number to call"
-          description="Displayed in full to signed-in users."
-          {...register('showPhone')}
-        />
-        {watch('showPhone') && (
-          <TextField
+        <div className="flex flex-col gap-3">
+          <Checkbox
+            label="Show a phone number to call"
+            description="Displayed in full to signed-in users."
+            {...register('showPhone')}
+          />
+          <PhoneField
             label="Phone number"
-            type="tel"
-            placeholder="876-555-1234"
+            readOnly={!watch('showPhone')}
+            aria-disabled={!watch('showPhone')}
+            tabIndex={watch('showPhone') ? undefined : -1}
+            className={`mt-auto ${watch('showPhone') ? '' : 'opacity-50'}`}
             error={errors.phoneNumber?.message}
             {...register('phoneNumber')}
           />
-        )}
+        </div>
       </div>
 
       <Button type="submit" loading={save.isPending} disabled={!isDirty}>

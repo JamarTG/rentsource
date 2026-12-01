@@ -30,7 +30,7 @@ export function ListingPage() {
   if (error) {
     const missing = error instanceof ApiError && error.status === 404;
     return (
-      <Container className="py-16 text-center">
+      <Container size="wide" className="py-16 text-center">
         <h1 className="text-2xl font-bold">
           {missing ? 'This listing is no longer available' : 'Something went wrong'}
         </h1>
@@ -81,7 +81,7 @@ export function ListingPage() {
         </div>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-xl border border-line bg-white p-5">
+          <div className="rounded-2xl bg-surface p-5">
             <h1 className="text-xl font-bold leading-snug">{listing.title}</h1>
             <p className="mt-3 text-2xl font-bold">
               {formatJMD(listing.priceCents)}{' '}
@@ -100,7 +100,7 @@ export function ListingPage() {
             </div>
           </div>
           <RequestToRent listing={listing} />
-          <div className="mt-4 rounded-xl border border-line bg-white p-5 text-sm">
+          <div className="mt-4 rounded-2xl bg-surface p-5 text-sm">
             <p className="font-semibold">{listing.owner.displayName}</p>
             <p className="text-subtle">Member since {formatDate(listing.owner.memberSince)}</p>
           </div>
@@ -144,7 +144,7 @@ function ListingInfo({ listing }: { listing: ListingDetail }) {
         <p className="mt-2 whitespace-pre-line text-ink">{listing.description}</p>
       </section>
 
-      <section className="grid gap-4 rounded-xl border border-line bg-white p-5 sm:grid-cols-2">
+      <section className="grid gap-4 rounded-2xl bg-surface p-5 sm:grid-cols-2">
         <Detail label="Handover" value={handover} note={listing.deliveryNotes} />
         <Detail label="Location" value={locationLabel(listing.area, listing.parish.name)} />
         <Detail label="Category" value={listing.category.name} />
@@ -180,10 +180,7 @@ function RequestToRent({ listing }: { listing: ListingDetail }) {
   if (!user || listing.isPreview) return null;
 
   return (
-    <section
-      aria-labelledby="request-heading"
-      className="mt-4 rounded-xl border border-line bg-white p-5"
-    >
+    <section aria-labelledby="request-heading" className="mt-4 rounded-2xl bg-surface p-5">
       <h2 id="request-heading" className="text-base font-bold">
         {listing.viewerIsOwner ? 'This is your listing' : 'Request to rent'}
       </h2>

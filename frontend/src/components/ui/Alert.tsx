@@ -5,14 +5,14 @@ type Tone = 'info' | 'success' | 'warning' | 'error';
 
 /** Soft tinted panel; the icon and border carry the meaning, the text stays dark and readable. */
 const tones: Record<Tone, { panel: string; icon: ReactNode }> = {
-  info: { panel: 'border-line bg-surface', icon: <InfoIcon className="size-5 text-subtle" /> },
+  info: { panel: 'border-line bg-white', icon: <InfoIcon className="size-5 text-subtle" /> },
   success: {
     panel: 'border-brand-600/25 bg-brand-50',
     icon: <CheckCircleIcon className="size-5 text-brand-600" />,
   },
   // Calm grey panel; only the icon is coral, so warnings never look like errors.
   warning: {
-    panel: 'border-line bg-surface',
+    panel: 'border-line bg-white',
     icon: <WarningIcon className="size-5 text-accent-600" />,
   },
   error: {

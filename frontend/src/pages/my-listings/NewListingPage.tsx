@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { formatRelativeDays, type ListingInput, type OwnerListing } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
-import { Container } from '@/components/ui/Container';
+import { BackLink } from '@/components/ui/BackLink';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { useCurrentUser } from '@/features/auth/hooks';
 import { listingKeys } from '@/features/listings/hooks';
@@ -12,7 +12,8 @@ import { PhotoPicker } from '@/features/my-listings/PhotoPicker';
 import { myListingKeys } from '@/features/my-listings/hooks';
 import { api } from '@/lib/api';
 import { deleteDraft, loadDraft, saveDraft } from '@/lib/draftStore';
-import { BackLink } from '@/components/ui/BackLink';
+import { Container } from '@/components/ui/Container';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 type Intent = 'submit' | 'draft';
 
@@ -193,12 +194,11 @@ export function NewListingPage() {
 
   return (
     <Container size="narrow" className="py-8 sm:py-10">
-      <BackLink to="/my/listings">My listings</BackLink>
-      <h1 className="mt-2 text-2xl font-bold tracking-tight">List an item</h1>
-      <p className="mt-1 text-subtle">
-        Add photos and details. Your progress is saved automatically, so you can leave and finish
-        later.
-      </p>
+      <PageHeader
+        before={<BackLink to="/my/listings">My listings</BackLink>}
+        title="List an item"
+        description="Add photos and details. Your progress is saved automatically, so you can leave and finish later."
+      />
 
       {user && !user.emailVerified && (
         <Alert tone="warning" className="mt-6">
@@ -221,7 +221,7 @@ export function NewListingPage() {
         </Alert>
       )}
 
-      <div className="mt-8 rounded-2xl border border-line bg-white p-5 sm:p-8">
+      <div className="rounded-2xl bg-surface p-5 sm:p-8">
         {!draft.loaded ? (
           <PageSpinner />
         ) : (

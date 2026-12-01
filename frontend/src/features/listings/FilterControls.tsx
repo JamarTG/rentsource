@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { AVAILABILITY_LABELS, PRICE_PERIOD_LABELS, PRICE_PERIODS } from '@rentsource/shared';
+import { ChevronRightIcon } from '@/components/ui/icons';
 import { useParishes } from '@/features/catalog/hooks';
 import type { Filters } from './useSearchFilters';
+import { digitsOnly } from '@/lib/inputs';
 
-/** Preset price ranges in whole Jamaican dollars ("" = no bound). */
 const PRICE_RANGES = [
   { label: 'Under J$2,000', min: '', max: '2000' },
   { label: 'J$2,000 to J$5,000', min: '2000', max: '5000' },
@@ -32,8 +33,6 @@ interface FilterProps {
   onChange: (changes: Filters) => void;
 }
 
-// ------------------------------------------------------------------ building blocks
-
 function ChevronDown({ open }: { open?: boolean }) {
   return (
     <svg
@@ -49,7 +48,6 @@ function ChevronDown({ open }: { open?: boolean }) {
   );
 }
 
-/** A list of radio options. The first option should be the "any" choice with value "". */
 function RadioList({
   name,
   value,
@@ -82,7 +80,6 @@ function RadioList({
   );
 }
 
-/** Rounded filter button that opens a small popover underneath it. */
 function FilterPill({
   label,
   activeLabel,
@@ -130,7 +127,7 @@ function FilterPill({
       {open && (
         <div
           id={panelId}
-          className="absolute left-0 top-full z-40 mt-2 w-64 rounded-xl border border-line bg-white p-2 shadow-lg"
+          className="absolute left-0 top-full z-40 mt-2 w-80 rounded-xl border border-line bg-white p-2 shadow-lg"
         >
           {children(() => setOpen(false))}
         </div>
@@ -138,8 +135,6 @@ function FilterPill({
     </div>
   );
 }
-
-// ------------------------------------------------------------------ individual filters
 
 function LocationOptions({ filters, onChange, onDone }: FilterProps & { onDone?: () => void }) {
   const { data: parishes } = useParishes();
@@ -162,11 +157,30 @@ function LocationOptions({ filters, onChange, onDone }: FilterProps & { onDone?:
 function PriceOptions({ filters, onChange, onDone }: FilterProps & { onDone?: () => void }) {
   const [min, setMin] = useState(filters.minPrice ?? '');
   const [max, setMax] = useState(filters.maxPrice ?? '');
+
+  useEffect(() => {
+    setMin((current) =>
+      current.replace(/\D/g, '') === (filters.minPrice ?? '') ? current : (filters.minPrice ?? ''),
+    );
+  }, [filters.minPrice]);
+  useEffect(() => {
+    setMax((current) =>
+      current.replace(/\D/g, '') === (filters.maxPrice ?? '') ? current : (filters.maxPrice ?? ''),
+    );
+  }, [filters.maxPrice]);
   const current = PRICE_RANGES.findIndex(
     (r) => r.min === (filters.minPrice ?? '') && r.max === (filters.maxPrice ?? ''),
   );
   const hasCustom = Boolean(filters.minPrice || filters.maxPrice) && current === -1;
   const digits = (v: string) => v.replace(/\D/g, '');
+
+  useEffect(() => {
+    const nextMin = digits(min);
+    const nextMax = digits(max);
+    if (nextMin === (filters.minPrice ?? '') && nextMax === (filters.maxPrice ?? '')) return;
+    const timer = setTimeout(() => onChange({ minPrice: nextMin, maxPrice: nextMax }), 600);
+    return () => clearTimeout(timer);
+  }, [min, max, filters.minPrice, filters.maxPrice, onChange]);
 
   const applyCustom = (event: FormEvent) => {
     event.preventDefault();
@@ -197,35 +211,44 @@ function PriceOptions({ filters, onChange, onDone }: FilterProps & { onDone?: ()
       />
       <form
         onSubmit={applyCustom}
-        className="mt-2 flex items-center gap-1.5 border-t border-line px-2 pt-3"
+        className="mt-2 flex items-center gap-3 border-t border-line px-2 pt-3"
       >
-        <label className="sr-only" htmlFor="price-min">
-          Minimum J$
-        </label>
-        <input
-          id="price-min"
-          inputMode="numeric"
-          placeholder="J$ min"
-          value={min}
-          onChange={(e) => setMin(e.target.value)}
-          className="h-9 w-full min-w-0 rounded-lg border border-ink/25 px-2 text-sm focus:border-ink focus:outline-none"
-        />
-        <label className="sr-only" htmlFor="price-max">
-          Maximum J$
-        </label>
-        <input
-          id="price-max"
-          inputMode="numeric"
-          placeholder="J$ max"
-          value={max}
-          onChange={(e) => setMax(e.target.value)}
-          className="h-9 w-full min-w-0 rounded-lg border border-ink/25 px-2 text-sm focus:border-ink focus:outline-none"
-        />
+        <div className="min-w-0 flex-1 space-y-2">
+          <label className="block text-xs font-medium text-subtle">
+            Min
+            <span className="mt-1 flex h-9 items-center rounded-full border border-ink/60 bg-white transition-colors focus-within:border-ink hover:border-ink">
+              <span className="pl-3.5 text-sm font-medium text-ink/70">J$</span>
+              <input
+                inputMode="numeric"
+                placeholder="0"
+                value={min}
+                onChange={(e) => setMin(digitsOnly(e.target.value))}
+                className="h-full w-full min-w-0 bg-transparent pl-1.5 pr-3.5 text-sm font-medium text-ink placeholder:font-medium placeholder:text-ink/55 focus:outline-none"
+                aria-label="Minimum price in Jamaican dollars"
+              />
+            </span>
+          </label>
+          <label className="block text-xs font-medium text-subtle">
+            Max
+            <span className="mt-1 flex h-9 items-center rounded-full border border-ink/60 bg-white transition-colors focus-within:border-ink hover:border-ink">
+              <span className="pl-3.5 text-sm font-medium text-ink/70">J$</span>
+              <input
+                inputMode="numeric"
+                placeholder="Any"
+                value={max}
+                onChange={(e) => setMax(digitsOnly(e.target.value))}
+                className="h-full w-full min-w-0 bg-transparent pl-1.5 pr-3.5 text-sm font-medium text-ink placeholder:font-medium placeholder:text-ink/55 focus:outline-none"
+                aria-label="Maximum price in Jamaican dollars"
+              />
+            </span>
+          </label>
+        </div>
         <button
           type="submit"
-          className="h-9 shrink-0 rounded-full bg-ink px-3 text-sm font-medium text-white"
+          aria-label="Apply price range"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full border border-ink/60 text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
         >
-          Go
+          <ChevronRightIcon className="size-4" />
         </button>
       </form>
     </div>
@@ -266,9 +289,6 @@ function AvailabilityOptions({ filters, onChange, onDone }: FilterProps & { onDo
   );
 }
 
-// ------------------------------------------------------------------ public components
-
-/** The row of rounded filter buttons above the results. */
 export function FilterPills({
   filters,
   onChange,
@@ -278,31 +298,39 @@ export function FilterPills({
   const { data: parishes } = useParishes();
   const parishName = parishes?.find((p) => p.slug === filters.parish)?.name ?? null;
 
+  const smallScreenCount = activeCount + (filters.category ? 1 : 0);
+
   return (
-    <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-      <FilterPill label="Location" activeLabel={parishName}>
-        {(close) => (
-          <div className="max-h-80 overflow-y-auto">
-            <LocationOptions filters={filters} onChange={onChange} onDone={close} />
-          </div>
-        )}
-      </FilterPill>
-      <FilterPill label="Price" activeLabel={priceLabel(filters)}>
-        {(close) => <PriceOptions filters={filters} onChange={onChange} onDone={close} />}
-      </FilterPill>
-      <FilterPill
-        label="Rental period"
-        activeLabel={filters.period ? periodLabel(filters.period) : null}
-      >
-        {(close) => <PeriodOptions filters={filters} onChange={onChange} onDone={close} />}
-      </FilterPill>
-      <FilterPill label="Availability" activeLabel={filters.available ? 'Available now' : null}>
-        {(close) => <AvailabilityOptions filters={filters} onChange={onChange} onDone={close} />}
-      </FilterPill>
+    <div className="pb-2">
+      <div className="hidden flex-wrap gap-2 lg:flex">
+        <FilterPill label="Location" activeLabel={parishName}>
+          {(close) => (
+            <div className="max-h-80 overflow-y-auto">
+              <LocationOptions filters={filters} onChange={onChange} onDone={close} />
+            </div>
+          )}
+        </FilterPill>
+        <FilterPill label="Price" activeLabel={priceLabel(filters)}>
+          {(close) => <PriceOptions filters={filters} onChange={onChange} onDone={close} />}
+        </FilterPill>
+        <FilterPill
+          label="Rental period"
+          activeLabel={filters.period ? periodLabel(filters.period) : null}
+        >
+          {(close) => <PeriodOptions filters={filters} onChange={onChange} onDone={close} />}
+        </FilterPill>
+        <FilterPill label="Availability" activeLabel={filters.available ? 'Available now' : null}>
+          {(close) => <AvailabilityOptions filters={filters} onChange={onChange} onDone={close} />}
+        </FilterPill>
+      </div>
       <button
         type="button"
         onClick={onOpenAll}
-        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-ink/60 bg-white px-4 text-sm font-medium hover:border-ink"
+        className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium lg:hidden ${
+          smallScreenCount > 0
+            ? 'border-ink bg-ink text-white'
+            : 'border-ink/60 bg-white hover:border-ink'
+        }`}
       >
         <svg
           className="size-4"
@@ -314,13 +342,12 @@ export function FilterPills({
         >
           <path d="M4 6h16M7 12h10M10 18h4" />
         </svg>
-        All filters{activeCount > 0 && ` (${activeCount})`}
+        Filters{smallScreenCount > 0 && ` (${smallScreenCount})`}
       </button>
     </div>
   );
 }
 
-/** Every filter stacked, for the "All filters" panel (and the only way to filter on phones). */
 export function AllFilters({
   filters,
   onChange,
@@ -336,21 +363,13 @@ export function AllFilters({
     <div>
       <div className="border-b border-line pb-4 lg:hidden">{categoryNav}</div>
       {section('Location', <LocationOptions filters={filters} onChange={onChange} />)}
-      {section(
-        'Price',
-        <PriceOptions
-          key={`${filters.minPrice}-${filters.maxPrice}`}
-          filters={filters}
-          onChange={onChange}
-        />,
-      )}
+      {section('Price', <PriceOptions filters={filters} onChange={onChange} />)}
       {section('Rental period', <PeriodOptions filters={filters} onChange={onChange} />)}
       {section('Availability', <AvailabilityOptions filters={filters} onChange={onChange} />)}
     </div>
   );
 }
 
-/** "Sort: Best match ⌄" as a borderless select. */
 export function SortControl({
   value,
   hasQuery,
@@ -383,7 +402,7 @@ export function SortControl({
       >
         <path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3" />
       </svg>
-      <span>Sort: {current.label}</span>
+      <span className="whitespace-nowrap">Sort: {current.label}</span>
       <ChevronDown />
       <select
         value={current.value}

@@ -19,6 +19,7 @@ import { TextField } from '@/components/ui/TextField';
 import { useCurrentUser } from '@/features/auth/hooks';
 import { applyServerErrors } from '@/lib/forms';
 import { useSendEnquiry } from './hooks';
+import { PhoneField } from '@/components/ui/SpecialFields';
 
 interface EnquiryFormProps {
   slug: string;
@@ -79,7 +80,7 @@ export function EnquiryForm({ slug, title, pickupAvailable, deliveryAvailable }:
       <Alert tone="success" title="Request sent">
         The owner has your request for {formatDayRange(startDate, endDate || null)} and will contact
         you directly. We also emailed you a copy.{' '}
-        <Link to="/my/enquiries/sent" className="font-semibold underline">
+        <Link to="/my/enquiries" className="font-semibold underline">
           View your requests
         </Link>
       </Alert>
@@ -151,14 +152,7 @@ export function EnquiryForm({ slug, title, pickupAvailable, deliveryAvailable }:
         {...register('message')}
       />
 
-      <TextField
-        label="Phone (optional)"
-        type="tel"
-        autoComplete="tel"
-        placeholder="876-555-1234"
-        error={errors.phone?.message}
-        {...register('phone')}
-      />
+      <PhoneField label="Phone (optional)" error={errors.phone?.message} {...register('phone')} />
 
       <Button type="submit" size="lg" className="w-full" loading={send.isPending}>
         Send request

@@ -4,7 +4,6 @@ import { ButtonLink } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { DropdownMenu, menuItemClass } from '@/components/ui/DropdownMenu';
 import { useCurrentUser, useLogout } from '@/features/auth/hooks';
-import { useCategories } from '@/features/catalog/hooks';
 import { useNewRequestCount } from '@/features/enquiries/hooks';
 import { NotificationBell } from '@/features/enquiries/NotificationBell';
 import { BRAND } from '@rentsource/shared';
@@ -12,7 +11,6 @@ import { Logo } from './Logo';
 
 const topLink = 'hover:underline';
 
-/** Small count bubble, e.g. new requests. */
 function CountBubble({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
@@ -23,27 +21,14 @@ function CountBubble({ count }: { count: number }) {
   );
 }
 
-/**
- * Site search with a category selector inside the bar (eBay-style). On the browse page it
- * keeps the other filters and only changes keywords and category; elsewhere it starts fresh.
- */
 function HeaderSearch({ className = '' }: { className?: string }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [params] = useSearchParams();
-  const { data: categories } = useCategories();
   const onBrowse = location.pathname === '/';
   const currentQ = onBrowse ? (params.get('q') ?? '') : '';
-  const currentCategory = onBrowse ? (params.get('category') ?? '') : '';
   const [text, setText] = useState(currentQ);
-  const [category, setCategory] = useState(currentCategory);
   useEffect(() => setText(currentQ), [currentQ]);
-  useEffect(() => setCategory(currentCategory), [currentCategory]);
-
-  // A subcategory picked from the sidebar isn't in the top-level list; show its parent.
-  const topLevel = categories?.find(
-    (c) => c.slug === category || c.children.some((s) => s.slug === category),
-  );
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -51,8 +36,6 @@ function HeaderSearch({ className = '' }: { className?: string }) {
     const q = text.trim();
     if (q) next.set('q', q);
     else next.delete('q');
-    if (category) next.set('category', category);
-    else next.delete('category');
     next.delete('page');
     navigate({ pathname: '/', search: next.toString() });
   };
@@ -61,11 +44,11 @@ function HeaderSearch({ className = '' }: { className?: string }) {
     <form
       role="search"
       onSubmit={submit}
-      className={`flex min-w-0 items-center gap-3 ${className}`}
+      className={`flex h-10 min-w-0 max-w-4xl items-stretch rounded-full border border-ink/60 bg-white transition-colors focus-within:border-ink hover:border-ink ${className}`}
     >
-      <div className="flex h-11 min-w-0 flex-1 items-center rounded-full border-2 border-ink bg-white">
+      <div className="flex min-w-0 flex-1 items-center">
         <svg
-          className="ml-4 size-5 shrink-0 text-subtle"
+          className="ml-4 size-4 shrink-0 text-ink"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -85,61 +68,16 @@ function HeaderSearch({ className = '' }: { className?: string }) {
           onChange={(e) => setText(e.target.value)}
           placeholder="Search for anything to rent"
           maxLength={100}
-          className="h-full min-w-0 flex-1 bg-transparent px-3 text-base focus:outline-none"
+          className="h-full min-w-0 flex-1 bg-transparent pl-3 pr-3 text-base font-medium text-ink placeholder:font-medium placeholder:text-ink/55 focus:outline-none"
         />
-        <label htmlFor="site-search-category" className="sr-only">
-          Category
-        </label>
-        <select
-          id="site-search-category"
-          value={topLevel?.slug ?? category}
-          onChange={(e) => setCategory(e.target.value)}
-          className="hidden h-full max-w-48 shrink-0 cursor-pointer rounded-r-full border-l border-line bg-transparent pl-4 pr-4 text-sm text-subtle focus:outline-none lg:block"
-        >
-          <option value="">All categories</option>
-          {categories?.map((c) => (
-            <option key={c.id} value={c.slug}>
-              {c.name}
-            </option>
-          ))}
-        </select>
       </div>
       <button
         type="submit"
-        className="h-11 shrink-0 rounded-full bg-brand-600 px-5 font-semibold text-white hover:bg-brand-700 sm:px-10"
+        className="-my-px -mr-px shrink-0 rounded-r-full bg-brand-600 px-5 font-semibold text-white hover:bg-brand-700 sm:px-8"
       >
         Search
       </button>
     </form>
-  );
-}
-
-/** "Browse by category ⌄" next to the logo, like eBay's "Shop by category". */
-function CategoryMenu() {
-  const { data: categories } = useCategories();
-  return (
-    <DropdownMenu
-      label={
-        <span className="text-left text-sm leading-tight text-subtle">
-          Browse by
-          <br />
-          category
-        </span>
-      }
-      className="hidden shrink-0 lg:block"
-    >
-      {() => (
-        <ul>
-          {categories?.map((c) => (
-            <li key={c.id}>
-              <Link to={`/?category=${c.slug}`} className={menuItemClass}>
-                {c.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </DropdownMenu>
   );
 }
 
@@ -157,7 +95,6 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-white">
-      {/* Top bar: sign-in prompt (signed out only) and account links. */}
       <div className="hidden border-b border-line md:block">
         <Container size="wide" className="flex h-8 items-center justify-between text-[0.8125rem]">
           <p>
@@ -180,12 +117,16 @@ export function Header() {
             </Link>
             {user && (
               <>
-                <Link to="/my/enquiries" className={`inline-flex items-center ${topLink}`}>
-                  Requests
-                  <CountBubble count={newRequests} />
-                </Link>
-                <NotificationBell />
-                <DropdownMenu label={`My ${BRAND.name}`} align="right">
+                <DropdownMenu
+                  openOnHover
+                  align="right"
+                  label={
+                    <span className="inline-flex items-center">
+                      My {BRAND.name}
+                      <CountBubble count={newRequests} />
+                    </span>
+                  }
+                >
                   {(close) => (
                     <ul>
                       <li>
@@ -195,13 +136,13 @@ export function Header() {
                       </li>
                       <li>
                         <Link to="/my/enquiries" className={menuItemClass}>
-                          Requests received
+                          Requests
                           <CountBubble count={newRequests} />
                         </Link>
                       </li>
                       <li>
-                        <Link to="/my/enquiries/sent" className={menuItemClass}>
-                          Requests sent
+                        <Link to="/my/listings/new" className={menuItemClass}>
+                          List an item
                         </Link>
                       </li>
                       <li>
@@ -231,16 +172,15 @@ export function Header() {
                     </ul>
                   )}
                 </DropdownMenu>
+                <NotificationBell />
               </>
             )}
           </nav>
         </Container>
       </div>
 
-      {/* Main row: logo, category menu, search. */}
       <Container size="wide" className="flex h-16 items-center gap-4 md:h-[4.5rem] md:gap-6">
         <Logo />
-        <CategoryMenu />
         <HeaderSearch className="hidden flex-1 md:flex" />
         <button
           type="button"
@@ -282,11 +222,8 @@ export function Header() {
                   My listings
                 </Link>
                 <Link to="/my/enquiries" className="inline-flex items-center py-3 font-medium">
-                  Requests received
+                  Requests
                   <CountBubble count={newRequests} />
-                </Link>
-                <Link to="/my/enquiries/sent" className="py-3 font-medium">
-                  Requests sent
                 </Link>
                 <Link to="/account" className="py-3 font-medium">
                   Account settings

@@ -46,7 +46,7 @@ export function emailLayout({
   return `<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(heading)}</title></head>
-<body style="margin:0;background:#F1F5F4;font-family:Arial,Helvetica,sans-serif;color:#0F172A">
+<body style="margin:0;background:#F1F5F4;font-family:'DM Sans',Arial,Helvetica,sans-serif;color:#0F172A">
   <span style="display:none;max-height:0;overflow:hidden">${escapeHtml(preheader)}</span>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F1F5F4;padding:24px 12px">
     <tr><td align="center">

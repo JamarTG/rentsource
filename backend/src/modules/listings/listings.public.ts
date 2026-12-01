@@ -1,6 +1,7 @@
 import { and, asc, count, desc, eq, gt, gte, inArray, lte, ne, sql, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/mysql-core';
 import {
+  FEATURED_STRIP_SIZE,
   SEARCH_PAGE_SIZE,
   type ListingDetail,
   type ListingSearchParams,
@@ -21,6 +22,11 @@ import {
 import { categoryGroupIds, categoryIdsForSlug } from '../catalog/catalog.service.js';
 import { availableContactMethods, getContactSettings } from './contact.service.js';
 import { photosByListing } from './photos.queries.js';
+import {
+  activePromotionType,
+  hasActivePromotion,
+  promotionsByListing,
+} from '../promotions/promotions.service.js';
 import { publicDisplayName, toPhoto, toSummary, type SummaryRow } from './listings.serializer.js';
 
 /**
@@ -74,8 +80,15 @@ function selectSummaries() {
 const CARD_PHOTO_LIMIT = 5;
 
 async function withCoverPhotos(rows: SummaryRow[]): Promise<ListingSummary[]> {
-  const photos = await photosByListing(rows.map((r) => r.id));
-  return rows.map((row) => toSummary(row, (photos.get(row.id) ?? []).slice(0, CARD_PHOTO_LIMIT)));
+  const ids = rows.map((r) => r.id);
+  const [photos, promotions] = await Promise.all([photosByListing(ids), promotionsByListing(ids)]);
+  return rows.map((row) =>
+    toSummary(
+      row,
+      (photos.get(row.id) ?? []).slice(0, CARD_PHOTO_LIMIT),
+      activePromotionType(promotions.get(row.id)),
+    ),
+  );
 }
 
 /**
@@ -145,6 +158,7 @@ export async function searchListings(params: ListingSearchParams): Promise<Listi
     total: 0,
     totalPages: 0,
     categoryCounts,
+    featured: [] as ListingSummary[],
   };
 
   if (params.category) {
@@ -154,6 +168,19 @@ export async function searchListings(params: ListingSearchParams): Promise<Listi
   }
 
   const where = and(...conditions);
+
+  // Featured strip: promoted listings matching the same filters, shown above page 1.
+  // Shuffled so every featured listing gets a fair share of the top spots.
+  const featured =
+    page === 1
+      ? await withCoverPhotos(
+          await selectSummaries()
+            .where(and(where, hasActivePromotion('featured')))
+            .orderBy(sql`RAND()`)
+            .limit(FEATURED_STRIP_SIZE),
+        )
+      : [];
+
   const [totals] = await db
     .select({ total: count() })
     .from(listings)
@@ -161,13 +188,16 @@ export async function searchListings(params: ListingSearchParams): Promise<Listi
     .innerJoin(parishes, eq(parishes.id, listings.parishId))
     .where(where);
   const total = totals?.total ?? 0;
-  if (total === 0) return empty;
+  if (total === 0) return { ...empty, featured };
 
   let sort: SearchSort = params.sort ?? (relevance ? 'relevance' : 'newest');
   if (sort === 'relevance' && !relevance) sort = 'newest';
+  // Boosted listings rank first in the default orderings. Explicit price sorts stay pure, so
+  // "cheapest first" is always honest.
+  const boostedFirst = sql`CASE WHEN ${hasActivePromotion('boost')} THEN 0 ELSE 1 END`;
   const orderBy: SQL[] = {
-    relevance: [sql`${relevance} DESC`, desc(listings.activatedAt)],
-    newest: [desc(listings.activatedAt), desc(listings.id)],
+    relevance: [boostedFirst, sql`${relevance} DESC`, desc(listings.activatedAt)],
+    newest: [boostedFirst, desc(listings.activatedAt), desc(listings.id)],
     price_asc: [asc(listings.priceCents), desc(listings.id)],
     price_desc: [desc(listings.priceCents), desc(listings.id)],
   }[sort];
@@ -185,6 +215,7 @@ export async function searchListings(params: ListingSearchParams): Promise<Listi
     total,
     totalPages: Math.ceil(total / SEARCH_PAGE_SIZE),
     categoryCounts,
+    featured,
   };
 }
 
@@ -247,9 +278,11 @@ export async function getListingDetail(
   if (!isPublic && !canPreview) return null;
 
   const photos = (await photosByListing([listing.id])).get(listing.id) ?? [];
+  const promotions = (await promotionsByListing([listing.id])).get(listing.id);
   const summary = toSummary(
     { ...listing, parishSlug: row.parish.slug, parishName: row.parish.name },
     photos,
+    isPublic ? activePromotionType(promotions) : null,
   );
 
   return {

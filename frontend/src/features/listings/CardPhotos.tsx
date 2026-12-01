@@ -3,11 +3,6 @@ import { Link } from 'react-router';
 import type { ListingPhoto } from '@rentsource/shared';
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/ui/icons';
 
-/**
- * A listing card's photo. With several photos it shows ‹ › buttons (on hover, or always on
- * touch screens) and dots underneath, eBay-style, without opening the listing. With one
- * photo it's just the image. The image links to the listing.
- */
 export function CardPhotos({
   photos,
   href,
@@ -23,7 +18,6 @@ export function CardPhotos({
   const count = photos.length;
   const current = photos[index] ?? photos[0];
 
-  // Fetch the next photo in the background so flipping feels instant.
   useEffect(() => {
     const next = photos[(index + 1) % Math.max(count, 1)];
     if (count > 1 && next) new Image().src = next.thumbUrl;
@@ -77,9 +71,10 @@ export function CardPhotos({
           </>
         )}
       </div>
+      {count <= 1 && <div className="mt-2 h-1.5" aria-hidden="true" />}
       {count > 1 && (
         <div
-          className="mt-2 flex justify-center gap-1.5"
+          className="mt-2 flex h-1.5 justify-center gap-1.5"
           aria-label={`Photo ${index + 1} of ${count}`}
         >
           {photos.map((photo, i) => (

@@ -21,7 +21,7 @@ export const ENQUIRY_STATUS_LABELS: Record<EnquiryStatus, string> = {
 };
 
 export const SENT_STATUS_LABELS: Record<EnquiryStatus, string> = {
-  new: 'Sent',
+  new: 'Awaiting reply',
   replied: 'Owner replied',
   closed: 'Closed',
 };

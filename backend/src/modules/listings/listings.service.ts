@@ -9,6 +9,7 @@ import { uniqueSlug } from '../../lib/slug.js';
 import { storage } from '../../lib/storage.js';
 import { isAssignableCategory, parishExists } from '../catalog/catalog.service.js';
 import { photosByListing } from './photos.queries.js';
+import { promotionsByListing } from '../promotions/promotions.service.js';
 import { photoKeys, toOwnerListing } from './listings.serializer.js';
 
 type ListingData = z.output<typeof listingInputSchema>;
@@ -46,8 +47,11 @@ export async function getOwnedListing(ownerId: number, listingId: number): Promi
 }
 
 export async function toOwnerView(listing: Listing): Promise<OwnerListing> {
-  const photos = (await photosByListing([listing.id])).get(listing.id) ?? [];
-  return toOwnerListing(listing, photos);
+  const [photos, promotions] = await Promise.all([
+    photosByListing([listing.id]),
+    promotionsByListing([listing.id]),
+  ]);
+  return toOwnerListing(listing, photos.get(listing.id) ?? [], promotions.get(listing.id));
 }
 
 export async function listOwnerListings(ownerId: number): Promise<OwnerListing[]> {
@@ -57,7 +61,8 @@ export async function listOwnerListings(ownerId: number): Promise<OwnerListing[]
     .where(eq(listings.ownerId, ownerId))
     .orderBy(desc(listings.updatedAt));
   const photos = await photosByListing(rows.map((r) => r.id));
-  return rows.map((row) => toOwnerListing(row, photos.get(row.id) ?? []));
+  const promotions = await promotionsByListing(rows.map((r) => r.id));
+  return rows.map((row) => toOwnerListing(row, photos.get(row.id) ?? [], promotions.get(row.id)));
 }
 
 export async function createListing(owner: User, data: ListingData): Promise<Listing> {

@@ -1,11 +1,8 @@
 import type { ReactNode } from 'react';
 
 const widths = {
-  /** Browse pages, header and footer: use the full screen (up to 1536px). */
   wide: 'max-w-screen-2xl',
-  /** Detail pages and dashboards. */
   default: 'max-w-7xl',
-  /** Forms. */
   narrow: 'max-w-4xl',
 } as const;
 

@@ -1,26 +1,30 @@
 import { Link } from 'react-router';
-import { formatDate, formatJMD, PRICE_PERIOD_LABELS, type OwnerListing } from '@rentsource/shared';
+import { formatDate, type OwnerListing } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/Button';
-import { Container } from '@/components/ui/Container';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { useMyListings } from '@/features/my-listings/hooks';
+import { PromotionBadges } from '@/features/my-listings/PromotionBadges';
 import { StatusBadge } from '@/features/my-listings/StatusBadge';
+import { Container } from '@/components/ui/Container';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { CardPhotos } from '@/features/listings/CardPhotos';
+import { LISTING_GRID } from '@/features/listings/ListingCard';
+import { locationLabel, priceParts } from '@/features/listings/format';
+import { useParishes } from '@/features/catalog/hooks';
 
 export function MyListingsPage() {
   const { data: listings, isPending, isError } = useMyListings();
 
   return (
     <Container className="py-8 sm:py-10">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">My listings</h1>
-          <p className="mt-1 text-subtle">Everything you've listed for rent.</p>
-        </div>
-        <ButtonLink to="/my/listings/new">List an item</ButtonLink>
-      </div>
+      <PageHeader
+        title="My listings"
+        description="Everything you've listed for rent."
+        action={<ButtonLink to="/my/listings/new">List an item</ButtonLink>}
+      />
 
-      <div className="mt-6">
+      <div>
         {isPending && <PageSpinner />}
         {isError && (
           <Alert tone="error">Your listings couldn't be loaded. Please refresh the page.</Alert>
@@ -37,9 +41,9 @@ export function MyListingsPage() {
           </div>
         )}
         {listings && listings.length > 0 && (
-          <ul className="space-y-3">
+          <ul className={LISTING_GRID}>
             {listings.map((listing) => (
-              <MyListingRow key={listing.id} listing={listing} />
+              <MyListingCard key={listing.id} listing={listing} />
             ))}
           </ul>
         )}
@@ -69,55 +73,46 @@ function statusNote(listing: OwnerListing): string | null {
   }
 }
 
-function MyListingRow({ listing }: { listing: OwnerListing }) {
-  const cover = listing.photos[0];
+function MyListingCard({ listing }: { listing: OwnerListing }) {
+  const { data: parishes } = useParishes();
+  const parishName = parishes?.find((p) => p.id === listing.parishId)?.name ?? '';
+  const href = `/my/listings/${listing.id}`;
+  const price = priceParts(listing.priceCents, listing.pricePeriod);
   const note = statusNote(listing);
+
   return (
-    <li className="rounded-xl border border-line bg-white p-4">
-      <div className="flex gap-4">
-        <Link to={`/my/listings/${listing.id}`} className="shrink-0">
-          {cover ? (
-            <img
-              src={cover.thumbUrl}
-              alt=""
-              className="h-20 w-28 rounded-lg object-cover sm:h-24 sm:w-32"
-            />
-          ) : (
-            <div className="flex h-20 w-28 items-center justify-center rounded-lg bg-surface text-xs text-muted sm:h-24 sm:w-32">
-              No photo
-            </div>
-          )}
-        </Link>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <StatusBadge status={listing.status} />
-          </div>
-          <Link
-            to={`/my/listings/${listing.id}`}
-            className="mt-1 block truncate font-semibold hover:underline"
-          >
-            {listing.title}
-          </Link>
-          <p className="text-sm text-subtle">
-            {formatJMD(listing.priceCents)} {PRICE_PERIOD_LABELS[listing.pricePeriod]}
+    <li className="group flex w-full flex-col">
+      <CardPhotos photos={listing.photos} href={href} title={listing.title} />
+      <Link to={href} className="flex flex-1 flex-col pt-2.5">
+        <span className="mb-1 flex flex-wrap gap-1.5">
+          <StatusBadge status={listing.status} />
+          <PromotionBadges promotions={listing.promotions} />
+        </span>
+        <h3 className="line-clamp-2 text-[0.9375rem] leading-snug text-ink group-hover:underline">
+          {listing.title}
+        </h3>
+        <p className="mt-1 text-lg font-bold leading-tight">
+          {price.amount} <span className="text-sm font-medium text-subtle">{price.period}</span>
+        </p>
+        {parishName && (
+          <p className="mt-0.5 text-[0.8125rem] text-subtle">
+            {locationLabel(listing.area, parishName)}
           </p>
-          {note && <p className="mt-1 text-sm text-subtle">{note}</p>}
-        </div>
-        <div className="hidden shrink-0 sm:block">
-          <ButtonLink to={`/my/listings/${listing.id}`} variant="secondary">
-            Manage
-          </ButtonLink>
-        </div>
-      </div>
+        )}
+        {note && <p className="mt-1 text-[0.8125rem] text-subtle">{note}</p>}
+      </Link>
       {listing.moderationReason && (
         <Alert
           tone={listing.status === 'suspended' ? 'error' : 'warning'}
           title={listing.status === 'suspended' ? 'Suspended' : 'Changes needed'}
-          className="mt-3"
+          className="mt-2"
         >
           {listing.moderationReason}
         </Alert>
       )}
+      <ButtonLink to={href} variant="secondary" size="sm" className="mt-3 self-start">
+        Manage
+      </ButtonLink>
     </li>
   );
 }

@@ -1,4 +1,10 @@
-import type { ListingPhoto, ListingSummary, OwnerListing } from '@rentsource/shared';
+import type {
+  ListingPhoto,
+  ListingPromotion,
+  ListingSummary,
+  OwnerListing,
+  PromotionType,
+} from '@rentsource/shared';
 import type { Listing, ListingPhotoRow } from '../../db/schema/index.js';
 import { storage } from '../../lib/storage.js';
 
@@ -38,7 +44,11 @@ export interface SummaryRow {
   parishName: string;
 }
 
-export function toSummary(row: SummaryRow, photos: ListingPhotoRow[] = []): ListingSummary {
+export function toSummary(
+  row: SummaryRow,
+  photos: ListingPhotoRow[] = [],
+  promotion: PromotionType | null = null,
+): ListingSummary {
   const cover = photos[0];
   return {
     id: row.id,
@@ -52,10 +62,15 @@ export function toSummary(row: SummaryRow, photos: ListingPhotoRow[] = []): List
     photo: cover ? toPhoto(cover) : null,
     photos: photos.map(toPhoto),
     publishedAt: row.activatedAt?.toISOString() ?? null,
+    promotion,
   };
 }
 
-export function toOwnerListing(row: Listing, photos: ListingPhotoRow[]): OwnerListing {
+export function toOwnerListing(
+  row: Listing,
+  photos: ListingPhotoRow[],
+  promotions: ListingPromotion[] = [],
+): OwnerListing {
   return {
     id: row.id,
     slug: row.slug,
@@ -80,5 +95,6 @@ export function toOwnerListing(row: Listing, photos: ListingPhotoRow[]): OwnerLi
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
     photos: photos.map(toPhoto),
+    promotions,
   };
 }

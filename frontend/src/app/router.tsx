@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, Navigate } from 'react-router';
 import { GuestOnly, RequireAdmin, RequireAuth } from '@/features/auth/guards';
 import { AccountPage } from '@/pages/AccountPage';
 import { AdminListingsPage } from '@/pages/admin/AdminListingsPage';
@@ -11,8 +11,7 @@ import { LoginPage } from '@/pages/auth/LoginPage';
 import { RegisterPage } from '@/pages/auth/RegisterPage';
 import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage';
 import { VerifyEmailPage } from '@/pages/auth/VerifyEmailPage';
-import { ReceivedEnquiriesPage } from '@/pages/enquiries/ReceivedEnquiriesPage';
-import { SentEnquiriesPage } from '@/pages/enquiries/SentEnquiriesPage';
+import { RequestsPage } from '@/pages/enquiries/RequestsPage';
 import { EditListingPage } from '@/pages/my-listings/EditListingPage';
 import { MyListingsPage } from '@/pages/my-listings/MyListingsPage';
 import { NewListingPage } from '@/pages/my-listings/NewListingPage';
@@ -24,23 +23,18 @@ const guestOnly = (page: ReactNode) => <GuestOnly>{page}</GuestOnly>;
 
 export const router = createBrowserRouter([
   {
-    // Full layout: navbar with search, account links and footer.
     element: <RootLayout />,
     children: [
-      // Public: anyone can browse and view listings.
-      // Fills the screen on desktop; only the results area scrolls (see RootLayout).
       { index: true, element: <HomePage />, handle: { fullHeight: true } },
       { path: 'listings/:slug', element: <ListingPage /> },
 
-      // Signed-in users
       { path: 'account', element: signedIn(<AccountPage />) },
       { path: 'my/listings', element: signedIn(<MyListingsPage />) },
       { path: 'my/listings/new', element: signedIn(<NewListingPage />) },
       { path: 'my/listings/:id', element: signedIn(<EditListingPage />) },
-      { path: 'my/enquiries', element: signedIn(<ReceivedEnquiriesPage />) },
-      { path: 'my/enquiries/sent', element: signedIn(<SentEnquiriesPage />) },
+      { path: 'my/enquiries', element: signedIn(<RequestsPage />) },
+      { path: 'my/enquiries/sent', element: <Navigate to="/my/enquiries" replace /> },
 
-      // Admin
       {
         path: 'admin/listings',
         element: (
@@ -54,7 +48,6 @@ export const router = createBrowserRouter([
     ],
   },
   {
-    // Minimal layout for sign-in pages: logo only, no navbar.
     element: <AuthLayout />,
     children: [
       { path: 'login', element: guestOnly(<LoginPage />) },

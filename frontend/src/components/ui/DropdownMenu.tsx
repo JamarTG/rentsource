@@ -16,31 +16,41 @@ function Chevron({ open }: { open: boolean }) {
   );
 }
 
-/**
- * A text trigger ("My RentSource ⌄") that opens a small panel of links underneath.
- * Closes on outside click, Escape, or navigation.
- */
 export function DropdownMenu({
   label,
   align = 'left',
   className = '',
   triggerClassName = '',
   chevron = true,
+  openOnHover = false,
   children,
 }: {
   label: ReactNode;
   align?: 'left' | 'right';
   className?: string;
   triggerClassName?: string;
-  /** Hide the ⌄ for icon-only triggers like the notification bell. */
   chevron?: boolean;
-  /** Menu contents. Receives `close` for items that don't navigate. */
+  openOnHover?: boolean;
   children: (close: () => void) => ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const panelId = useId();
   const { pathname, search } = useLocation();
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const hoverProps = openOnHover
+    ? {
+        onMouseEnter: () => {
+          clearTimeout(closeTimer.current);
+          setOpen(true);
+        },
+        onMouseLeave: () => {
+          closeTimer.current = setTimeout(() => setOpen(false), 150);
+        },
+      }
+    : {};
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
 
   useEffect(() => setOpen(false), [pathname, search]);
   useEffect(() => {
@@ -58,7 +68,7 @@ export function DropdownMenu({
   }, [open]);
 
   return (
-    <div ref={ref} className={`relative ${className}`}>
+    <div ref={ref} className={`relative ${className}`} {...hoverProps}>
       <button
         type="button"
         aria-expanded={open}
@@ -83,6 +93,5 @@ export function DropdownMenu({
   );
 }
 
-/** Standard row inside a DropdownMenu. */
 export const menuItemClass =
   'flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-ink hover:bg-surface';

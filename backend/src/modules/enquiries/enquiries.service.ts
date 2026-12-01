@@ -119,7 +119,7 @@ export async function createEnquiry(
         ...details,
         renterName: firstName(renter.fullName),
         ownerName: publicDisplayName(owner.fullName),
-        sentUrl: `${env.APP_URL}/my/enquiries/sent`,
+        sentUrl: `${env.APP_URL}/my/enquiries`,
       }),
     );
     return created!.id;

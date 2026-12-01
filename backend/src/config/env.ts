@@ -35,6 +35,8 @@ const schema = z
      * live immediately for this many days without payment. 0 = approved listings wait for payment.
      */
     FREE_LISTING_DAYS: z.coerce.number().int().min(0).max(365).default(0),
+    /** How many listings can be Featured at the same time, so the placement stays valuable. */
+    PROMOTION_FEATURED_SLOTS: z.coerce.number().int().min(1).max(500).default(12),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'production') {

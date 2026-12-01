@@ -20,6 +20,7 @@ import { TextField } from '@/components/ui/TextField';
 import { useCategories, useParishes } from '@/features/catalog/hooks';
 import { ApiError } from '@/lib/api';
 import { FieldError } from '@/components/ui/FieldError';
+import { AmountField } from '@/components/ui/SpecialFields';
 
 const money = (required: boolean) =>
   z
@@ -226,9 +227,8 @@ export function ListingForm({
       <fieldset className="space-y-4">
         <legend className="mb-2 text-lg font-semibold">Price</legend>
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField
+          <AmountField
             label="Rental price (J$)"
-            inputMode="decimal"
             placeholder="4500"
             error={errors.price?.message}
             {...register('price')}

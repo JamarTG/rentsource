@@ -1,5 +1,10 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { AdminListing, ListingStatus, Paginated } from '@rentsource/shared';
+import type {
+  AdminListing,
+  GrantPromotionInput,
+  ListingStatus,
+  Paginated,
+} from '@rentsource/shared';
 import { api } from '@/lib/api';
 import { listingKeys } from '@/features/listings/hooks';
 
@@ -28,4 +33,25 @@ export function useModerate() {
       void queryClient.invalidateQueries({ queryKey: listingKeys.all });
     },
   });
+}
+
+function useAdminMutation<TVars>(request: (vars: TVars) => Promise<unknown>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: request,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'listings'] });
+      void queryClient.invalidateQueries({ queryKey: listingKeys.all });
+    },
+  });
+}
+
+export function useGrantPromotion(listingId: number) {
+  return useAdminMutation((input: GrantPromotionInput) =>
+    api.post(`/admin/listings/${listingId}/promotions`, input),
+  );
+}
+
+export function useEndPromotion() {
+  return useAdminMutation((promotionId: number) => api.delete(`/admin/promotions/${promotionId}`));
 }

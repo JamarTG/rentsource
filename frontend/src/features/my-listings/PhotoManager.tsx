@@ -106,7 +106,7 @@ export function PhotoManager({ listing }: { listing: OwnerListing }) {
         <button
           type="button"
           onClick={() => input.current?.click()}
-          className="flex w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-ink/20 bg-surface px-6 py-10 text-center hover:border-brand-300"
+          className="flex w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-ink/20 bg-white px-6 py-10 text-center hover:border-brand-300"
         >
           <span className="font-semibold">Add photos of your item</span>
           <span className="mt-1 text-sm text-subtle">

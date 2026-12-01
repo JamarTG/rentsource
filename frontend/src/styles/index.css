@@ -6,7 +6,7 @@
  * hex values, so the palette can change here without touching any component.
  */
 @theme {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* Slightly larger than Tailwind's defaults for comfortable reading on phones. */
   --text-xs: 0.8125rem;

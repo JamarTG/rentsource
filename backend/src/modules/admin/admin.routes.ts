@@ -1,9 +1,10 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { LISTING_STATUSES, moderationReasonSchema } from '@rentsource/shared';
+import { grantPromotionSchema, LISTING_STATUSES, moderationReasonSchema } from '@rentsource/shared';
 import { parseInput, routeId } from '../../lib/validation.js';
 import { currentUser, requireAdmin } from '../../middleware/auth.js';
 import * as moderation from './moderation.service.js';
+import * as promotions from '../promotions/promotions.service.js';
 
 /** Admin-only API. Every route below requires an admin session. */
 export const adminRouter = Router();
@@ -45,4 +46,17 @@ adminRouter.post('/listings/:id/reinstate', async (req, res) => {
   res.json({
     listing: await moderation.reinstateListing(currentUser(req), routeId(req.params.id)),
   });
+});
+
+// Promotions: granted by staff for now (e.g. after a bank transfer); online purchase comes with payments.
+adminRouter.post('/listings/:id/promotions', async (req, res) => {
+  const { type, days } = parseInput(grantPromotionSchema, req.body);
+  const id = routeId(req.params.id);
+  await promotions.grantPromotion(currentUser(req), id, type, days);
+  res.status(201).json({ listing: await moderation.getAdminListing(id) });
+});
+
+adminRouter.delete('/promotions/:id', async (req, res) => {
+  await promotions.cancelPromotion(routeId(req.params.id));
+  res.status(204).end();
 });

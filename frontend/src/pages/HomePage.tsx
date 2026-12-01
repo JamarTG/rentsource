@@ -99,7 +99,7 @@ export function HomePage() {
                 <button
                   type="button"
                   onClick={clear}
-                  className="ml-3 font-medium text-ink underline"
+                  className="ml-3 hidden font-medium text-ink underline lg:inline"
                 >
                   Clear all
                 </button>
@@ -126,6 +126,20 @@ export function HomePage() {
               <Alert tone="error">Listings couldn't be loaded. Please refresh the page.</Alert>
             )}
             {isPending && <ListingGridSkeleton />}
+            {data && data.featured.length > 0 && (
+              <section
+                aria-labelledby="featured-heading"
+                className="mb-8 rounded-2xl bg-surface p-4 sm:p-5"
+              >
+                <div className="mb-4 flex items-baseline justify-between gap-3">
+                  <h2 id="featured-heading" className="text-lg font-bold">
+                    Featured
+                  </h2>
+                  <span className="text-xs text-subtle">Sponsored listings</span>
+                </div>
+                <ListingGrid listings={data.featured} />
+              </section>
+            )}
             {data && data.items.length > 0 && (
               <>
                 {view === 'grid' ? (
@@ -161,7 +175,8 @@ export function HomePage() {
         open={allFiltersOpen}
         onClose={() => setAllFiltersOpen(false)}
         resultCount={data?.total}
-        title="All filters"
+        title="Filters"
+        onClear={filtered ? clear : undefined}
       >
         <AllFilters filters={filters} onChange={update} categoryNav={categoryNav} />
       </FilterDrawer>

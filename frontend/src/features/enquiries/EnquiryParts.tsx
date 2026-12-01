@@ -38,7 +38,7 @@ export function EnquiryListing({
       {listing.thumbUrl ? (
         <img src={listing.thumbUrl} alt="" className="size-14 shrink-0 rounded-lg object-cover" />
       ) : (
-        <span className="size-14 shrink-0 rounded-lg bg-surface" />
+        <span className="size-14 shrink-0 rounded-lg bg-white" />
       )}
       <span className="truncate font-semibold group-hover:underline">{listing.title}</span>
     </Link>
@@ -75,5 +75,5 @@ export function EnquiryFacts({
 }
 
 export function EnquiryMessage({ children }: { children: string }) {
-  return <p className="whitespace-pre-line rounded-xl bg-surface px-4 py-3 text-sm">{children}</p>;
+  return <p className="whitespace-pre-line rounded-xl bg-white px-4 py-3 text-sm">{children}</p>;
 }

@@ -4,12 +4,31 @@ import { locationLabel, priceParts } from './format';
 import { Tag } from '@/components/ui/Tag';
 import { CardPhotos } from './CardPhotos';
 
+export const LISTING_GRID =
+  'grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-[repeat(auto-fill,minmax(15.5rem,1fr))]';
+
 const NEW_LISTING_DAYS = 3;
 
 /** Published in the last few days: shown with a "New listing" tag, as on eBay. */
 function isNewListing(listing: ListingSummary): boolean {
   if (!listing.publishedAt) return false;
   return Date.now() - Date.parse(listing.publishedAt) < NEW_LISTING_DAYS * 86_400_000;
+}
+
+/**
+ * Small tags above a card's title: "Sponsored" for paid placement (always disclosed) and
+ * "New listing" for recent items. Renders nothing when neither applies.
+ */
+function CardTags({ listing, className = '' }: { listing: ListingSummary; className?: string }) {
+  const sponsored = listing.promotion !== null;
+  const isNew = isNewListing(listing);
+  if (!sponsored && !isNew) return null;
+  return (
+    <span className={`flex flex-wrap gap-1.5 ${className}`}>
+      {sponsored && <Tag>Sponsored</Tag>}
+      {isNew && <Tag tone="positive">New listing</Tag>}
+    </span>
+  );
 }
 
 export function ListingCard({ listing }: { listing: ListingSummary }) {
@@ -20,18 +39,14 @@ export function ListingCard({ listing }: { listing: ListingSummary }) {
     <div className="group flex w-full flex-col">
       <CardPhotos photos={listing.photos} href={href} title={listing.title} />
       <Link to={href} className="flex flex-1 flex-col pt-2.5">
-        {isNewListing(listing) && (
-          <span className="mb-1">
-            <Tag tone="positive">New listing</Tag>
-          </span>
-        )}
+        <CardTags listing={listing} className="mb-1" />
         <h3 className="line-clamp-2 text-[0.9375rem] leading-snug text-ink group-hover:underline">
           {listing.title}
         </h3>
         <p className="mt-1 text-lg font-bold leading-tight">
           {price.amount} <span className="text-sm font-medium text-subtle">{price.period}</span>
         </p>
-        <p className="mt-0.5 text-sm text-subtle">
+        <p className="mt-0.5 text-[0.8125rem] text-subtle">
           {locationLabel(listing.area, listing.parish.name)}
         </p>
       </Link>
@@ -41,7 +56,7 @@ export function ListingCard({ listing }: { listing: ListingSummary }) {
 
 export function ListingGrid({ listings }: { listings: ListingSummary[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+    <ul className={LISTING_GRID}>
       {listings.map((listing) => (
         <li key={listing.id} className="flex">
           <ListingCard listing={listing} />
@@ -53,10 +68,7 @@ export function ListingGrid({ listings }: { listings: ListingSummary[] }) {
 
 export function ListingGridSkeleton({ count = 8 }: { count?: number }) {
   return (
-    <ul
-      className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"
-      aria-hidden="true"
-    >
+    <ul className={LISTING_GRID} aria-hidden="true">
       {Array.from({ length: count }, (_, i) => (
         <li key={i}>
           <div className="aspect-[4/3] animate-pulse rounded-xl bg-surface" />
@@ -86,11 +98,7 @@ export function ListingList({ listings }: { listings: ListingSummary[] }) {
                 className="w-36 shrink-0 sm:w-56"
               />
               <Link to={`/listings/${listing.slug}`} className="min-w-0 flex-1">
-                {isNewListing(listing) && (
-                  <Tag tone="positive" className="mb-1.5">
-                    New listing
-                  </Tag>
-                )}
+                <CardTags listing={listing} className="mb-1.5" />
                 <h3 className="line-clamp-2 text-base font-medium group-hover:underline sm:text-lg">
                   {listing.title}
                 </h3>
