@@ -1,3 +1,4 @@
+import { SelectMenu } from '@/components/ui/SelectMenu';
 import { Link, useSearchParams } from 'react-router';
 import { formatRelativeDays, type WantedPost } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
@@ -10,9 +11,6 @@ import { useCategories, useParishes } from '@/features/catalog/hooks';
 import { Pagination } from '@/features/listings/SearchFilters';
 import { wantedBudget, wantedWhen } from '@/features/wanted/format';
 import { useWantedList } from '@/features/wanted/hooks';
-
-const select =
-  'h-9 rounded-full border border-ink/25 bg-white px-3 text-sm font-medium text-ink/75 hover:border-ink/40 focus:border-ink/60 focus:outline-none';
 
 export function WantedPage() {
   const [params, setParams] = useSearchParams();
@@ -36,32 +34,24 @@ export function WantedPage() {
         action={<ButtonLink to="/wanted/new">Post what you need</ButtonLink>}
       />
       <div className="flex flex-wrap gap-2">
-        <select
-          aria-label="Category"
-          className={select}
+        <SelectMenu
+          label="Category"
           value={params.get('category') ?? ''}
-          onChange={(e) => set('category', e.target.value)}
-        >
-          <option value="">All categories</option>
-          {categories?.map((c) => (
-            <option key={c.id} value={c.slug}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Parish"
-          className={select}
+          onChange={(value) => set('category', value)}
+          options={[
+            { value: '', label: 'All categories' },
+            ...(categories ?? []).map((c) => ({ value: c.slug, label: c.name })),
+          ]}
+        />
+        <SelectMenu
+          label="Parish"
           value={params.get('parish') ?? ''}
-          onChange={(e) => set('parish', e.target.value)}
-        >
-          <option value="">All parishes</option>
-          {parishes?.map((p) => (
-            <option key={p.id} value={p.slug}>
-              {p.name}
-            </option>
-          ))}
-        </select>
+          onChange={(value) => set('parish', value)}
+          options={[
+            { value: '', label: 'All parishes' },
+            ...(parishes ?? []).map((p) => ({ value: p.slug, label: p.name })),
+          ]}
+        />
       </div>
 
       <div className={`mt-6 transition-opacity ${isPlaceholderData ? 'opacity-60' : ''}`}>

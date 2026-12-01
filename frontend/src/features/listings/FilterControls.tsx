@@ -7,6 +7,7 @@ import {
 } from '@rentsource/shared';
 import { Button, pressable } from '@/components/ui/Button';
 import { PillToggle } from '@/components/ui/PillToggle';
+import { SelectMenu } from '@/components/ui/SelectMenu';
 import { useParishes } from '@/features/catalog/hooks';
 import type { Filters } from './useSearchFilters';
 import { digitsOnly } from '@/lib/inputs';
@@ -463,32 +464,28 @@ export function SortControl({
   ];
   const current = options.find((o) => o.value === (value ?? '')) ?? options[0]!;
   return (
-    <label className="relative inline-flex items-center gap-1.5 text-sm font-bold">
-      <svg
-        className="size-4"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        aria-hidden="true"
-      >
-        <path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3" />
-      </svg>
-      <span className="whitespace-nowrap">Sort: {current.label}</span>
-      <ChevronDown />
-      <select
-        value={current.value}
-        onChange={(e) => onChange(e.target.value)}
-        className="absolute inset-0 cursor-pointer opacity-0"
-        aria-label="Sort results"
-      >
-        {options.map((o) => (
-          <option key={o.value || 'default'} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <SelectMenu
+      label="Sort results"
+      align="right"
+      value={current.value}
+      options={options}
+      onChange={onChange}
+      trigger={(selected) => (
+        <span className="inline-flex items-center gap-1.5 text-sm font-bold lowercase">
+          <svg
+            className="size-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            aria-hidden="true"
+          >
+            <path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3" />
+          </svg>
+          <span className="whitespace-nowrap">Sort: {selected?.label}</span>
+        </span>
+      )}
+    />
   );
 }
 
