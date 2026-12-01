@@ -6,6 +6,7 @@ import { ButtonLink } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
 import {
   CheckIcon,
+  ChevronRightIcon,
   CopyIcon,
   LockIcon,
   MailSolidIcon,
@@ -137,7 +138,7 @@ function ContactOptions({
   }
 
   return (
-    <ul className="mt-2 space-y-1">
+    <ul className="-mx-2 mt-1.5">
       {whatsappNumber && whatsappLink && (
         <ContactRow
           icon={<WhatsAppIcon className="size-4" />}
@@ -153,6 +154,7 @@ function ContactOptions({
           label="Call"
           value={phone}
           href={telHref(phone)}
+          copyLabel="Copy phone number"
         />
       )}
       {email && mailLink && (
@@ -161,6 +163,7 @@ function ContactOptions({
           label="Email"
           value={email}
           href={mailLink}
+          copyLabel="Copy email address"
         />
       )}
     </ul>
@@ -173,25 +176,35 @@ function ContactRow({
   value,
   href,
   external = false,
+  copyLabel,
 }: {
   icon: ReactNode;
   label: string;
   value: string;
   href: string;
   external?: boolean;
+  copyLabel?: string;
 }) {
   return (
-    <li className="flex items-center gap-2.5 text-sm">
-      <span className="shrink-0 text-subtle">{icon}</span>
+    <li className="flex items-center gap-1 rounded-lg text-sm hover:bg-white">
       <a
         href={href}
         {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-        className="min-w-0 flex-1 truncate py-1 font-medium hover:underline"
+        className="flex min-w-0 flex-1 items-center gap-2.5 px-2 py-1.5"
       >
-        <span className="sr-only">{label} </span>
-        {value}
+        <span className={`shrink-0 ${external ? 'text-brand-600' : 'text-subtle'}`}>{icon}</span>
+        <span className="min-w-0 flex-1 truncate font-medium">
+          <span className="sr-only">{label} </span>
+          {value}
+        </span>
+        {external && (
+          <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold lowercase text-brand-700">
+            Chat
+            <ChevronRightIcon className="size-3.5" />
+          </span>
+        )}
       </a>
-      <CopyButton value={value} label={`Copy ${label === 'Call' ? 'phone number' : label}`} />
+      {copyLabel && <CopyButton value={value} label={copyLabel} />}
     </li>
   );
 }
@@ -219,7 +232,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
       onClick={copy}
       aria-label={copied ? 'Copied' : label}
       title={copied ? 'Copied' : 'Copy'}
-      className="shrink-0 rounded-full p-1.5 text-subtle hover:bg-surface hover:text-ink"
+      className="mr-1 shrink-0 rounded-full p-1.5 text-subtle hover:text-ink"
     >
       {copied ? <CheckIcon className="size-3.5 text-brand-600" /> : <CopyIcon className="size-3.5" />}
       <span className="sr-only" aria-live="polite">
