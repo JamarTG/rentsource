@@ -21,7 +21,6 @@ export interface DemoListing {
   image: string;
   category: string;
   parish: string;
-  area: string;
   price: number; // whole J$
   period: PricePeriod;
   availability?: AvailabilityStatus;
@@ -36,7 +35,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'car wash#0',
     category: 'pressure-washers',
     parish: 'kingston-st-andrew',
-    area: 'Constant Spring',
     price: 3000,
     period: 'day',
     description:
@@ -47,7 +45,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'car wash#3',
     category: 'pressure-washers',
     parish: 'st-james',
-    area: 'Montego Bay',
     price: 5000,
     period: 'day',
     delivery: 'Delivery within MoBay for J$1,500',
@@ -59,7 +56,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'cordless drill',
     category: 'power-tools',
     parish: 'kingston-st-andrew',
-    area: 'New Kingston',
     price: 1500,
     period: 'day',
     description:
@@ -70,7 +66,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'angle grinder',
     category: 'power-tools',
     parish: 'manchester',
-    area: 'Mandeville',
     price: 1800,
     period: 'day',
     description:
@@ -81,7 +76,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'cement mixer',
     category: 'construction-equipment',
     parish: 'clarendon',
-    area: 'May Pen',
     price: 4500,
     period: 'day',
     delivery: 'Delivery available in Clarendon',
@@ -93,7 +87,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'demolition#1',
     category: 'construction-equipment',
     parish: 'st-catherine',
-    area: 'Spanish Town',
     price: 6000,
     period: 'day',
     description:
@@ -104,7 +97,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'ladder#4',
     category: 'ladders-scaffolding',
     parish: 'kingston-st-andrew',
-    area: 'Barbican',
     price: 2000,
     period: 'day',
     description:
@@ -115,7 +107,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'scaffolding#0',
     category: 'ladders-scaffolding',
     parish: 'st-ann',
-    area: 'Ocho Rios',
     price: 8000,
     period: 'week',
     description:
@@ -126,7 +117,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'string trimmer',
     category: 'garden-yard',
     parish: 'portland',
-    area: 'Port Antonio',
     price: 2000,
     period: 'day',
     description:
@@ -137,7 +127,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'canon camera',
     category: 'cameras',
     parish: 'kingston-st-andrew',
-    area: 'New Kingston',
     price: 9000,
     period: 'day',
     description:
@@ -149,7 +138,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'sony camera#1',
     category: 'cameras',
     parish: 'st-james',
-    area: 'Montego Bay',
     price: 7500,
     period: 'day',
     availability: 'check_with_owner',
@@ -161,7 +149,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'drone#0',
     category: 'drones',
     parish: 'kingston-st-andrew',
-    area: 'Liguanea',
     price: 8000,
     period: 'day',
     description:
@@ -173,7 +160,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'studio lighting softbox',
     category: 'lighting',
     parish: 'kingston-st-andrew',
-    area: 'Cross Roads',
     price: 5000,
     period: 'day',
     description:
@@ -184,7 +170,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'camera lens',
     category: 'lenses',
     parish: 'kingston-st-andrew',
-    area: 'Mona',
     price: 4000,
     period: 'day',
     description:
@@ -195,7 +180,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'bluetooth speaker',
     category: 'speakers-sound-systems',
     parish: 'st-catherine',
-    area: 'Portmore',
     price: 6000,
     period: 'event',
     delivery: 'Free delivery in Portmore',
@@ -207,7 +191,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'speakers#0',
     category: 'speakers-sound-systems',
     parish: 'kingston-st-andrew',
-    area: 'Downtown',
     price: 35000,
     period: 'event',
     delivery: 'Delivery and setup included in Kingston & St. Andrew',
@@ -219,7 +202,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'dj mixer#1',
     category: 'dj-equipment',
     parish: 'kingston-st-andrew',
-    area: 'Papine',
     price: 5000,
     period: 'day',
     description: 'Four-channel controller for Serato and rekordbox, with case and headphones.',
@@ -229,7 +211,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'microphone',
     category: 'microphones',
     parish: 'manchester',
-    area: 'Mandeville',
     price: 3000,
     period: 'event',
     description:
@@ -240,7 +221,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'keyboard instrument#1',
     category: 'musical-instruments',
     parish: 'st-elizabeth',
-    area: 'Santa Cruz',
     price: 3500,
     period: 'event',
     description: '61-key keyboard with stand, sustain pedal and adapter.',
@@ -250,7 +230,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'wedding tent',
     category: 'tents-canopies',
     parish: 'st-catherine',
-    area: 'Old Harbour',
     price: 25000,
     period: 'event',
     delivery: 'Setup and takedown included in St. Catherine',
@@ -261,7 +240,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'white tent#0',
     category: 'tents-canopies',
     parish: 'st-ann',
-    area: "St. Ann's Bay",
     price: 3000,
     period: 'day',
     description: 'Quick-setup canopy for vending, beach days and yard events. Comes with weights.',
@@ -271,7 +249,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'white chairs',
     category: 'tables-chairs',
     parish: 'kingston-st-andrew',
-    area: 'Half Way Tree',
     price: 7500,
     period: 'event',
     delivery: 'Delivery J$3,000 within KSA',
@@ -283,7 +260,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'banquet tables',
     category: 'tables-chairs',
     parish: 'st-james',
-    area: 'Ironshore',
     price: 8000,
     period: 'event',
     description: 'Ten 6-foot folding tables. Table cloths available for an extra J$200 each.',
@@ -293,7 +269,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'chafing dish#0',
     category: 'catering-equipment',
     parish: 'westmoreland',
-    area: 'Savanna-la-Mar',
     price: 4000,
     period: 'event',
     description:
@@ -304,7 +279,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'birthday party kids',
     category: 'bounce-houses-games',
     parish: 'kingston-st-andrew',
-    area: 'Red Hills',
     price: 15000,
     period: 'event',
     delivery: 'Delivery and setup included',
@@ -317,7 +291,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'wedding decoration#0',
     category: 'decor',
     parish: 'hanover',
-    area: 'Lucea',
     price: 12000,
     period: 'event',
     availability: 'check_with_owner',
@@ -328,7 +301,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'projector#0',
     category: 'projectors-screens',
     parish: 'kingston-st-andrew',
-    area: 'New Kingston',
     price: 7000,
     period: 'day',
     description:
@@ -339,7 +311,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'game controller#0',
     category: 'gaming',
     parish: 'st-catherine',
-    area: 'Portmore',
     price: 3500,
     period: 'day',
     description:
@@ -350,7 +321,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'macbook',
     category: 'laptops-computers',
     parish: 'kingston-st-andrew',
-    area: 'Liguanea',
     price: 20000,
     period: 'week',
     availability: 'unavailable',
@@ -361,7 +331,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'television',
     category: 'tvs-displays',
     parish: 'st-james',
-    area: 'Montego Bay',
     price: 6000,
     period: 'day',
     delivery: 'Delivery J$2,000 in MoBay',
@@ -373,7 +342,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'electric fan#1',
     category: 'fans-cooling',
     parish: 'clarendon',
-    area: 'May Pen',
     price: 2500,
     period: 'event',
     description: 'Two 24-inch high-velocity fans. Keeps a tent or hall cool in the heat.',
@@ -383,7 +351,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'vacuum cleaner',
     category: 'cleaning-equipment',
     parish: 'kingston-st-andrew',
-    area: 'Vineyard Town',
     price: 2500,
     period: 'day',
     description: 'Deep cleans carpets, rugs and sofas. Cleaning solution included for one room.',
@@ -393,7 +360,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'cooking pot#2',
     category: 'kitchen-appliances',
     parish: 'st-thomas',
-    area: 'Morant Bay',
     price: 2000,
     period: 'event',
     description:
@@ -404,7 +370,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'office desk chair',
     category: 'office-furniture',
     parish: 'kingston-st-andrew',
-    area: 'Barbican',
     price: 8000,
     period: 'month',
     delivery: 'Delivery available in KSA',
@@ -415,7 +380,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'patio furniture',
     category: 'outdoor-furniture',
     parish: 'st-mary',
-    area: 'Port Maria',
     price: 6000,
     period: 'weekend',
     description:
@@ -426,7 +390,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'camping tent',
     category: 'camping',
     parish: 'portland',
-    area: 'Boston',
     price: 3000,
     period: 'weekend',
     description:
@@ -437,7 +400,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'snorkel mask',
     category: 'water-sports',
     parish: 'westmoreland',
-    area: 'Negril',
     price: 2500,
     period: 'day',
     description: 'Masks, snorkels and fins in assorted sizes. Sanitised after every rental.',
@@ -447,7 +409,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'paddle board#2',
     category: 'water-sports',
     parish: 'st-ann',
-    area: 'Ocho Rios',
     price: 4000,
     period: 'day',
     description: 'Inflatable paddle board with pump, paddle and leash.',
@@ -457,7 +418,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'mountain bike',
     category: 'bicycles',
     parish: 'kingston-st-andrew',
-    area: 'Hope Pastures',
     price: 2000,
     period: 'day',
     description:
@@ -468,7 +428,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'dumbbells#0',
     category: 'fitness',
     parish: 'kingston-st-andrew',
-    area: 'Kingston Gardens',
     price: 6000,
     period: 'month',
     description:
@@ -479,7 +438,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'baby stroller#0',
     category: 'other',
     parish: 'trelawny',
-    area: 'Falmouth',
     price: 5000,
     period: 'week',
     description: 'Travel system for visiting families. Cleaned and sanitised between rentals.',
@@ -489,7 +447,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'electric generator#1',
     category: 'generators',
     parish: 'kingston-st-andrew',
-    area: 'Half Way Tree',
     price: 6500,
     period: 'day',
     description:
@@ -501,7 +458,6 @@ export const DEMO_LISTINGS: DemoListing[] = [
     image: 'generator engine',
     category: 'generators',
     parish: 'st-catherine',
-    area: 'Portmore',
     price: 3500,
     period: 'day',
     availability: 'check_with_owner',

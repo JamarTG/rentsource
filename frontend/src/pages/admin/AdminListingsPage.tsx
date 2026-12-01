@@ -117,7 +117,6 @@ function ModerationCard({ listing }: { listing: AdminListing }) {
             <StatusBadge status={listing.status} />
             <span className="text-subtle">
               {listing.categoryName} · {listing.parishName}
-              {listing.area ? `, ${listing.area}` : ''}
             </span>
           </div>
           <Link

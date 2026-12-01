@@ -62,7 +62,6 @@ const summaryColumns = {
   title: listings.title,
   priceCents: listings.priceCents,
   pricePeriod: listings.pricePeriod,
-  area: listings.area,
   availabilityStatus: listings.availabilityStatus,
   activatedAt: listings.activatedAt,
   deliveryAvailable: listings.deliveryAvailable,

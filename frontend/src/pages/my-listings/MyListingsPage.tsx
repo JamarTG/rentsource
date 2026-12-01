@@ -12,7 +12,7 @@ import { Container } from '@/components/ui/Container';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { CardPhotos } from '@/features/listings/CardPhotos';
 import { LISTING_GRID } from '@/features/listings/ListingCard';
-import { locationLabel, priceParts } from '@/features/listings/format';
+import { priceParts } from '@/features/listings/format';
 import { useParishes } from '@/features/catalog/hooks';
 
 export function MyListingsPage() {
@@ -104,7 +104,7 @@ function MyListingCard({ listing }: { listing: OwnerListing }) {
         </p>
         {parishName && (
           <p className="mt-0.5 text-[0.8125rem] text-subtle">
-            {locationLabel(listing.area, parishName)}
+            {parishName}
           </p>
         )}
         {note && <p className="mt-1 text-[0.8125rem] text-subtle">{note}</p>}

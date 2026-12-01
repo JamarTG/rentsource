@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { formatJMD, NEW_LISTING_DAYS, type ListingSummary } from '@rentsource/shared';
-import { locationLabel, priceParts } from './format';
+import { priceParts } from './format';
 import { CardPhotos } from './CardPhotos';
 import { PhotoLabels } from './PhotoLabels';
 import { FavouriteButton } from '@/features/favourites/FavouriteButton';
@@ -66,7 +66,7 @@ export function ListingCard({ listing }: { listing: ListingSummary }) {
         </p>
         <DeliveryLine listing={listing} />
         <p className="mt-0.5 text-[0.8125rem] text-subtle">
-          {locationLabel(listing.area, listing.parish.name)}
+          {listing.parish.name}
         </p>
       </Link>
     </div>
@@ -123,7 +123,7 @@ export function ListingList({ listings }: { listings: ListingSummary[] }) {
                   {listing.title}
                 </h3>
                 <p className="mt-0.5 text-sm text-subtle">
-                  {locationLabel(listing.area, listing.parish.name)}
+                  {listing.parish.name}
                 </p>
                 <p className="mt-2 text-xl font-bold sm:text-2xl">
                   {price.amount}{' '}

@@ -132,7 +132,6 @@ export async function listingInput(overrides: Record<string, unknown> = {}) {
     priceCents: 450000,
     pricePeriod: 'day',
     parishId: await parishId('kingston-st-andrew'),
-    area: 'Half Way Tree',
     pickupAvailable: true,
     deliveryAvailable: false,
     deliveryNotes: null,

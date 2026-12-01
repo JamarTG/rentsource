@@ -59,7 +59,6 @@ export interface ListingSummary {
   priceCents: number;
   pricePeriod: PricePeriod;
   parish: { slug: string; name: string };
-  area: string | null;
   availabilityStatus: AvailabilityStatus;
   /** The cover photo. */
   photo: ListingPhoto | null;
@@ -106,7 +105,6 @@ export interface OwnerListing {
   description: string;
   categoryId: number;
   parishId: number;
-  area: string | null;
   priceCents: number;
   pricePeriod: PricePeriod;
   pickupAvailable: boolean;

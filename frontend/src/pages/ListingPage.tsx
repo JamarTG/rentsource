@@ -20,7 +20,6 @@ import { ReportListing } from '@/features/reports/ReportListing';
 import { useListing } from '@/features/listings/hooks';
 import { ListingGrid } from '@/features/listings/ListingCard';
 import { PhotoGallery } from '@/features/listings/PhotoGallery';
-import { locationLabel } from '@/features/listings/format';
 import { ApiError } from '@/lib/api';
 import { PhotoLabels } from '@/features/listings/PhotoLabels';
 import { FavouriteButton } from '@/features/favourites/FavouriteButton';
@@ -107,7 +106,7 @@ export function ListingPage() {
                 {PRICE_PERIOD_LABELS[listing.pricePeriod]}
               </span>
             </p>
-            <p className="mt-3 text-sm">{locationLabel(listing.area, listing.parish.name)}</p>
+            <p className="mt-3 text-sm">{listing.parish.name}</p>
             {listing.deliveryAvailable && (
               <p className="mt-1 text-sm">
                 {deliveryLabel(listing.deliveryFeeCents)}
@@ -164,7 +163,7 @@ function ListingInfo({ listing }: { listing: ListingDetail }) {
 
       <section className="grid gap-4 rounded-2xl bg-surface p-5 sm:grid-cols-2">
         <Detail label="Handover" value={handover} note={listing.deliveryNotes} />
-        <Detail label="Location" value={locationLabel(listing.area, listing.parish.name)} />
+        <Detail label="Location" value={listing.parish.name} />
         <Detail label="Category" value={listing.category.name} />
       </section>
 

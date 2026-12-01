@@ -205,7 +205,6 @@ async function addListing(
       description: item.description,
       priceCents: item.price * 100,
       pricePeriod: item.period,
-      area: item.area,
       pickupAvailable: true,
       deliveryAvailable: Boolean(item.delivery),
       deliveryNotes: item.delivery ?? null,

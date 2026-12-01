@@ -47,7 +47,6 @@ const formSchema = z
     price: money(true),
     pricePeriod: z.enum(PRICE_PERIODS),
     parishId: z.string().min(1, 'Choose a parish'),
-    area: z.string().trim().max(80),
     pickupAvailable: z.boolean(),
     deliveryAvailable: z.boolean(),
     deliveryNotes: z.string().trim().max(500),
@@ -75,7 +74,6 @@ function toInput(v: FormValues): ListingInput {
     priceCents: dollarsToCents(v.price)!,
     pricePeriod: v.pricePeriod,
     parishId: Number(v.parishId),
-    area: v.area || null,
     pickupAvailable: v.pickupAvailable,
     deliveryAvailable: v.deliveryAvailable,
     deliveryNotes: v.deliveryAvailable ? v.deliveryNotes || null : null,
@@ -96,7 +94,6 @@ function toFormValues(listing?: OwnerListing): FormValues {
     price: listing ? centsToField(listing.priceCents) : '',
     pricePeriod: listing?.pricePeriod ?? 'day',
     parishId: listing ? String(listing.parishId) : '',
-    area: listing?.area ?? '',
     pickupAvailable: listing?.pickupAvailable ?? true,
     deliveryAvailable: listing?.deliveryAvailable ?? false,
     deliveryNotes: listing?.deliveryNotes ?? '',
@@ -264,13 +261,6 @@ export function ListingForm({
               </option>
             ))}
           </SelectField>
-          <TextField
-            label="Area or town (optional)"
-            placeholder="e.g. Half Way Tree"
-            hint="Don't enter your street address."
-            error={errors.area?.message}
-            {...register('area')}
-          />
         </div>
         <div className="space-y-3">
           <Checkbox label="Pick up / meet up" {...register('pickupAvailable')} />

@@ -40,7 +40,6 @@ export const listingInputSchema = z
     priceCents: centsSchema,
     pricePeriod: z.enum(PRICE_PERIODS, { error: 'Choose a pricing period' }),
     parishId: z.number({ error: 'Choose a parish' }).int().positive('Choose a parish'),
-    area: optionalText(80),
     pickupAvailable: z.boolean(),
     deliveryAvailable: z.boolean(),
     deliveryNotes: optionalText(500),

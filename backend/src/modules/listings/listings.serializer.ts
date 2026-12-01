@@ -37,7 +37,6 @@ export interface SummaryRow {
   title: string;
   priceCents: number;
   pricePeriod: Listing['pricePeriod'];
-  area: string | null;
   availabilityStatus: Listing['availabilityStatus'];
   activatedAt: Date | null;
   deliveryAvailable: boolean;
@@ -59,7 +58,6 @@ export function toSummary(
     priceCents: row.priceCents,
     pricePeriod: row.pricePeriod,
     parish: { slug: row.parishSlug, name: row.parishName },
-    area: row.area,
     availabilityStatus: row.availabilityStatus,
     photo: cover ? toPhoto(cover) : null,
     photos: photos.map(toPhoto),
@@ -82,7 +80,6 @@ export function toOwnerListing(
     description: row.description,
     categoryId: row.categoryId,
     parishId: row.parishId,
-    area: row.area,
     priceCents: row.priceCents,
     pricePeriod: row.pricePeriod,
     pickupAvailable: row.pickupAvailable,
