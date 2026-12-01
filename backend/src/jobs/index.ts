@@ -1,0 +1,33 @@
+import cron, { type ScheduledTask } from 'node-cron';
+import { logger } from '../lib/logger.js';
+import { processOutbox } from '../lib/email/outbox.js';
+import { expireListings } from '../modules/listings/listings.jobs.js';
+import { deleteExpiredSessions } from '../modules/auth/session.service.js';
+
+interface JobDefinition {
+  name: string;
+  schedule: string;
+  run: () => Promise<unknown>;
+}
+
+const jobs: JobDefinition[] = [
+  { name: 'email-outbox', schedule: '* * * * *', run: processOutbox },
+  { name: 'expire-listings', schedule: '*/5 * * * *', run: expireListings },
+  { name: 'cleanup-sessions', schedule: '17 3 * * *', run: deleteExpiredSessions },
+];
+
+export function startJobs(): ScheduledTask[] {
+  return jobs.map((job) =>
+    cron.schedule(
+      job.schedule,
+      async () => {
+        try {
+          await job.run();
+        } catch (error) {
+          logger.error({ err: error, job: job.name }, 'Scheduled job failed');
+        }
+      },
+      { name: job.name, noOverlap: true },
+    ),
+  );
+}

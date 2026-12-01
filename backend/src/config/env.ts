@@ -1,0 +1,77 @@
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { z } from 'zod';
+
+// Load backend/.env if present. Variables already set in the environment win.
+const envFile = fileURLToPath(new URL('../../.env', import.meta.url));
+if (existsSync(envFile)) process.loadEnvFile(envFile);
+
+const booleanString = z
+  .enum(['true', 'false', '1', '0'])
+  .transform((v) => v === 'true' || v === '1');
+
+const schema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    PORT: z.coerce.number().int().positive().default(4000),
+    LOG_LEVEL: z
+      .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+      .default('info'),
+    APP_URL: z.url().transform((u) => u.replace(/\/$/, '')),
+    TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+    DATABASE_URL: z.string().startsWith('mysql://', 'DATABASE_URL must be a mysql:// URL'),
+    RUN_JOBS: booleanString.default(true),
+    EMAIL_TRANSPORT: z.enum(['console', 'smtp']).default('console'),
+    EMAIL_FROM: z.string().min(3),
+    SMTP_HOST: z.string().optional(),
+    SMTP_PORT: z.coerce.number().int().positive().default(587),
+    SMTP_SECURE: booleanString.default(false),
+    SMTP_USER: z.string().optional(),
+    SMTP_PASS: z.string().optional(),
+    /** Where uploaded photos are stored (local disk storage). Relative to backend/. */
+    UPLOAD_DIR: z.string().default('uploads'),
+    /**
+     * TEMPORARY until listing payments exist (Phase 5): when > 0, an approved listing goes
+     * live immediately for this many days without payment. 0 = approved listings wait for payment.
+     */
+    FREE_LISTING_DAYS: z.coerce.number().int().min(0).max(365).default(0),
+  })
+  .superRefine((env, ctx) => {
+    if (env.NODE_ENV === 'production') {
+      if (env.EMAIL_TRANSPORT !== 'smtp') {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['EMAIL_TRANSPORT'],
+          message: 'must be "smtp" in production',
+        });
+      }
+      if (!env.APP_URL.startsWith('https://')) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['APP_URL'],
+          message: 'must use https in production',
+        });
+      }
+    }
+    if (env.EMAIL_TRANSPORT === 'smtp' && !env.SMTP_HOST) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SMTP_HOST'],
+        message: 'is required when EMAIL_TRANSPORT=smtp',
+      });
+    }
+  });
+
+const parsed = schema.safeParse(process.env);
+if (!parsed.success) {
+  const problems = parsed.error.issues
+    .map((i) => `  - ${i.path.join('.')}: ${i.message}`)
+    .join('\n');
+  // Logger depends on env, so write directly to stderr here.
+  process.stderr.write(`Invalid environment configuration:\n${problems}\n`);
+  process.exit(1);
+}
+
+export const env = parsed.data;
+export const isProduction = env.NODE_ENV === 'production';
+export const isTest = env.NODE_ENV === 'test';

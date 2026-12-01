@@ -1,0 +1,99 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type {
+  ChangePasswordInput,
+  CurrentUser,
+  ForgotPasswordInput,
+  LoginInput,
+  RegisterInput,
+  ResetPasswordInput,
+  UpdateProfileInput,
+} from '@rentsource/shared';
+import { api } from '@/lib/api';
+import { clearAllDrafts } from '@/lib/draftStore';
+
+export const currentUserKey = ['auth', 'me'] as const;
+
+type UserResponse = { user: CurrentUser };
+
+export function useCurrentUser() {
+  return useQuery({
+    queryKey: currentUserKey,
+    queryFn: async () => (await api.get<{ user: CurrentUser | null }>('/auth/me')).user,
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+/** Stores the user returned by a mutation as the current user. */
+function useSetCurrentUser() {
+  const queryClient = useQueryClient();
+  return (user: CurrentUser | null) => queryClient.setQueryData(currentUserKey, user);
+}
+
+export function useLogin() {
+  const setUser = useSetCurrentUser();
+  return useMutation({
+    mutationFn: (input: LoginInput) => api.post<UserResponse>('/auth/login', input),
+    onSuccess: ({ user }) => setUser(user),
+  });
+}
+
+export function useRegister() {
+  const setUser = useSetCurrentUser();
+  return useMutation({
+    mutationFn: (input: RegisterInput) => api.post<UserResponse>('/auth/register', input),
+    onSuccess: ({ user }) => setUser(user),
+  });
+}
+
+export function useLogout() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post('/auth/logout'),
+    onSettled: () => {
+      // Drop every cached response and saved draft that might belong to the previous user.
+      queryClient.clear();
+      void clearAllDrafts();
+      queryClient.setQueryData(currentUserKey, null);
+    },
+  });
+}
+
+export function useVerifyEmail() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (token: string) => api.post('/auth/verify-email', { token }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: currentUserKey }),
+  });
+}
+
+export function useResendVerification() {
+  return useMutation({ mutationFn: () => api.post('/auth/resend-verification') });
+}
+
+export function useForgotPassword() {
+  return useMutation({
+    mutationFn: (input: ForgotPasswordInput) => api.post('/auth/forgot-password', input),
+  });
+}
+
+export function useResetPassword() {
+  const setUser = useSetCurrentUser();
+  return useMutation({
+    mutationFn: (input: ResetPasswordInput) => api.post('/auth/reset-password', input),
+    onSuccess: () => setUser(null), // all sessions are ended by a reset
+  });
+}
+
+export function useUpdateProfile() {
+  const setUser = useSetCurrentUser();
+  return useMutation({
+    mutationFn: (input: UpdateProfileInput) => api.patch<UserResponse>('/account', input),
+    onSuccess: ({ user }) => setUser(user),
+  });
+}
+
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: (input: ChangePasswordInput) => api.post('/account/password', input),
+  });
+}

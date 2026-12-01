@@ -1,0 +1,27 @@
+# Optional local services for development. Use this if you don't have MySQL installed:
+#   docker compose up -d
+# Then set DATABASE_URL in backend/.env to match the credentials below.
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: rentsource
+      MYSQL_USER: rentsource
+      MYSQL_PASSWORD: rentsource_dev_only
+      MYSQL_ROOT_PASSWORD: rentsource_root_dev_only
+    ports:
+      - '3307:3306'
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./backend/scripts/docker-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  # Catches all outgoing email in development. Web UI: http://localhost:8025
+  # Set EMAIL_TRANSPORT=smtp, SMTP_HOST=localhost, SMTP_PORT=1025 to use it.
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports:
+      - '1025:1025'
+      - '8025:8025'
+
+volumes:
+  mysql-data:

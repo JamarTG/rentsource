@@ -1,0 +1,27 @@
+/**
+ * Runs before any test module is imported, so `config/env.ts` sees the test database.
+ * Variables set here take priority over backend/.env.
+ */
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const envFile = fileURLToPath(new URL('../../.env', import.meta.url));
+if (existsSync(envFile)) process.loadEnvFile(envFile);
+
+const testUrl = process.env.TEST_DATABASE_URL;
+if (!testUrl) throw new Error('TEST_DATABASE_URL must be set to run the tests.');
+// Tests wipe tables, so refuse to touch anything that isn't clearly a test database.
+if (!new URL(testUrl).pathname.endsWith('_test')) {
+  throw new Error('TEST_DATABASE_URL must point to a database whose name ends in "_test".');
+}
+
+process.env.NODE_ENV = 'test';
+process.env.DATABASE_URL = testUrl;
+process.env.APP_URL = 'http://localhost:5173';
+process.env.EMAIL_TRANSPORT = 'console';
+process.env.RUN_JOBS = 'false';
+process.env.FREE_LISTING_DAYS = '30';
+// Keep test uploads out of the real uploads folder.
+process.env.UPLOAD_DIR = join(tmpdir(), 'rentsource-test-uploads');

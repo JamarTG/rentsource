@@ -1,0 +1,84 @@
+import type { ListingPhoto, ListingSummary, OwnerListing } from '@rentsource/shared';
+import type { Listing, ListingPhotoRow } from '../../db/schema/index.js';
+import { storage } from '../../lib/storage.js';
+
+export function photoKeys(storageKey: string) {
+  return { full: `${storageKey}.webp`, thumb: `${storageKey}-thumb.webp` };
+}
+
+export function toPhoto(row: ListingPhotoRow): ListingPhoto {
+  const keys = photoKeys(row.storageKey);
+  return {
+    id: row.id,
+    url: storage.publicUrl(keys.full),
+    thumbUrl: storage.publicUrl(keys.thumb),
+    width: row.width,
+    height: row.height,
+  };
+}
+
+/** "Jamari McFarlane" -> "Jamari M." Public pages never show full names. */
+export function publicDisplayName(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/);
+  const first = parts[0] ?? '';
+  const lastInitial = parts.length > 1 ? `${parts.at(-1)!.charAt(0).toUpperCase()}.` : '';
+  return [first, lastInitial].filter(Boolean).join(' ');
+}
+
+export interface SummaryRow {
+  id: number;
+  slug: string;
+  title: string;
+  priceCents: number;
+  pricePeriod: Listing['pricePeriod'];
+  area: string | null;
+  availabilityStatus: Listing['availabilityStatus'];
+  activatedAt: Date | null;
+  parishSlug: string;
+  parishName: string;
+}
+
+export function toSummary(row: SummaryRow, photos: ListingPhotoRow[] = []): ListingSummary {
+  const cover = photos[0];
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    priceCents: row.priceCents,
+    pricePeriod: row.pricePeriod,
+    parish: { slug: row.parishSlug, name: row.parishName },
+    area: row.area,
+    availabilityStatus: row.availabilityStatus,
+    photo: cover ? toPhoto(cover) : null,
+    photos: photos.map(toPhoto),
+    publishedAt: row.activatedAt?.toISOString() ?? null,
+  };
+}
+
+export function toOwnerListing(row: Listing, photos: ListingPhotoRow[]): OwnerListing {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    description: row.description,
+    categoryId: row.categoryId,
+    parishId: row.parishId,
+    area: row.area,
+    priceCents: row.priceCents,
+    pricePeriod: row.pricePeriod,
+    pickupAvailable: row.pickupAvailable,
+    deliveryAvailable: row.deliveryAvailable,
+    deliveryNotes: row.deliveryNotes,
+    availabilityStatus: row.availabilityStatus,
+    availabilityUpdatedAt: row.availabilityUpdatedAt.toISOString(),
+    conditions: row.conditions,
+    status: row.status,
+    moderationReason: row.moderationReason,
+    submittedAt: row.submittedAt?.toISOString() ?? null,
+    activatedAt: row.activatedAt?.toISOString() ?? null,
+    expiresAt: row.expiresAt?.toISOString() ?? null,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+    photos: photos.map(toPhoto),
+  };
+}

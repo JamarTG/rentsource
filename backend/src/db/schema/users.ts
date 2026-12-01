@@ -1,0 +1,56 @@
+import { char, index, mysqlEnum, mysqlTable, uniqueIndex, varchar } from 'drizzle-orm/mysql-core';
+import { id, ref, timestamps, utcDatetime } from './_columns.js';
+
+export const users = mysqlTable(
+  'users',
+  {
+    id: id(),
+    email: varchar('email', { length: 254 }).notNull(),
+    passwordHash: varchar('password_hash', { length: 255 }).notNull(),
+    fullName: varchar('full_name', { length: 120 }).notNull(),
+    phone: varchar('phone', { length: 32 }),
+    role: mysqlEnum('role', ['user', 'admin']).notNull().default('user'),
+    status: mysqlEnum('status', ['active', 'suspended']).notNull().default('active'),
+    emailVerifiedAt: utcDatetime('email_verified_at'),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex('users_email_uq').on(t.email)],
+);
+
+/** Server-side sessions. `id` is the SHA-256 of the cookie token, so a DB leak can't be replayed. */
+export const sessions = mysqlTable(
+  'sessions',
+  {
+    id: char('id', { length: 64 }).primaryKey(),
+    userId: ref('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    expiresAt: utcDatetime('expires_at').notNull(),
+    ipAddress: varchar('ip_address', { length: 45 }),
+    userAgent: varchar('user_agent', { length: 255 }),
+    createdAt: timestamps.createdAt,
+  },
+  (t) => [index('sessions_user_idx').on(t.userId), index('sessions_expires_idx').on(t.expiresAt)],
+);
+
+/** Single-use tokens for email verification and password reset. Only the hash is stored. */
+export const authTokens = mysqlTable(
+  'auth_tokens',
+  {
+    id: id(),
+    userId: ref('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    type: mysqlEnum('type', ['verify_email', 'reset_password']).notNull(),
+    tokenHash: char('token_hash', { length: 64 }).notNull(),
+    expiresAt: utcDatetime('expires_at').notNull(),
+    usedAt: utcDatetime('used_at'),
+    createdAt: timestamps.createdAt,
+  },
+  (t) => [
+    uniqueIndex('auth_tokens_hash_uq').on(t.tokenHash),
+    index('auth_tokens_user_type_idx').on(t.userId, t.type),
+  ],
+);
+
+export type User = typeof users.$inferSelect;

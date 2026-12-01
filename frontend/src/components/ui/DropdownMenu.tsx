@@ -1,0 +1,88 @@
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useLocation } from 'react-router';
+
+function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg
+      className={`size-3.5 transition-transform ${open ? 'rotate-180' : ''}`}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      aria-hidden="true"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
+/**
+ * A text trigger ("My RentSource ⌄") that opens a small panel of links underneath.
+ * Closes on outside click, Escape, or navigation.
+ */
+export function DropdownMenu({
+  label,
+  align = 'left',
+  className = '',
+  triggerClassName = '',
+  chevron = true,
+  children,
+}: {
+  label: ReactNode;
+  align?: 'left' | 'right';
+  className?: string;
+  triggerClassName?: string;
+  /** Hide the ⌄ for icon-only triggers like the notification bell. */
+  chevron?: boolean;
+  /** Menu contents. Receives `close` for items that don't navigate. */
+  children: (close: () => void) => ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const panelId = useId();
+  const { pathname, search } = useLocation();
+
+  useEffect(() => setOpen(false), [pathname, search]);
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={ref} className={`relative ${className}`}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((o) => !o)}
+        className={`inline-flex items-center gap-1 hover:underline ${triggerClassName}`}
+      >
+        {label}
+        {chevron && <Chevron open={open} />}
+      </button>
+      {open && (
+        <div
+          id={panelId}
+          className={`absolute top-full z-50 mt-2 min-w-52 rounded-xl border border-line bg-white p-2 text-sm shadow-lg ${
+            align === 'right' ? 'right-0' : 'left-0'
+          }`}
+        >
+          {children(() => setOpen(false))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Standard row inside a DropdownMenu. */
+export const menuItemClass =
+  'flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-ink hover:bg-surface';

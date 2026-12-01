@@ -1,0 +1,86 @@
+@import 'tailwindcss';
+
+/*
+ * Brand tokens: deep teal is the primary colour; coral is for selective emphasis only.
+ * Components use these names (brand-600, accent-400, ink, subtle, ...) rather than raw
+ * hex values, so the palette can change here without touching any component.
+ */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Slightly larger than Tailwind's defaults for comfortable reading on phones. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.65rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.75rem;
+
+  /* Deep teal (600 = #0F766E, the primary). */
+  --color-brand-50: #effaf8;
+  --color-brand-100: #d3f1ec;
+  --color-brand-200: #a7e2d9;
+  --color-brand-300: #6fcbbd;
+  --color-brand-400: #34ab9c;
+  --color-brand-500: #148f81;
+  --color-brand-600: #0f766e;
+  --color-brand-700: #0c615b;
+  --color-brand-800: #0b4f4a;
+  --color-brand-900: #0a403d;
+
+  /* Coral accent. Use 400 for fills (with ink text) and 600 for text on light backgrounds. */
+  --color-accent-100: #feeae7;
+  --color-accent-400: #f97362;
+  --color-accent-600: #c2412f;
+
+  --color-ink: #0f172a;
+  --color-surface: #f1f5f4;
+  --color-subtle: #475569;
+  --color-muted: #64748b;
+  --color-line: #e2e8f0;
+  --color-danger: #b42318;
+  --color-danger-50: #fef3f2;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    /*
+     * Always reserve the scrollbar's space, so the layout doesn't shift sideways when
+     * moving between short and long pages (e.g. Sign in ↔ Register) or when a drawer
+     * locks scrolling.
+     */
+    scrollbar-gutter: stable;
+  }
+  body {
+    @apply bg-white text-ink font-sans text-base antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ink;
+  }
+}
+
+/*
+ * Brand-coloured scrollbar for inner scroll areas (e.g. the browse results).
+ * `scrollbar-color` covers Firefox and modern Chrome; the ::-webkit rules cover Safari.
+ */
+@utility scrollbar-brand {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-brand-600) transparent;
+  &::-webkit-scrollbar {
+    width: 10px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--color-brand-600);
+    border-radius: 9999px;
+    border: 2px solid var(--color-white, #fff);
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-brand-700);
+  }
+}

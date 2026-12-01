@@ -1,0 +1,61 @@
+import express, { Router } from 'express';
+import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
+import { pinoHttp } from 'pino-http';
+import { env } from './config/env.js';
+import { logger } from './lib/logger.js';
+import { loadSession } from './middleware/auth.js';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { originCheck } from './middleware/originCheck.js';
+import { apiLimiter } from './middleware/rateLimit.js';
+import { uploadRoot, UPLOADS_URL_PREFIX } from './lib/storage.js';
+import { accountRouter } from './modules/account/account.routes.js';
+import { adminRouter } from './modules/admin/admin.routes.js';
+import { enquiriesRouter } from './modules/enquiries/enquiries.routes.js';
+import { listingsRouter } from './modules/listings/listings.routes.js';
+import { myListingsRouter } from './modules/listings/my-listings.routes.js';
+import { authRouter } from './modules/auth/auth.routes.js';
+import { catalogRouter } from './modules/catalog/catalog.routes.js';
+import { healthRouter } from './modules/health/health.routes.js';
+
+export function createApp() {
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', env.TRUST_PROXY);
+
+  app.use(helmet());
+  app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => req.url === '/api/health' } }));
+
+  const api = Router();
+  // Webhooks (payment providers) will be mounted here, before the origin check and JSON parser.
+  api.use('/health', healthRouter);
+  api.use(apiLimiter);
+  api.use(express.json({ limit: '100kb' }));
+  api.use(cookieParser());
+  api.use(originCheck);
+  api.use(loadSession);
+  api.use((_req, res, next) => {
+    // API responses are per-user unless a route says otherwise.
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
+
+  api.use('/auth', authRouter);
+  api.use('/account', accountRouter);
+  api.use('/listings', listingsRouter);
+  api.use('/my/listings', myListingsRouter);
+  api.use('/admin', adminRouter);
+  api.use('/', enquiriesRouter);
+  api.use('/', catalogRouter);
+
+  app.use('/api', api);
+
+  // Uploaded photos. File names are random and never reused, so they can be cached forever.
+  app.use(
+    UPLOADS_URL_PREFIX,
+    express.static(uploadRoot, { immutable: true, maxAge: '365d', index: false, dotfiles: 'deny' }),
+  );
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+  return app;
+}

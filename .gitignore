@@ -1,0 +1,44 @@
+# --- AI assistant / tooling files (kept local) ---
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.cursor/
+.cursorrules
+.aider*
+.copilot/
+AGENTS.md
+GEMINI.md
+
+# --- Secrets & environment ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Dependencies ---
+node_modules/
+
+# --- Build output ---
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# --- Local uploads / storage ---
+backend/uploads/
+backend/storage/
+backend/demo-images/
+
+# --- Logs ---
+logs/
+*.log
+npm-debug.log*
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp

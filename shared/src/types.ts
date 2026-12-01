@@ -1,0 +1,192 @@
+import type { AvailabilityStatus, ListingStatus, PricePeriod } from './constants/listings.js';
+import type { EnquiryStatus, Fulfilment } from './constants/enquiries.js';
+
+/** Shapes returned by the API. Kept here so the frontend and backend agree. */
+
+export type UserRole = 'user' | 'admin';
+
+/** The signed-in user's own account. Never returned for other users. */
+export interface CurrentUser {
+  id: number;
+  email: string;
+  fullName: string;
+  phone: string | null;
+  role: UserRole;
+  emailVerified: boolean;
+  createdAt: string;
+}
+
+export interface Parish {
+  id: number;
+  slug: string;
+  name: string;
+}
+
+export interface Category {
+  id: number;
+  slug: string;
+  name: string;
+  description: string | null;
+  children: Category[];
+}
+
+export interface ApiErrorBody {
+  error: {
+    code: string;
+    message: string;
+    fieldErrors?: Record<string, string[]>;
+  };
+}
+
+// ---------------------------------------------------------------- Listings
+
+export interface ListingPhoto {
+  id: number;
+  url: string;
+  thumbUrl: string;
+  width: number;
+  height: number;
+}
+
+/** Shown on listing cards in search results and on the homepage. */
+export interface ListingSummary {
+  id: number;
+  slug: string;
+  title: string;
+  priceCents: number;
+  pricePeriod: PricePeriod;
+  parish: { slug: string; name: string };
+  area: string | null;
+  availabilityStatus: AvailabilityStatus;
+  /** The cover photo. */
+  photo: ListingPhoto | null;
+  /** Up to the first few photos, cover first, so cards can flip through them. */
+  photos: ListingPhoto[];
+  publishedAt: string | null;
+}
+
+/** Public owner details. Never includes email or phone. */
+export interface PublicOwner {
+  displayName: string;
+  memberSince: string;
+}
+
+export interface ListingDetail extends ListingSummary {
+  description: string;
+  category: { slug: string; name: string; parent: { slug: string; name: string } | null };
+  pickupAvailable: boolean;
+  deliveryAvailable: boolean;
+  deliveryNotes: string | null;
+  conditions: string | null;
+  availabilityUpdatedAt: string;
+  photos: ListingPhoto[];
+  owner: PublicOwner;
+  /** Which ways the owner can be contacted. The details themselves need a signed-in user. */
+  contactMethods: ContactMethod[];
+  /** True when the viewer is the owner or an admin previewing a listing that isn't public. */
+  isPreview: boolean;
+  /** True when the signed-in viewer owns this listing. */
+  viewerIsOwner: boolean;
+  status?: ListingStatus;
+}
+
+/** The owner's own view of a listing, including status and editable ids. */
+export interface OwnerListing {
+  id: number;
+  slug: string;
+  title: string;
+  description: string;
+  categoryId: number;
+  parishId: number;
+  area: string | null;
+  priceCents: number;
+  pricePeriod: PricePeriod;
+  pickupAvailable: boolean;
+  deliveryAvailable: boolean;
+  deliveryNotes: string | null;
+  availabilityStatus: AvailabilityStatus;
+  availabilityUpdatedAt: string;
+  conditions: string | null;
+  status: ListingStatus;
+  /** Shown to the owner when a listing is rejected or suspended. */
+  moderationReason: string | null;
+  submittedAt: string | null;
+  activatedAt: string | null;
+  expiresAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  photos: ListingPhoto[];
+}
+
+export interface AdminListing extends OwnerListing {
+  owner: { id: number; fullName: string; email: string; status: 'active' | 'suspended' };
+  categoryName: string;
+  parishName: string;
+}
+
+export interface Paginated<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface ListingSearchResults extends Paginated<ListingSummary> {
+  /**
+   * Matching listings per category slug (parents include their subcategories), using every
+   * filter except the category itself, for the "(4)" counts in the sidebar.
+   */
+  categoryCounts: Record<string, number>;
+}
+
+// ---------------------------------------------------------------- Contact
+
+export type ContactMethod = 'whatsapp' | 'phone' | 'email';
+
+export interface ContactSettings {
+  showEmail: boolean;
+  phoneNumber: string | null;
+  showPhone: boolean;
+  whatsappNumber: string | null;
+  showWhatsapp: boolean;
+}
+
+/** Contact details for a listing's owner. Only returned to signed-in users. */
+export interface ListingContact {
+  ownerName: string;
+  email: string | null;
+  phone: string | null;
+  /** The WhatsApp number as the owner entered it, for display. */
+  whatsappNumber: string | null;
+  /** wa.me link (digits only), or null if the owner doesn't share WhatsApp. */
+  whatsappUrl: string | null;
+}
+
+// ---------------------------------------------------------------- Enquiries
+
+/** A rental request as the listing owner sees it (includes the renter's details). */
+export interface ReceivedEnquiry {
+  id: number;
+  status: EnquiryStatus;
+  createdAt: string;
+  startDate: string;
+  endDate: string | null;
+  fulfilment: Fulfilment;
+  message: string;
+  renter: { name: string; email: string; phone: string | null };
+  listing: { id: number; slug: string; title: string; thumbUrl: string | null };
+}
+
+/** A rental request as the renter who sent it sees it. */
+export interface SentEnquiry {
+  id: number;
+  status: EnquiryStatus;
+  createdAt: string;
+  startDate: string;
+  endDate: string | null;
+  fulfilment: Fulfilment;
+  message: string;
+  ownerName: string;
+  listing: { slug: string; title: string; thumbUrl: string | null };
+}

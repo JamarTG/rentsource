@@ -1,0 +1,277 @@
+import { and, asc, count, desc, eq, gt, gte, inArray, lte, ne, sql, type SQL } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/mysql-core';
+import {
+  SEARCH_PAGE_SIZE,
+  type ListingDetail,
+  type ListingSearchParams,
+  type ListingSearchResults,
+  type ListingSummary,
+  type Paginated,
+  type SearchSort,
+} from '@rentsource/shared';
+import { db } from '../../db/client.js';
+import {
+  categories,
+  listings,
+  parishes,
+  users,
+  type Listing,
+  type User,
+} from '../../db/schema/index.js';
+import { categoryGroupIds, categoryIdsForSlug } from '../catalog/catalog.service.js';
+import { availableContactMethods, getContactSettings } from './contact.service.js';
+import { photosByListing } from './photos.queries.js';
+import { publicDisplayName, toPhoto, toSummary, type SummaryRow } from './listings.serializer.js';
+
+/**
+ * The single definition of "publicly visible". Every public query uses it, so nothing
+ * (including paid promotions later) can show a listing that is unapproved, paused,
+ * expired, suspended, or owned by a suspended account.
+ */
+export function publiclyVisible(now = new Date()): SQL {
+  return and(
+    eq(listings.status, 'active'),
+    gt(listings.expiresAt, now),
+    eq(users.status, 'active'),
+  )!;
+}
+
+export function isPubliclyVisible(
+  listing: Pick<Listing, 'status' | 'expiresAt'>,
+  owner: Pick<User, 'status'>,
+): boolean {
+  return (
+    listing.status === 'active' &&
+    listing.expiresAt !== null &&
+    listing.expiresAt.getTime() > Date.now() &&
+    owner.status === 'active'
+  );
+}
+
+const summaryColumns = {
+  id: listings.id,
+  slug: listings.slug,
+  title: listings.title,
+  priceCents: listings.priceCents,
+  pricePeriod: listings.pricePeriod,
+  area: listings.area,
+  availabilityStatus: listings.availabilityStatus,
+  activatedAt: listings.activatedAt,
+  parishSlug: parishes.slug,
+  parishName: parishes.name,
+};
+
+/** Select from listings joined with the tables every public query needs. */
+function selectSummaries() {
+  return db
+    .select(summaryColumns)
+    .from(listings)
+    .innerJoin(users, eq(users.id, listings.ownerId))
+    .innerJoin(parishes, eq(parishes.id, listings.parishId));
+}
+
+/** Photos per card: enough to flip through in the grid without making results heavy. */
+const CARD_PHOTO_LIMIT = 5;
+
+async function withCoverPhotos(rows: SummaryRow[]): Promise<ListingSummary[]> {
+  const photos = await photosByListing(rows.map((r) => r.id));
+  return rows.map((row) => toSummary(row, (photos.get(row.id) ?? []).slice(0, CARD_PHOTO_LIMIT)));
+}
+
+/**
+ * Turns user text into a safe MySQL BOOLEAN MODE query: words only (operators stripped),
+ * each matched as a prefix so "gen" finds "generator". Returns null if nothing searchable.
+ */
+export function toBooleanQuery(q: string | undefined): string | null {
+  if (!q) return null;
+  const words = q.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const terms = [...new Set(words.filter((w) => w.length >= 2))].slice(0, 8);
+  return terms.length ? terms.map((t) => `${t}*`).join(' ') : null;
+}
+
+/** Live listings per category slug for the given filters; parents include their subcategories. */
+async function countByCategory(where: SQL | undefined): Promise<Record<string, number>> {
+  const [rows, allCategories] = await Promise.all([
+    db
+      .select({ categoryId: listings.categoryId, n: count() })
+      .from(listings)
+      .innerJoin(users, eq(users.id, listings.ownerId))
+      .innerJoin(parishes, eq(parishes.id, listings.parishId))
+      .where(where)
+      .groupBy(listings.categoryId),
+    db
+      .select({ id: categories.id, slug: categories.slug, parentId: categories.parentId })
+      .from(categories),
+  ]);
+  const byId = new Map(allCategories.map((c) => [c.id, c]));
+  const counts: Record<string, number> = {};
+  for (const { categoryId, n } of rows) {
+    const category = byId.get(categoryId);
+    if (!category) continue;
+    counts[category.slug] = (counts[category.slug] ?? 0) + n;
+    const parent = category.parentId ? byId.get(category.parentId) : undefined;
+    if (parent) counts[parent.slug] = (counts[parent.slug] ?? 0) + n;
+  }
+  return counts;
+}
+
+export async function searchListings(params: ListingSearchParams): Promise<ListingSearchResults> {
+  const page = params.page ?? 1;
+  // Every filter except category; the category filter is added separately below so the
+  // sidebar counts can show what each category would contain.
+  const conditions: SQL[] = [publiclyVisible()];
+
+  let relevance: SQL | null = null;
+  const booleanQuery = toBooleanQuery(params.q);
+  if (booleanQuery) {
+    const matchAll = sql`MATCH(${listings.title}, ${listings.description}) AGAINST (${booleanQuery} IN BOOLEAN MODE)`;
+    conditions.push(matchAll);
+    relevance = sql`(MATCH(${listings.title}) AGAINST (${booleanQuery} IN BOOLEAN MODE) * 2 + ${matchAll})`;
+  }
+
+  if (params.parish) conditions.push(eq(parishes.slug, params.parish));
+  if (params.minPrice !== undefined)
+    conditions.push(gte(listings.priceCents, params.minPrice * 100));
+  if (params.maxPrice !== undefined)
+    conditions.push(lte(listings.priceCents, params.maxPrice * 100));
+  if (params.period) conditions.push(eq(listings.pricePeriod, params.period));
+  if (params.available) conditions.push(eq(listings.availabilityStatus, 'available'));
+
+  const categoryCounts = await countByCategory(and(...conditions));
+  const empty = {
+    items: [],
+    page,
+    pageSize: SEARCH_PAGE_SIZE,
+    total: 0,
+    totalPages: 0,
+    categoryCounts,
+  };
+
+  if (params.category) {
+    const ids = await categoryIdsForSlug(params.category);
+    if (ids.length === 0) return empty;
+    conditions.push(inArray(listings.categoryId, ids));
+  }
+
+  const where = and(...conditions);
+  const [totals] = await db
+    .select({ total: count() })
+    .from(listings)
+    .innerJoin(users, eq(users.id, listings.ownerId))
+    .innerJoin(parishes, eq(parishes.id, listings.parishId))
+    .where(where);
+  const total = totals?.total ?? 0;
+  if (total === 0) return empty;
+
+  let sort: SearchSort = params.sort ?? (relevance ? 'relevance' : 'newest');
+  if (sort === 'relevance' && !relevance) sort = 'newest';
+  const orderBy: SQL[] = {
+    relevance: [sql`${relevance} DESC`, desc(listings.activatedAt)],
+    newest: [desc(listings.activatedAt), desc(listings.id)],
+    price_asc: [asc(listings.priceCents), desc(listings.id)],
+    price_desc: [desc(listings.priceCents), desc(listings.id)],
+  }[sort];
+
+  const rows = await selectSummaries()
+    .where(where)
+    .orderBy(...orderBy)
+    .limit(SEARCH_PAGE_SIZE)
+    .offset((page - 1) * SEARCH_PAGE_SIZE);
+
+  return {
+    items: await withCoverPhotos(rows),
+    page,
+    pageSize: SEARCH_PAGE_SIZE,
+    total,
+    totalPages: Math.ceil(total / SEARCH_PAGE_SIZE),
+    categoryCounts,
+  };
+}
+
+export async function recentListings(limit = 8): Promise<ListingSummary[]> {
+  const rows = await selectSummaries()
+    .where(publiclyVisible())
+    .orderBy(desc(listings.activatedAt), desc(listings.id))
+    .limit(limit);
+  return withCoverPhotos(rows);
+}
+
+export async function similarListings(
+  listing: Pick<Listing, 'id' | 'categoryId'>,
+  limit = 4,
+): Promise<ListingSummary[]> {
+  const ids = await categoryGroupIds(listing.categoryId);
+  const rows = await selectSummaries()
+    .where(and(publiclyVisible(), inArray(listings.categoryId, ids), ne(listings.id, listing.id)))
+    .orderBy(desc(listings.activatedAt))
+    .limit(limit);
+  return withCoverPhotos(rows);
+}
+
+const parentCategories = alias(categories, 'parent_categories');
+
+/**
+ * A listing page. Returns null if the listing doesn't exist or isn't public, except that
+ * its owner and admins can preview it (e.g. while it's in review).
+ */
+export async function getListingDetail(
+  slug: string,
+  viewer: User | undefined,
+): Promise<{ detail: ListingDetail; listing: Listing } | null> {
+  const [row] = await db
+    .select({
+      listing: listings,
+      owner: {
+        id: users.id,
+        fullName: users.fullName,
+        status: users.status,
+        createdAt: users.createdAt,
+      },
+      parish: { slug: parishes.slug, name: parishes.name },
+      category: { slug: categories.slug, name: categories.name },
+      parent: { slug: parentCategories.slug, name: parentCategories.name },
+    })
+    .from(listings)
+    .innerJoin(users, eq(users.id, listings.ownerId))
+    .innerJoin(parishes, eq(parishes.id, listings.parishId))
+    .innerJoin(categories, eq(categories.id, listings.categoryId))
+    .leftJoin(parentCategories, eq(parentCategories.id, categories.parentId))
+    .where(eq(listings.slug, slug))
+    .limit(1);
+  if (!row) return null;
+
+  const { listing, owner } = row;
+  const isPublic = isPubliclyVisible(listing, owner);
+  const canPreview =
+    viewer !== undefined && (viewer.id === listing.ownerId || viewer.role === 'admin');
+  if (!isPublic && !canPreview) return null;
+
+  const photos = (await photosByListing([listing.id])).get(listing.id) ?? [];
+  const summary = toSummary(
+    { ...listing, parishSlug: row.parish.slug, parishName: row.parish.name },
+    photos,
+  );
+
+  return {
+    listing,
+    detail: {
+      ...summary,
+      description: listing.description,
+      category: { ...row.category, parent: row.parent?.slug ? row.parent : null },
+      pickupAvailable: listing.pickupAvailable,
+      deliveryAvailable: listing.deliveryAvailable,
+      deliveryNotes: listing.deliveryNotes,
+      conditions: listing.conditions,
+      availabilityUpdatedAt: listing.availabilityUpdatedAt.toISOString(),
+      photos: photos.map(toPhoto),
+      contactMethods: availableContactMethods(await getContactSettings(owner.id)),
+      owner: {
+        displayName: publicDisplayName(owner.fullName),
+        memberSince: owner.createdAt.toISOString(),
+      },
+      isPreview: !isPublic,
+      viewerIsOwner: viewer?.id === listing.ownerId,
+      ...(isPublic ? {} : { status: listing.status }),
+    },
+  };
+}

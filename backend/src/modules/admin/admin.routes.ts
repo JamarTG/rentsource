@@ -1,0 +1,48 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { LISTING_STATUSES, moderationReasonSchema } from '@rentsource/shared';
+import { parseInput, routeId } from '../../lib/validation.js';
+import { currentUser, requireAdmin } from '../../middleware/auth.js';
+import * as moderation from './moderation.service.js';
+
+/** Admin-only API. Every route below requires an admin session. */
+export const adminRouter = Router();
+adminRouter.use(requireAdmin);
+
+const listQuerySchema = z.object({
+  status: z.enum(LISTING_STATUSES).default('pending_review'),
+  page: z.coerce.number().int().min(1).max(1000).default(1),
+});
+
+adminRouter.get('/listings', async (req, res) => {
+  const { status, page } = parseInput(listQuerySchema, req.query);
+  res.json(await moderation.listForModeration(status, page));
+});
+
+adminRouter.get('/listings/:id', async (req, res) => {
+  res.json({ listing: await moderation.getAdminListing(routeId(req.params.id)) });
+});
+
+adminRouter.post('/listings/:id/approve', async (req, res) => {
+  res.json({ listing: await moderation.approveListing(currentUser(req), routeId(req.params.id)) });
+});
+
+adminRouter.post('/listings/:id/reject', async (req, res) => {
+  const { reason } = parseInput(moderationReasonSchema, req.body);
+  res.json({
+    listing: await moderation.rejectListing(currentUser(req), routeId(req.params.id), reason),
+  });
+});
+
+adminRouter.post('/listings/:id/suspend', async (req, res) => {
+  const { reason } = parseInput(moderationReasonSchema, req.body);
+  res.json({
+    listing: await moderation.suspendListing(currentUser(req), routeId(req.params.id), reason),
+  });
+});
+
+adminRouter.post('/listings/:id/reinstate', async (req, res) => {
+  res.json({
+    listing: await moderation.reinstateListing(currentUser(req), routeId(req.params.id)),
+  });
+});

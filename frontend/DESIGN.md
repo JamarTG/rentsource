@@ -1,0 +1,64 @@
+# RentSource design guide
+
+RentSource follows a clean, eBay-style marketplace look. **Use the shared components below
+instead of styling one-off elements.** If something new is needed, add or extend a shared
+component in `src/components/ui/` rather than hand-rolling classes on a page.
+
+## Foundations
+
+| Token | Value | Use |
+|---|---|---|
+| Font | Inter | Everything |
+| `brand-600` | #0F766E (deep teal) | Primary actions only (main button, search button) |
+| `accent-400` | #F97362 (coral) | Sparingly: "attention" dots and icons |
+| `ink` | #0F172A | Text, selected states (active filter pills, selected options) |
+| `subtle` | #475569 | Secondary text |
+| `surface` | #F1F5F4 | Soft panels, hover backgrounds, empty states |
+| `line` | #E2E8F0 | Borders and dividers |
+| `danger` | #B42318 | Errors only |
+
+Tokens live in `src/styles/index.css`. Never use raw hex values in components.
+
+## Shape
+
+- **Pills (`rounded-full`)**: anything you click or that labels something: buttons, filter
+  pills, tags, back links, the search bar, icon buttons.
+- **Rounded cards (`rounded-xl`, large panels `rounded-2xl`)**: containers: cards, alerts,
+  photo tiles, form panels.
+- No square corners, no `rounded-md`/`rounded-sm` on new elements.
+
+## Components
+
+| Need | Use | Don't |
+|---|---|---|
+| A button or button-looking link | `Button` / `ButtonLink` (`primary`, `secondary`, `ghost`, `danger`) | Custom `<button className="bg-…">` |
+| "Back to …" at the top of a page | `BackLink` | `← Text` links |
+| A status, category or method label | `Tag` (`neutral`, `positive`, `attention`, `critical`; `inverse` on photos) | Coloured `<span>` badges, filled colour blocks |
+| A message or notice in a page | `Alert` (`info`, `success`, `warning`, `error`; optional `title`) | Hand-coloured boxes |
+| A validation message under a field | `FieldError` (built into `TextField`, `SelectField`, `TextAreaField`) | `<p className="text-danger">` |
+| Text inputs, selects, textareas, checkboxes | `TextField`, `SelectField`, `TextAreaField`, `Checkbox` | Raw `<input>` with custom classes |
+| Icons | `src/components/ui/icons.tsx` | New inline SVGs scattered in pages |
+| Page width | `Container` (`wide` for browse/header/footer, `default`, `narrow` for forms) | Custom `max-w-*` wrappers |
+
+## Patterns
+
+- **Tags look like eBay's "NEW LISTING" tag**: a small outlined pill, white background,
+  short UPPERCASE bold text with slight letter-spacing, and the border and text in the same
+  tone colour. Keep the text to one to three words.
+- **Colour carries meaning through outlines and icons**, not by filling large areas. Alerts
+  are soft panels with a coloured icon.
+- **"New listing"** (`Tag tone="positive"`) sits above the title on cards for items published
+  in the last 3 days, in the text area, never on the photo.
+- **Selected state = ink** (dark fill or bold text), as with the filter pills and sort.
+- **Links** are dark text that underline on hover; no blue/teal paragraph links except
+  sign-in prompts.
+- **Listing cards** are borderless: rounded photo, then title, price, location.
+- **Sign-in pages** use `AuthLayout` (logo only, no navbar).
+- **Browse page** fills the screen on desktop (`handle: { fullHeight: true }` on the route): the
+  page doesn't scroll, only the results pane does, with the `scrollbar-brand` (teal) scrollbar.
+  Use `scrollbar-brand` for any other inner scroll area.
+- **Category sidebar** shows counts in brackets, e.g. "Generators (4)", following the current
+  search and filters.
+- **Card photos** use `CardPhotos`: ‹ › buttons and dots only when there's more than one photo.
+- **Notifications**: the bell in the top bar (count bubble in `accent-400`) and a short pop-up
+  when something new arrives while the user is on the site. Every notification also goes by email.

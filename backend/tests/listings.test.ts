@@ -1,0 +1,347 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { eq } from 'drizzle-orm';
+import { db } from '../src/db/client.js';
+import { listings, users } from '../src/db/schema/index.js';
+import { seedReferenceData } from '../src/db/seed/index.js';
+import { expireListings } from '../src/modules/listings/listings.jobs.js';
+import {
+  categoryId,
+  client,
+  createLiveListing,
+  listingInput,
+  registerAdmin,
+  registerUser,
+  registerVerifiedUser,
+  testPng,
+  useTestDatabase,
+} from './helpers.js';
+
+useTestDatabase();
+beforeEach(seedReferenceData);
+
+describe('creating listings', () => {
+  it('requires a confirmed email', async () => {
+    const { client: c } = await registerUser();
+    const res = await c.post('/api/my/listings', await listingInput());
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe('email_not_verified');
+  });
+
+  it('creates a draft with a readable slug', async () => {
+    const { client: c } = await registerVerifiedUser();
+    const res = await c.post('/api/my/listings', await listingInput());
+    expect(res.status).toBe(201);
+    expect(res.body.listing).toMatchObject({
+      status: 'draft',
+      title: 'Honda 6500W Generator',
+      priceCents: 450000,
+    });
+    expect(res.body.listing.slug).toMatch(/^honda-6500w-generator-[a-z0-9]{6}$/);
+  });
+
+  it('rejects a parent category that has subcategories', async () => {
+    const { client: c } = await registerVerifiedUser();
+    const res = await c.post(
+      '/api/my/listings',
+      await listingInput({ categoryId: await categoryId('tools-equipment') }),
+    );
+    expect(res.status).toBe(400);
+    expect(res.body.error.fieldErrors.categoryId).toBeDefined();
+  });
+
+  it('requires pickup or delivery', async () => {
+    const { client: c } = await registerVerifiedUser();
+    const res = await c.post(
+      '/api/my/listings',
+      await listingInput({ pickupAvailable: false, deliveryAvailable: false }),
+    );
+    expect(res.status).toBe(400);
+    expect(res.body.error.fieldErrors.pickupAvailable).toBeDefined();
+  });
+
+  it("doesn't let one owner see or change another owner's listing", async () => {
+    const { client: owner } = await registerVerifiedUser('owner@example.com');
+    const { client: other } = await registerVerifiedUser('other@example.com');
+    const { body } = await owner.post('/api/my/listings', await listingInput());
+    const id = body.listing.id;
+
+    expect((await other.get(`/api/my/listings/${id}`)).status).toBe(404);
+    expect(
+      (await other.put(`/api/my/listings/${id}`, await listingInput({ title: 'Hijacked title' })))
+        .status,
+    ).toBe(404);
+    expect((await other.delete(`/api/my/listings/${id}`)).status).toBe(404);
+    expect((await other.upload(`/api/my/listings/${id}/photos`, await testPng())).status).toBe(404);
+  });
+});
+
+describe('photos', () => {
+  it('accepts real images and re-encodes them as WebP', async () => {
+    const { client: c } = await registerVerifiedUser();
+    const { body } = await c.post('/api/my/listings', await listingInput());
+    const res = await c.upload(
+      `/api/my/listings/${body.listing.id}/photos`,
+      await testPng(2400, 1800),
+    );
+    expect(res.status).toBe(201);
+    const [photo] = res.body.listing.photos;
+    expect(photo.url).toMatch(/^\/uploads\/listings\/[0-9a-f-]+\.webp$/);
+    expect(photo.width).toBe(1600); // resized down
+
+    const file = await client().get(photo.url);
+    expect(file.status).toBe(200);
+    expect(file.headers['content-type']).toBe('image/webp');
+  });
+
+  it('rejects files that are not images, whatever their name says', async () => {
+    const { client: c } = await registerVerifiedUser();
+    const { body } = await c.post('/api/my/listings', await listingInput());
+    const res = await c.upload(
+      `/api/my/listings/${body.listing.id}/photos`,
+      Buffer.from('<?php echo "hi"; ?>'),
+      'photo.jpg',
+    );
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('invalid_image');
+  });
+
+  it('needs at least one photo before submitting for review', async () => {
+    const { client: c } = await registerVerifiedUser();
+    const { body } = await c.post('/api/my/listings', await listingInput());
+    const res = await c.post(`/api/my/listings/${body.listing.id}/submit`);
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('photo_required');
+  });
+});
+
+describe('moderation', () => {
+  it('only admins can approve', async () => {
+    const { client: owner } = await registerVerifiedUser();
+    const { body } = await owner.post('/api/my/listings', await listingInput());
+    const res = await owner.post(`/api/admin/listings/${body.listing.id}/approve`);
+    expect(res.status).toBe(403);
+  });
+
+  it('approval makes the listing live for the configured period', async () => {
+    const { client: owner } = await registerVerifiedUser();
+    const { client: admin } = await registerAdmin();
+    const { id } = await createLiveListing(owner, admin);
+
+    const { body } = await owner.get(`/api/my/listings/${id}`);
+    expect(body.listing.status).toBe('active');
+    const days = (Date.parse(body.listing.expiresAt) - Date.now()) / 86_400_000;
+    expect(days).toBeGreaterThan(29.9);
+    expect(days).toBeLessThanOrEqual(30);
+  });
+
+  it('rejection records the reason and lets the owner resubmit', async () => {
+    const { client: owner } = await registerVerifiedUser();
+    const { client: admin } = await registerAdmin();
+    const { body } = await owner.post('/api/my/listings', await listingInput());
+    const id = body.listing.id;
+    await owner.upload(`/api/my/listings/${id}/photos`, await testPng());
+    await owner.post(`/api/my/listings/${id}/submit`);
+
+    const rejected = await admin.post(`/api/admin/listings/${id}/reject`, {
+      reason: 'Please add a photo of the actual item.',
+    });
+    expect(rejected.body.listing).toMatchObject({
+      status: 'rejected',
+      moderationReason: 'Please add a photo of the actual item.',
+    });
+
+    const resubmitted = await owner.post(`/api/my/listings/${id}/submit`);
+    expect(resubmitted.body.listing).toMatchObject({
+      status: 'pending_review',
+      moderationReason: null,
+    });
+  });
+});
+
+describe('public browsing', () => {
+  it('only shows live listings to the public', async () => {
+    const { client: owner } = await registerVerifiedUser();
+    const { client: admin } = await registerAdmin();
+    const live = await createLiveListing(owner, admin);
+    const draft = await owner.post(
+      '/api/my/listings',
+      await listingInput({ title: 'Draft pressure washer' }),
+    );
+
+    const search = await client().get('/api/listings');
+    expect(search.body.items.map((l: { id: number }) => l.id)).toEqual([live.id]);
+    expect((await client().get(`/api/listings/${draft.body.listing.slug}`)).status).toBe(404);
+    // ...but the owner can preview their own draft.
+    const preview = await owner.get(`/api/listings/${draft.body.listing.slug}`);
+    expect(preview.status).toBe(200);
+    expect(preview.body.listing.isPreview).toBe(true);
+  });
+
+  it('hides paused, expired and suspended listings, and listings of suspended owners', async () => {
+    const { client: owner } = await registerVerifiedUser();
+    const { client: admin } = await registerAdmin();
+    const { id, slug } = await createLiveListing(owner, admin);
+    const visible = async () => (await client().get(`/api/listings/${slug}`)).status === 200;
+
+    expect(await visible()).toBe(true);
+    await owner.post(`/api/my/listings/${id}/pause`);
+    expect(await visible()).toBe(false);
+    await owner.post(`/api/my/listings/${id}/resume`);
+    expect(await visible()).toBe(true);
+
+    await db.update(users).set({ status: 'suspended' }).where(eq(users.email, 'owner@example.com'));
+    expect(await visible()).toBe(false);
+    await db.update(users).set({ status: 'active' }).where(eq(users.email, 'owner@example.com'));
+
+    await admin.post(`/api/admin/listings/${id}/suspend`, {
+      reason: 'Reported as misleading by several renters.',
+    });
+    expect(await visible()).toBe(false);
+    await admin.post(`/api/admin/listings/${id}/reinstate`);
+    expect(await visible()).toBe(true);
+
+    // Expiry is enforced by the query itself, even before the expiry job runs.
+    await db
+      .update(listings)
+      .set({ expiresAt: new Date(Date.now() - 1000) })
+      .where(eq(listings.id, id));
+    expect(await visible()).toBe(false);
+    expect(await expireListings()).toBe(1);
+    expect((await owner.get(`/api/my/listings/${id}`)).body.listing.status).toBe('expired');
+  });
+
+  it('searches by keyword, category (including subcategories), parish and price', async () => {
+    const { client: owner } = await registerVerifiedUser();
+    const { client: admin } = await registerAdmin();
+    const generator = await createLiveListing(owner, admin);
+    const speaker = await createLiveListing(owner, admin, {
+      title: 'JBL PartyBox 710 speaker',
+      description:
+        'Loud Bluetooth party speaker with lights, great for yard parties and small events.',
+      categoryId: await categoryId('speakers-sound-systems'),
+      parishId: (await client().get('/api/parishes')).body.parishes.find(
+        (p: { slug: string }) => p.slug === 'st-james',
+      ).id,
+      priceCents: 800000,
+    });
+    const ids = async (query: string) =>
+      (await client().get(`/api/listings?${query}`)).body.items.map((l: { id: number }) => l.id);
+
+    expect(await ids('q=generator')).toEqual([generator.id]);
+    expect(await ids('q=gen')).toEqual([generator.id]); // prefix match
+    expect(await ids('q=party')).toEqual([speaker.id]);
+    expect(await ids('category=tools-equipment')).toEqual([generator.id]); // parent includes children
+    expect(await ids('parish=st-james')).toEqual([speaker.id]);
+    expect(await ids('maxPrice=5000')).toEqual([generator.id]);
+    expect(await ids('sort=price_desc')).toEqual([speaker.id, generator.id]);
+
+    // Sidebar counts: parents include subcategories, and follow every filter except category.
+    const counts = async (query: string) =>
+      (await client().get(`/api/listings?${query}`)).body.categoryCounts;
+    expect(await counts('')).toMatchObject({
+      'tools-equipment': 1,
+      generators: 1,
+      'sound-music': 1,
+    });
+    expect(await counts('q=party')).toEqual({ 'sound-music': 1, 'speakers-sound-systems': 1 });
+    expect(await counts('category=generators')).toMatchObject({ 'sound-music': 1, generators: 1 });
+    expect(await ids('q=%2B%2B%22%3E*')).toHaveLength(2); // operators only: treated as no keyword
+  });
+
+  it('never includes owner contact details in public responses', async () => {
+    const { client: owner } = await registerVerifiedUser('owner@example.com', 'Jamari McFarlane');
+    const { client: admin } = await registerAdmin();
+    const { slug } = await createLiveListing(owner, admin);
+
+    const res = await client().get(`/api/listings/${slug}`);
+    expect(res.body.listing.owner).toEqual({
+      displayName: 'Jamari M.',
+      memberSince: expect.any(String),
+    });
+    expect(JSON.stringify(res.body)).not.toContain('owner@example.com');
+  });
+});
+
+describe('contact details', () => {
+  it('require login', async () => {
+    const { client: owner } = await registerVerifiedUser();
+    const { client: admin } = await registerAdmin();
+    const { slug } = await createLiveListing(owner, admin);
+    const res = await client().get(`/api/listings/${slug}/contact`);
+    expect(res.status).toBe(401);
+  });
+
+  it('show only the methods the owner chose', async () => {
+    const { client: owner } = await registerVerifiedUser();
+    const { client: admin } = await registerAdmin();
+    const { client: renter } = await registerUser('renter@example.com', 'Renter Person');
+    const { slug } = await createLiveListing(owner, admin);
+
+    const defaults = await renter.get(`/api/listings/${slug}/contact`);
+    expect(defaults.body.contact).toEqual({
+      ownerName: 'Test O.',
+      email: 'owner@example.com',
+      phone: null,
+      whatsappNumber: null,
+      whatsappUrl: null,
+    });
+
+    const saved = await owner.put('/api/account/contact', {
+      showEmail: false,
+      phoneNumber: '',
+      showPhone: false,
+      whatsappNumber: '876-555-1234',
+      showWhatsapp: true,
+    });
+    expect(saved.status).toBe(200);
+
+    const updated = await renter.get(`/api/listings/${slug}/contact`);
+    expect(updated.body.contact).toEqual({
+      ownerName: 'Test O.',
+      email: null,
+      phone: null,
+      whatsappNumber: '876-555-1234',
+      whatsappUrl: 'https://wa.me/18765551234',
+    });
+  });
+
+  it('tells everyone which methods exist, but never the details themselves', async () => {
+    const { client: owner } = await registerVerifiedUser();
+    const { client: admin } = await registerAdmin();
+    const { slug } = await createLiveListing(owner, admin);
+    await owner.put('/api/account/contact', {
+      showEmail: true,
+      phoneNumber: '876-555-0101',
+      showPhone: true,
+      whatsappNumber: '876-555-0102',
+      showWhatsapp: true,
+    });
+
+    const res = await client().get(`/api/listings/${slug}`);
+    expect(res.body.listing.contactMethods).toEqual(['whatsapp', 'phone', 'email']);
+    const body = JSON.stringify(res.body);
+    expect(body).not.toContain('555-0101');
+    expect(body).not.toContain('555-0102');
+    expect(body).not.toContain('owner@example.com');
+  });
+
+  it('offers email only until the owner adds other methods', async () => {
+    const { client: owner } = await registerVerifiedUser();
+    const { client: admin } = await registerAdmin();
+    const { slug } = await createLiveListing(owner, admin);
+    const res = await client().get(`/api/listings/${slug}`);
+    expect(res.body.listing.contactMethods).toEqual(['email']);
+  });
+
+  it('owners must keep at least one contact method', async () => {
+    const { client: owner } = await registerVerifiedUser();
+    const res = await owner.put('/api/account/contact', {
+      showEmail: false,
+      phoneNumber: null,
+      showPhone: false,
+      whatsappNumber: null,
+      showWhatsapp: false,
+    });
+    expect(res.status).toBe(400);
+  });
+});
