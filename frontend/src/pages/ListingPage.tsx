@@ -76,8 +76,8 @@ export function ListingPage() {
         </Link>
       </nav>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_420px]">
-        <div className="min-w-0">
+      <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:grid-rows-[auto_1fr]">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
           <PhotoGallery
             photos={listing.photos}
             title={listing.title}
@@ -94,10 +94,9 @@ export function ListingPage() {
               </>
             }
           />
-          <ListingInfo listing={listing} />
         </div>
 
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+        <aside className="lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
           <div className="rounded-2xl bg-surface p-5">
             <h1 className="text-xl font-bold leading-snug">{listing.title}</h1>
             <p className="mt-3 text-2xl font-bold">
@@ -134,6 +133,10 @@ export function ListingPage() {
             </div>
           )}
         </aside>
+
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+          <ListingInfo listing={listing} />
+        </div>
       </div>
 
       {similar.length > 0 && (
@@ -155,7 +158,7 @@ function ListingInfo({ listing }: { listing: ListingDetail }) {
     .filter(Boolean)
     .join(' · ');
   return (
-    <div className="mt-6 space-y-6">
+    <div className="space-y-6">
       <section>
         <h2 className="text-lg font-bold">About this item</h2>
         <p className="mt-2 whitespace-pre-line text-ink">{listing.description}</p>
