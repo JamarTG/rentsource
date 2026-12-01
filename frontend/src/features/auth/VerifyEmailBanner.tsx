@@ -1,4 +1,5 @@
 import { Container } from '@/components/ui/Container';
+import { Button } from '@/components/ui/Button';
 import { MailIcon } from '@/components/ui/icons';
 import { useCurrentUser, useResendVerification } from './hooks';
 
@@ -19,15 +20,16 @@ export function VerifyEmailBanner() {
         {resend.isSuccess ? (
           <span className="shrink-0 text-subtle">Sent</span>
         ) : (
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="xs"
             onClick={() => resend.mutate()}
-            disabled={resend.isPending}
+            loading={resend.isPending}
             title={resend.isError ? resend.error.message : undefined}
-            className="shrink-0 whitespace-nowrap font-semibold text-brand-700 hover:text-brand-800 disabled:opacity-60"
+            className="shrink-0"
           >
-            {resend.isPending ? 'Sending…' : resend.isError ? 'Try again' : 'Resend'}
-          </button>
+            {resend.isError ? 'Try again' : 'Resend'}
+          </Button>
         )}
       </Container>
     </div>

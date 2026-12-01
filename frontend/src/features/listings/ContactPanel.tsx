@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { BRAND, type ContactMethod } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
-import { ButtonLink } from '@/components/ui/Button';
+import { ButtonLink, buttonClasses } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
 import {
   CheckIcon,
@@ -198,7 +198,7 @@ function ContactRow({
           {value}
         </span>
         {external && (
-          <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold lowercase text-brand-700">
+          <span className={buttonClasses('primary', 'xs', 'shrink-0 gap-1 lowercase')}>
             Chat
             <ChevronRightIcon className="size-3.5" />
           </span>
@@ -232,7 +232,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
       onClick={copy}
       aria-label={copied ? 'Copied' : label}
       title={copied ? 'Copied' : 'Copy'}
-      className="mr-1 shrink-0 rounded-full p-1.5 text-subtle hover:text-ink"
+      className={buttonClasses('secondary', 'xs', 'mr-1 w-8 shrink-0 px-0 text-subtle hover:text-ink')}
     >
       {copied ? <CheckIcon className="size-3.5 text-brand-600" /> : <CopyIcon className="size-3.5" />}
       <span className="sr-only" aria-live="polite">

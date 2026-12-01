@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { MESSAGE_MAX_LENGTH } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
-import { Button, ButtonLink } from '@/components/ui/Button';
+import { Button, ButtonLink, pressable } from '@/components/ui/Button';
 import { ChatIcon } from '@/components/ui/icons';
 import { useCurrentUser } from '@/features/auth/hooks';
 import { ConfirmEmailNote } from '@/features/auth/ConfirmEmailNote';
@@ -54,7 +54,7 @@ export function MessageOwner({ slug, ownerName }: { slug: string; ownerName: str
             key={s}
             type="button"
             onClick={() => setText(s)}
-            className="h-7 rounded-full border border-ink/40 bg-white px-2.5 text-xs font-medium hover:border-ink"
+            className={`h-7 rounded-full border border-ink/40 bg-white px-2.5 text-xs font-medium hover:border-ink ${pressable}`}
           >
             {s}
           </button>

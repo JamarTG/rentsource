@@ -25,7 +25,12 @@ Tokens live in `src/styles/index.css`. Never use raw hex values in components.
   pills, tags, back links, the search bar, icon buttons.
 - **Rounded cards (`rounded-xl`, large panels `rounded-2xl`)**: containers: cards, alerts,
   photo tiles, form panels.
-- No square corners, no `rounded-md`/`rounded-sm` on new elements.
+- **Square (no rounding)**: dropdown menus and their items, and the gold "Featured" photo
+  label. Otherwise avoid `rounded-md`/`rounded-sm`.
+- **Buttons are 3D**: `Button`/`ButtonLink`/`buttonClasses` give a darker lip under the
+  button and a light top edge; on press it sinks 2px and darkens. Use `size="xs"` for compact
+  actions (Resend, Chat, Copy). Pills and chips that aren't `Button`s add `pressable` so they
+  still react to a press.
 
 ## Components
 

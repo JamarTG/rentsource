@@ -63,7 +63,7 @@ export function NotificationBell() {
                   <li key={r.id}>
                     <Link
                       to="/my/enquiries"
-                      className="flex gap-3 rounded-lg px-3 py-2 hover:bg-surface"
+                      className="flex gap-3 px-4 py-2 hover:bg-surface active:bg-line"
                     >
                       {r.listing.thumbUrl ? (
                         <img

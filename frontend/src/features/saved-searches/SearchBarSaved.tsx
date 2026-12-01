@@ -40,11 +40,11 @@ export function SavedSearchesMenu({ onPick }: { onPick: () => void }) {
   if (!saved.data?.length) return null;
 
   return (
-    <div className="absolute inset-x-0 top-full z-40 mt-2 rounded-2xl border border-line bg-white p-2 shadow-lg">
+    <div className="absolute inset-x-0 top-full z-40 mt-2 border border-line bg-white py-1 shadow-lg">
       <p className="px-3 pb-1 pt-1 text-xs font-semibold text-subtle">Saved searches</p>
       <ul>
         {saved.data.map((s) => (
-          <li key={s.id} className="flex items-center gap-1 rounded-lg hover:bg-surface">
+          <li key={s.id} className="flex items-center gap-1 px-2 hover:bg-surface">
             <Link
               to={`/?${new URLSearchParams(s.query)}`}
               onMouseDown={(e) => e.preventDefault()}

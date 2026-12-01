@@ -82,7 +82,7 @@ export function DropdownMenu({
       {open && (
         <div
           id={panelId}
-          className={`absolute top-full z-50 mt-2 min-w-52 rounded-xl border border-line bg-white p-2 text-sm shadow-lg ${
+          className={`absolute top-full z-50 mt-2 min-w-52 border border-line bg-white py-1 text-sm shadow-lg ${
             align === 'right' ? 'right-0' : 'left-0'
           }`}
         >
@@ -94,4 +94,4 @@ export function DropdownMenu({
 }
 
 export const menuItemClass =
-  'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-ink hover:bg-surface';
+  'flex w-full items-center gap-3 px-4 py-2 text-left text-ink hover:bg-surface active:bg-line';

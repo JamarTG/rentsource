@@ -1,3 +1,4 @@
+import { pressable } from '@/components/ui/Button';
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { AVAILABILITY_LABELS, PRICE_PERIOD_LABELS, PRICE_PERIODS } from '@rentsource/shared';
 import { Button } from '@/components/ui/Button';
@@ -115,7 +116,7 @@ function FilterPill({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors ${
+        className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-4 text-sm font-medium ${pressable} ${
           active
             ? 'border-ink bg-ink text-white'
             : 'border-ink/60 bg-white text-ink hover:border-ink'
@@ -127,7 +128,7 @@ function FilterPill({
       {open && (
         <div
           id={panelId}
-          className="absolute left-0 top-full z-40 mt-2 w-80 rounded-xl border border-line bg-white p-2 shadow-lg"
+          className="absolute left-0 top-full z-40 mt-2 w-80 border border-line bg-white p-2 shadow-lg"
         >
           {children(() => setOpen(false))}
         </div>
@@ -322,7 +323,7 @@ export function FilterPills({
       <button
         type="button"
         onClick={onOpenAll}
-        className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium lowercase lg:hidden ${
+        className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium lowercase lg:hidden ${pressable} ${
           smallScreenCount > 0
             ? 'border-ink bg-ink text-white'
             : 'border-ink/60 bg-white hover:border-ink'
