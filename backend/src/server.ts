@@ -3,6 +3,9 @@ import { createApp } from './app.js';
 import { pool } from './db/client.js';
 import { startJobs } from './jobs/index.js';
 import { logger } from './lib/logger.js';
+import { ensureEnvAdmin } from './modules/admin/admin-account.js';
+
+await ensureEnvAdmin();
 
 const app = createApp();
 const server = app.listen(env.PORT, () => {

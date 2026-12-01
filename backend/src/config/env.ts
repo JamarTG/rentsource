@@ -35,6 +35,8 @@ const schema = z
      * live immediately for this many days without payment. 0 = approved listings wait for payment.
      */
     FREE_LISTING_DAYS: z.coerce.number().int().min(0).max(365).default(0),
+    ADMIN_EMAIL: z.email().transform((e) => e.toLowerCase()).optional(),
+    ADMIN_PASSWORD: z.string().min(12, 'must be at least 12 characters').max(200).optional(),
     PAYMENT_PROVIDER: z.enum(['test']).optional(),
     PAYMENT_TEST_WEBHOOK_SECRET: z.string().min(16).optional(),
     /** How many listings can be Featured at the same time, so the placement stays valuable. */
@@ -63,6 +65,13 @@ const schema = z
           message: 'must use https in production',
         });
       }
+    }
+    if (Boolean(env.ADMIN_EMAIL) !== Boolean(env.ADMIN_PASSWORD)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: [env.ADMIN_EMAIL ? 'ADMIN_PASSWORD' : 'ADMIN_EMAIL'],
+        message: 'set both ADMIN_EMAIL and ADMIN_PASSWORD, or neither',
+      });
     }
     if (env.PAYMENT_PROVIDER === 'test' && !env.PAYMENT_TEST_WEBHOOK_SECRET) {
       ctx.addIssue({
