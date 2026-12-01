@@ -409,3 +409,11 @@ export function HeartIcon({
     </svg>
   );
 }
+
+export function PlusIcon({ className = 'size-4' }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <path d="M12 5v14M5 12h14" />
+    </OutlineIcon>
+  );
+}

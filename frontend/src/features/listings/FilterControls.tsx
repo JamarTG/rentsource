@@ -366,13 +366,16 @@ export function FilterPills({
         <FilterPill label="Delivery / pickup" activeLabel={deliveryLabel(filters)}>
           {() => <DeliveryOptions filters={filters} onChange={onChange} />}
         </FilterPill>
+        <span className="mx-1 h-6 w-px self-center bg-line" aria-hidden="true" />
         <PillToggle
+          checkable
           active={Boolean(filters.available)}
           onClick={() => onChange({ available: filters.available ? '' : '1' })}
         >
           {availableLabel}
         </PillToggle>
         <PillToggle
+          checkable
           active={Boolean(filters.new)}
           onClick={() => onChange({ new: filters.new ? '' : '1' })}
         >

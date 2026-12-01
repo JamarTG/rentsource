@@ -1,13 +1,16 @@
 import type { ReactNode } from 'react';
 import { pressable } from './Button';
+import { CheckIcon, PlusIcon } from './icons';
 
 export function PillToggle({
   active,
   onClick,
+  checkable = false,
   children,
 }: {
   active: boolean;
   onClick: () => void;
+  checkable?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -19,6 +22,12 @@ export function PillToggle({
         active ? 'border-ink bg-ink text-white' : 'border-ink/25 bg-white text-ink/75 hover:border-ink/40 hover:text-ink'
       }`}
     >
+      {checkable &&
+        (active ? (
+          <CheckIcon className="-ml-1 size-3.5" />
+        ) : (
+          <PlusIcon className="-ml-1 size-3.5" />
+        ))}
       {children}
     </button>
   );
