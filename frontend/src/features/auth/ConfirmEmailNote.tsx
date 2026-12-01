@@ -12,7 +12,7 @@ export function ConfirmEmailNote({ action }: { action: string }) {
         onClick={() => resend.mutate()}
         loading={resend.isPending}
         disabled={resend.isSuccess}
-        className="shrink-0"
+        className="min-w-[5.5rem] shrink-0"
       >
         {resend.isSuccess ? 'Sent' : 'Resend'}
       </Button>
