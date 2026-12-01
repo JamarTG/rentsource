@@ -46,7 +46,7 @@ Tokens live in `src/styles/index.css`. Never use raw hex values in components.
 ## Patterns
 
 - **Text casing**: lowercase for navigation and small labels: header and mobile nav, header
-  dropdown menus, filter pills (`PillToggle`, `FilterPill` labels) and `Tag`s. Sentence case
+  dropdown menus, the category sidebar, filter pills (`PillToggle`, `FilterPill` labels) and `Tag`s. Sentence case
   everywhere else: headings, buttons, form labels, alerts, emails and body text. Never
   lowercase names, places, prices or anything users typed (parishes, listing titles, a
   selected filter value), so apply `lowercase` to the fixed label only.
