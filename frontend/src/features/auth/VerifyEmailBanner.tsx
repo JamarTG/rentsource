@@ -1,5 +1,5 @@
 import { Container } from '@/components/ui/Container';
-import { WarningIcon } from '@/components/ui/icons';
+import { MailIcon } from '@/components/ui/icons';
 import { useCurrentUser, useResendVerification } from './hooks';
 
 /** Slim notice under the header for signed-in users who haven't confirmed their email yet. */
@@ -12,7 +12,7 @@ export function VerifyEmailBanner() {
   return (
     <div className="border-b border-line bg-surface text-sm" role="status">
       <Container size="wide" className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
-        <WarningIcon className="size-5 shrink-0 text-accent-600" />
+        <MailIcon className="size-5 shrink-0 text-brand-600" />
         <span>
           Confirm your email (<strong>{user.email}</strong>) to list items and send enquiries.
         </span>
