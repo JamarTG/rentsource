@@ -8,7 +8,7 @@ import { Container } from '@/components/ui/Container';
 import { ChatIcon } from '@/components/ui/icons';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { Tag } from '@/components/ui/Tag';
-import { ConfirmEmailNote } from '@/features/auth/ConfirmEmailNote';
+import { VerifyEmailNote } from '@/features/auth/VerifyEmailNote';
 import { useCurrentUser } from '@/features/auth/hooks';
 import { wantedBudget, wantedWhen } from '@/features/wanted/format';
 import {
@@ -153,7 +153,7 @@ function ReplyPanel({ id, name }: { id: number; name: string }) {
       </ButtonLink>
     );
   }
-  if (!user.emailVerified) return <ConfirmEmailNote action="reply" />;
+  if (!user.emailVerified) return <VerifyEmailNote action="reply" />;
 
   const submit = (event: FormEvent) => {
     event.preventDefault();

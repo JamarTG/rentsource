@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/Button';
 import { TextAreaField } from '@/components/ui/fields';
 import { TextField } from '@/components/ui/TextField';
 import { useCurrentUser } from '@/features/auth/hooks';
-import { ConfirmEmailNote } from '@/features/auth/ConfirmEmailNote';
+import { VerifyEmailNote } from '@/features/auth/VerifyEmailNote';
 import { applyServerErrors } from '@/lib/forms';
 import { useSendEnquiry } from './hooks';
 import { useNavigate } from 'react-router';
@@ -55,7 +55,7 @@ export function EnquiryForm({ slug, title }: EnquiryFormProps) {
   if (!user) return null;
 
   if (!user.emailVerified) {
-    return <ConfirmEmailNote action="request" />;
+    return <VerifyEmailNote action="request" />;
   }
 
   if (send.isSuccess) {

@@ -6,7 +6,7 @@ import { Alert } from '@/components/ui/Alert';
 import { BackLink } from '@/components/ui/BackLink';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { useCurrentUser } from '@/features/auth/hooks';
-import { ConfirmEmailNote } from '@/features/auth/ConfirmEmailNote';
+import { VerifyEmailNote } from '@/features/auth/VerifyEmailNote';
 import { listingKeys } from '@/features/listings/hooks';
 import { ListingForm, type ListingFormValues } from '@/features/my-listings/ListingForm';
 import { PhotoPicker } from '@/features/my-listings/PhotoPicker';
@@ -203,7 +203,7 @@ export function NewListingPage() {
 
       {user && !user.emailVerified && (
         <div className="mt-6">
-          <ConfirmEmailNote action="list" />
+          <VerifyEmailNote action="list" />
         </div>
       )}
 

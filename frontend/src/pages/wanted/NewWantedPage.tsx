@@ -15,7 +15,7 @@ import { SelectField, TextAreaField } from '@/components/ui/fields';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { AmountField } from '@/components/ui/SpecialFields';
 import { TextField } from '@/components/ui/TextField';
-import { ConfirmEmailNote } from '@/features/auth/ConfirmEmailNote';
+import { VerifyEmailNote } from '@/features/auth/VerifyEmailNote';
 import { useCurrentUser } from '@/features/auth/hooks';
 import { useCategories, useParishes } from '@/features/catalog/hooks';
 import { useCreateWanted } from '@/features/wanted/hooks';
@@ -67,7 +67,7 @@ export function NewWantedPage() {
     <Container size="narrow" className="py-8 sm:py-10">
       <PageHeader before={<BackLink to="/wanted">Wanted</BackLink>} title="Post what you need" />
       {user && !user.emailVerified ? (
-        <ConfirmEmailNote action="post" />
+        <VerifyEmailNote action="post" />
       ) : (
         <Card>
           <form onSubmit={submit} noValidate className="space-y-4">
