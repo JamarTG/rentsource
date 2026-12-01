@@ -3,12 +3,23 @@ import { ButtonLink } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { PageSpinner } from '@/components/ui/Spinner';
-import { ReceivedCard, SentCard } from '@/features/enquiries/RequestCards';
-import { useReceivedEnquiries, useSentEnquiries } from '@/features/enquiries/hooks';
+import { useEffect } from 'react';
+import { ReceivedRow, SentRow } from '@/features/enquiries/RequestCards';
+import {
+  useMarkRequestsSeen,
+  useReceivedEnquiries,
+  useSentEnquiries,
+} from '@/features/enquiries/hooks';
 
 export function RequestsPage() {
   const received = useReceivedEnquiries();
   const sent = useSentEnquiries();
+  const markSeen = useMarkRequestsSeen();
+  const receivedLoaded = received.isSuccess;
+  const { mutate: markAllSeen } = markSeen;
+  useEffect(() => {
+    if (receivedLoaded) markAllSeen();
+  }, [receivedLoaded, markAllSeen]);
   const isPending = received.isPending || sent.isPending;
   const isError = received.isError || sent.isError;
 
@@ -21,7 +32,7 @@ export function RequestsPage() {
     <Container className="py-8 sm:py-10">
       <PageHeader
         title="Requests"
-        description="Rental requests you've received and sent. Replies happen directly by email or phone."
+        description="Requests you've received and sent. You arrange everything with each other directly by email or phone."
       />
 
       {isPending && <PageSpinner />}
@@ -39,12 +50,12 @@ export function RequestsPage() {
           </ButtonLink>
         </div>
       )}
-      <ul className="space-y-4">
+      <ul className="space-y-3">
         {items.map((item) =>
           item.kind === 'received' ? (
-            <ReceivedCard key={`r-${item.enquiry.id}`} enquiry={item.enquiry} />
+            <ReceivedRow key={`r-${item.enquiry.id}`} enquiry={item.enquiry} />
           ) : (
-            <SentCard key={`s-${item.enquiry.id}`} enquiry={item.enquiry} />
+            <SentRow key={`s-${item.enquiry.id}`} enquiry={item.enquiry} />
           ),
         )}
       </ul>

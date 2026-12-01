@@ -66,6 +66,17 @@ describe('sending a rental request', () => {
     expect(toRenter?.subject).toMatch(/Your request was sent/);
   });
 
+  it('accepts just a date and a message', async () => {
+    const { renter, slug } = await setup();
+    const res = await renter.post(`/api/listings/${slug}/enquiries`, {
+      startDate: tomorrow(),
+      message: 'Hi, is this available?',
+    });
+    expect(res.status).toBe(201);
+    const sent = (await renter.get('/api/my/enquiries/sent')).body.items;
+    expect(sent[0].fulfilment).toBe('pickup');
+  });
+
   it("doesn't allow requests on your own listing", async () => {
     const { owner, slug } = await setup();
     const res = await owner.post(`/api/listings/${slug}/enquiries`, request());
@@ -137,17 +148,15 @@ describe('managing requests', () => {
     expect((await renter.get('/api/my/enquiries/received')).body.items).toHaveLength(0);
   });
 
-  it('counts new requests and lets the owner mark them replied', async () => {
+  it('counts unseen requests until the owner opens their requests', async () => {
     const { owner, renter, slug } = await setup();
     await renter.post(`/api/listings/${slug}/enquiries`, request());
     expect((await owner.get('/api/my/enquiries/summary')).body.newReceived).toBe(1);
+    expect((await renter.post('/api/my/enquiries/received/seen')).status).toBe(204);
+    expect((await owner.get('/api/my/enquiries/summary')).body.newReceived).toBe(1);
 
-    const [enquiry] = (await owner.get('/api/my/enquiries/received')).body.items;
-    expect(
-      (await owner.patch(`/api/my/enquiries/${enquiry.id}`, { status: 'replied' })).status,
-    ).toBe(204);
+    expect((await owner.post('/api/my/enquiries/received/seen')).status).toBe(204);
     expect((await owner.get('/api/my/enquiries/summary')).body.newReceived).toBe(0);
-    expect((await renter.get('/api/my/enquiries/sent')).body.items[0].status).toBe('replied');
   });
 
   it("doesn't let anyone else change a request", async () => {

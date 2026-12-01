@@ -43,6 +43,11 @@ enquiriesRouter.get('/my/enquiries/summary', requireAuth, async (req, res) => {
   res.json({ newReceived: await enquiriesService.countNewReceived(currentUser(req).id) });
 });
 
+enquiriesRouter.post('/my/enquiries/received/seen', requireAuth, async (req, res) => {
+  await enquiriesService.markReceivedSeen(currentUser(req).id);
+  res.status(204).end();
+});
+
 enquiriesRouter.patch('/my/enquiries/:id', requireAuth, async (req, res) => {
   const { status } = parseInput(enquiryStatusUpdateSchema, req.body);
   await enquiriesService.updateStatus(currentUser(req), routeId(req.params.id), status);

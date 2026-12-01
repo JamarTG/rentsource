@@ -1,6 +1,6 @@
 import { date, index, mysqlEnum, mysqlTable, text, varchar } from 'drizzle-orm/mysql-core';
 import { ENQUIRY_STATUSES, FULFILMENT_OPTIONS } from '@rentsource/shared';
-import { id, ref, timestamps } from './_columns.js';
+import { id, ref, timestamps, utcDatetime } from './_columns.js';
 import { listings } from './listings.js';
 import { users } from './users.js';
 
@@ -31,6 +31,7 @@ export const enquiries = mysqlTable(
     fulfilment: mysqlEnum('fulfilment', FULFILMENT_OPTIONS).notNull(),
     message: text('message').notNull(),
     status: mysqlEnum('status', ENQUIRY_STATUSES).notNull().default('new'),
+    ownerSeenAt: utcDatetime('owner_seen_at'),
     ...timestamps,
   },
   (t) => [

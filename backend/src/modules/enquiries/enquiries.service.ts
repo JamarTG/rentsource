@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gt } from 'drizzle-orm';
+import { and, count, desc, eq, gt, isNull } from 'drizzle-orm';
 import type { EnquiryStatus, ReceivedEnquiry, SentEnquiry } from '@rentsource/shared';
 import { enquiryInputSchema } from '@rentsource/shared';
 import type { z } from 'zod';
@@ -68,6 +68,13 @@ export async function createEnquiry(
     );
   }
 
+  const fulfilment =
+    data.fulfilment ??
+    (listing.pickupAvailable && listing.deliveryAvailable
+      ? 'either'
+      : listing.pickupAvailable
+        ? 'pickup'
+        : 'delivery');
   const phone = data.phone ?? renter.phone;
   const listingUrl = `${env.APP_URL}/listings/${listing.slug}`;
   const details = {
@@ -75,7 +82,7 @@ export async function createEnquiry(
     listingUrl,
     startDate: data.startDate,
     endDate: data.endDate,
-    fulfilment: data.fulfilment,
+    fulfilment,
     message: data.message,
   };
 
@@ -92,7 +99,7 @@ export async function createEnquiry(
         renterPhone: phone,
         startDate: data.startDate,
         endDate: data.endDate,
-        fulfilment: data.fulfilment,
+        fulfilment,
         message: data.message,
       })
       .$returningId();
@@ -220,6 +227,13 @@ export async function countNewReceived(ownerId: number): Promise<number> {
   const [row] = await db
     .select({ n: count() })
     .from(enquiries)
-    .where(and(eq(enquiries.ownerId, ownerId), eq(enquiries.status, 'new')));
+    .where(and(eq(enquiries.ownerId, ownerId), isNull(enquiries.ownerSeenAt)));
   return row?.n ?? 0;
+}
+
+export async function markReceivedSeen(ownerId: number): Promise<void> {
+  await db
+    .update(enquiries)
+    .set({ ownerSeenAt: new Date() })
+    .where(and(eq(enquiries.ownerId, ownerId), isNull(enquiries.ownerSeenAt)));
 }

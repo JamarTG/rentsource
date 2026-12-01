@@ -57,11 +57,10 @@ export function useSendEnquiry(slug: string) {
   });
 }
 
-export function useUpdateEnquiryStatus() {
+export function useMarkRequestsSeen() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, status }: { id: number; status: EnquiryStatus }) =>
-      api.patch<void>(`/my/enquiries/${id}`, { status }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: enquiryKeys.all }),
+    mutationFn: () => api.post('/my/enquiries/received/seen'),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: enquiryKeys.summary }),
   });
 }

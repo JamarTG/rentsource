@@ -7,7 +7,7 @@ import { useNewRequestSummary, useReceivedEnquiries } from './hooks';
 
 export function NotificationBell() {
   const { count, loaded } = useNewRequestSummary();
-  const { data: requests, refetch } = useReceivedEnquiries('new');
+  const { data: requests, refetch } = useReceivedEnquiries();
   const [toast, setToast] = useState<string | null>(null);
   const previous = useRef<number | null>(null);
 
@@ -56,7 +56,7 @@ export function NotificationBell() {
           <div className="w-80">
             <p className="px-3 pb-2 pt-1 font-semibold">Notifications</p>
             {latest.length === 0 ? (
-              <p className="px-3 pb-3 text-subtle">You're all caught up.</p>
+              <p className="px-3 pb-3 text-subtle">No requests yet.</p>
             ) : (
               <ul>
                 {latest.map((r) => (

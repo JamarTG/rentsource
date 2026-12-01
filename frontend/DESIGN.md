@@ -86,3 +86,5 @@ Tokens live in `src/styles/index.css`. Never use raw hex values in components.
 - **Payments**: prices always come from admin-managed packages (`/admin/packages`), never from
   code. Pages only show "Payment received" once the backend confirms it; the test payment page
   is always labelled with a "Test mode" tag and a "No real money is charged" alert.
+- **Requests stay off-platform**: there is no chat. A request is a simple row (item, who, date
+  needed) with buttons to email or call. No status tags, message bubbles or reply tracking.
