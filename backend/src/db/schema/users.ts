@@ -12,9 +12,28 @@ export const users = mysqlTable(
     role: mysqlEnum('role', ['user', 'admin']).notNull().default('user'),
     status: mysqlEnum('status', ['active', 'suspended']).notNull().default('active'),
     emailVerifiedAt: utcDatetime('email_verified_at'),
+    suspendedAt: utcDatetime('suspended_at'),
+    suspensionReason: varchar('suspension_reason', { length: 500 }),
     ...timestamps,
   },
   (t) => [uniqueIndex('users_email_uq').on(t.email)],
+);
+
+export const userModerationActions = mysqlTable(
+  'user_moderation_actions',
+  {
+    id: id(),
+    userId: ref('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    adminId: ref('admin_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'restrict' }),
+    action: mysqlEnum('action', ['ban', 'unban', 'verify_email']).notNull(),
+    reason: varchar('reason', { length: 500 }),
+    createdAt: timestamps.createdAt,
+  },
+  (t) => [index('user_moderation_actions_user_idx').on(t.userId, t.createdAt)],
 );
 
 /** Server-side sessions. `id` is the SHA-256 of the cookie token, so a DB leak can't be replayed. */

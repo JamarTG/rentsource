@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import {
+  adminUsersQuerySchema,
+  banUserSchema,
   grantPromotionSchema,
   LISTING_STATUSES,
   moderationReasonSchema,
@@ -12,6 +14,8 @@ import { currentUser, requireAdmin } from '../../middleware/auth.js';
 import * as moderation from './moderation.service.js';
 import * as promotions from '../promotions/promotions.service.js';
 import * as packages from '../payments/packages.service.js';
+import * as adminUsers from './users.service.js';
+import { getOverview } from './overview.service.js';
 
 /** Admin-only API. Every route below requires an admin session. */
 export const adminRouter = Router();
@@ -80,4 +84,35 @@ adminRouter.post('/packages', async (req, res) => {
 adminRouter.patch('/packages/:id', async (req, res) => {
   const input = parseInput(packageUpdateSchema, req.body);
   res.json({ package: await packages.updatePackage(routeId(req.params.id), input) });
+});
+
+adminRouter.get('/overview', async (_req, res) => {
+  res.json(await getOverview());
+});
+
+adminRouter.get('/users', async (req, res) => {
+  res.json(await adminUsers.listUsers(parseInput(adminUsersQuerySchema, req.query)));
+});
+
+adminRouter.get('/users/:id', async (req, res) => {
+  res.json({ user: await adminUsers.getUserDetail(routeId(req.params.id)) });
+});
+
+adminRouter.post('/users/:id/ban', async (req, res) => {
+  const { reason } = parseInput(banUserSchema, req.body);
+  const id = routeId(req.params.id);
+  await adminUsers.banUser(currentUser(req), id, reason);
+  res.json({ user: await adminUsers.getUserDetail(id) });
+});
+
+adminRouter.post('/users/:id/unban', async (req, res) => {
+  const id = routeId(req.params.id);
+  await adminUsers.unbanUser(currentUser(req), id);
+  res.json({ user: await adminUsers.getUserDetail(id) });
+});
+
+adminRouter.post('/users/:id/confirm-email', async (req, res) => {
+  const id = routeId(req.params.id);
+  await adminUsers.confirmUserEmail(currentUser(req), id);
+  res.json({ user: await adminUsers.getUserDetail(id) });
 });

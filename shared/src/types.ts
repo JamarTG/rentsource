@@ -258,3 +258,76 @@ export interface TestCheckout {
   status: PaymentStatus;
   order: Order;
 }
+
+export interface AdminUserSummary {
+  id: number;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  role: UserRole;
+  status: 'active' | 'suspended';
+  emailVerified: boolean;
+  createdAt: string;
+  lastSignInAt: string | null;
+  listingCount: number;
+  liveListingCount: number;
+  requestsSent: number;
+  requestsReceived: number;
+  suspendedAt: string | null;
+  suspensionReason: string | null;
+}
+
+export interface AdminUserActivity {
+  type: 'ban' | 'unban' | 'verify_email';
+  reason: string | null;
+  adminName: string;
+  createdAt: string;
+}
+
+export interface AdminUserRequest {
+  id: number;
+  listing: { slug: string; title: string };
+  otherPartyName: string;
+  startDate: string;
+  endDate: string | null;
+  createdAt: string;
+}
+
+export interface AdminUserDetail extends AdminUserSummary {
+  listings: {
+    id: number;
+    slug: string;
+    title: string;
+    status: ListingStatus;
+    thumbUrl: string | null;
+    createdAt: string;
+  }[];
+  requestsSentList: AdminUserRequest[];
+  requestsReceivedList: AdminUserRequest[];
+  orders: { id: number; status: OrderStatus; totalCents: number; listingTitle: string; createdAt: string }[];
+  history: AdminUserActivity[];
+}
+
+export type ActivityKind =
+  | 'user_joined'
+  | 'listing_submitted'
+  | 'request_sent'
+  | 'payment_received'
+  | 'listing_moderated'
+  | 'user_moderated';
+
+export interface ActivityItem {
+  kind: ActivityKind;
+  at: string;
+  text: string;
+  userId: number | null;
+  link: string | null;
+}
+
+export interface AdminOverview {
+  users: { total: number; newThisWeek: number; banned: number };
+  listings: Record<ListingStatus, number>;
+  requestsThisWeek: number;
+  revenueThisMonthCents: number;
+  activity: ActivityItem[];
+}
