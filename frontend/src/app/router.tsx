@@ -3,6 +3,10 @@ import { createBrowserRouter, Navigate } from 'react-router';
 import { GuestOnly, RequireAdmin, RequireAuth } from '@/features/auth/guards';
 import { AccountPage } from '@/pages/AccountPage';
 import { AdminListingsPage } from '@/pages/admin/AdminListingsPage';
+import { AdminPackagesPage } from '@/pages/admin/AdminPackagesPage';
+import { CheckoutPage } from '@/pages/checkout/CheckoutPage';
+import { OrderStatusPage } from '@/pages/checkout/OrderStatusPage';
+import { TestPaymentPage } from '@/pages/checkout/TestPaymentPage';
 import { HomePage } from '@/pages/HomePage';
 import { ListingPage } from '@/pages/ListingPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
@@ -32,6 +36,9 @@ export const router = createBrowserRouter([
       { path: 'my/listings', element: signedIn(<MyListingsPage />) },
       { path: 'my/listings/new', element: signedIn(<NewListingPage />) },
       { path: 'my/listings/:id', element: signedIn(<EditListingPage />) },
+      { path: 'my/listings/:id/checkout', element: signedIn(<CheckoutPage />) },
+      { path: 'checkout/test/:reference', element: signedIn(<TestPaymentPage />) },
+      { path: 'checkout/orders/:id', element: signedIn(<OrderStatusPage />) },
       { path: 'my/enquiries', element: signedIn(<RequestsPage />) },
       { path: 'my/enquiries/sent', element: <Navigate to="/my/enquiries" replace /> },
 
@@ -40,6 +47,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireAdmin>
             <AdminListingsPage />
+          </RequireAdmin>
+        ),
+      },
+      {
+        path: 'admin/packages',
+        element: (
+          <RequireAdmin>
+            <AdminPackagesPage />
           </RequireAdmin>
         ),
       },

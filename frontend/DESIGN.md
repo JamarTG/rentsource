@@ -39,6 +39,7 @@ Tokens live in `src/styles/index.css`. Never use raw hex values in components.
 | Text inputs, selects, textareas, checkboxes | `TextField`, `SelectField`, `TextAreaField`, `Checkbox` | Raw `<input>` with custom classes |
 | Phone numbers | `PhoneField` (🇯🇲 +1 prefix, digits only, formats as 876-555-1234) | `TextField type="tel"` |
 | Money / whole numbers | `AmountField` / `WholeNumberField` (letters can't be typed) | Free-text inputs for numbers |
+| Picking one option from a list with details (packages, plans) | `OptionCard` (white box, ink border when selected, price on the right) | Custom radio rows |
 | Icons | `src/components/ui/icons.tsx` | New inline SVGs scattered in pages |
 | Page width | `Container` (`wide` for browse/header/footer, `default`, `narrow` for forms) | Custom `max-w-*` wrappers |
 
@@ -81,3 +82,7 @@ Tokens live in `src/styles/index.css`. Never use raw hex values in components.
 
 - **Filters by screen size**: large screens show the individual filter pills; smaller screens show one
   "Filters (n)" button that opens a drawer with every filter and the categories. Never both.
+
+- **Payments**: prices always come from admin-managed packages (`/admin/packages`), never from
+  code. Pages only show "Payment received" once the backend confirms it; the test payment page
+  is always labelled with a "Test mode" tag and a "No real money is charged" alert.

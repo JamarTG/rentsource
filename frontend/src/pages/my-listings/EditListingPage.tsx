@@ -105,7 +105,8 @@ function StatusPanel({ listing }: { listing: OwnerListing }) {
           )}
           {listing.status === 'pending_review' &&
             'In review. We will email you when it is approved.'}
-          {listing.status === 'pending_payment' && 'Approved. Listing packages are coming soon.'}
+          {listing.status === 'pending_payment' &&
+            'Approved. Choose a listing period to publish it.'}
           {listing.status === 'paused' && 'Paused: hidden from renters.'}
           {listing.status === 'expired' && 'Expired: no longer visible to renters.'}
           {canSubmit &&
@@ -124,6 +125,17 @@ function StatusPanel({ listing }: { listing: OwnerListing }) {
           >
             Submit for review
           </Button>
+        )}
+        {listing.status === 'pending_payment' && (
+          <ButtonLink to={`/my/listings/${listing.id}/checkout`}>Publish</ButtonLink>
+        )}
+        {listing.status === 'expired' && (
+          <ButtonLink to={`/my/listings/${listing.id}/checkout`}>Renew</ButtonLink>
+        )}
+        {(listing.status === 'active' || listing.status === 'paused') && (
+          <ButtonLink to={`/my/listings/${listing.id}/checkout`} variant="secondary">
+            Renew or promote
+          </ButtonLink>
         )}
         {listing.status === 'active' && (
           <Button

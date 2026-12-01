@@ -110,9 +110,16 @@ function MyListingCard({ listing }: { listing: OwnerListing }) {
           {listing.moderationReason}
         </Alert>
       )}
-      <ButtonLink to={href} variant="secondary" size="sm" className="mt-3 self-start">
-        Manage
-      </ButtonLink>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <ButtonLink to={href} variant="secondary" size="sm">
+          Manage
+        </ButtonLink>
+        {(listing.status === 'pending_payment' || listing.status === 'expired') && (
+          <ButtonLink to={`${href}/checkout`} size="sm">
+            {listing.status === 'expired' ? 'Renew' : 'Publish'}
+          </ButtonLink>
+        )}
+      </div>
     </li>
   );
 }
