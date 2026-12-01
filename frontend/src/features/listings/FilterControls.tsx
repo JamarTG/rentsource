@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { AVAILABILITY_LABELS, PRICE_PERIOD_LABELS, PRICE_PERIODS } from '@rentsource/shared';
-import { ChevronRightIcon } from '@/components/ui/icons';
+import { Button } from '@/components/ui/Button';
 import { useParishes } from '@/features/catalog/hooks';
 import type { Filters } from './useSearchFilters';
 import { digitsOnly } from '@/lib/inputs';
@@ -211,9 +211,9 @@ function PriceOptions({ filters, onChange, onDone }: FilterProps & { onDone?: ()
       />
       <form
         onSubmit={applyCustom}
-        className="mt-2 flex items-center gap-3 border-t border-line px-2 pt-3"
+        className="mt-2 space-y-3 border-t border-line px-2 pt-3"
       >
-        <div className="min-w-0 flex-1 space-y-2">
+        <div className="space-y-2">
           <label className="block text-xs font-medium text-subtle">
             Min
             <span className="mt-1 flex h-9 items-center rounded-full border border-ink/60 bg-white transition-colors focus-within:border-ink hover:border-ink">
@@ -243,13 +243,9 @@ function PriceOptions({ filters, onChange, onDone }: FilterProps & { onDone?: ()
             </span>
           </label>
         </div>
-        <button
-          type="submit"
-          aria-label="Apply price range"
-          className="flex size-9 shrink-0 items-center justify-center rounded-full border border-ink/60 text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
-        >
-          <ChevronRightIcon className="size-4" />
-        </button>
+        <Button type="submit" variant="secondary" size="sm" className="w-full">
+          Apply
+        </Button>
       </form>
     </div>
   );
