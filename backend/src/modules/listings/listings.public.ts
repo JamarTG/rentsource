@@ -2,6 +2,7 @@ import { and, asc, count, desc, eq, gt, gte, inArray, lte, ne, sql, type SQL } f
 import { alias } from 'drizzle-orm/mysql-core';
 import {
   FEATURED_STRIP_SIZE,
+  NEW_LISTING_DAYS,
   SEARCH_PAGE_SIZE,
   type ListingDetail,
   type ListingSearchParams,
@@ -166,6 +167,12 @@ function filterConditions(params: ListingSearchParams): { conditions: SQL[]; rel
     conditions.push(lte(listings.priceCents, params.maxPrice * 100));
   if (params.period) conditions.push(eq(listings.pricePeriod, params.period));
   if (params.available) conditions.push(eq(listings.availabilityStatus, 'available'));
+  if (params.handover === 'delivery') conditions.push(eq(listings.deliveryAvailable, true));
+  if (params.handover === 'free_delivery')
+    conditions.push(eq(listings.deliveryAvailable, true), eq(listings.deliveryFeeCents, 0));
+  if (params.handover === 'pickup') conditions.push(eq(listings.pickupAvailable, true));
+  if (params.new)
+    conditions.push(gt(listings.activatedAt, new Date(Date.now() - NEW_LISTING_DAYS * 86_400_000)));
   return { conditions, relevance };
 }
 

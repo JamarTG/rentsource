@@ -1,7 +1,15 @@
-import { pressable } from '@/components/ui/Button';
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { AVAILABILITY_LABELS, PRICE_PERIOD_LABELS, PRICE_PERIODS } from '@rentsource/shared';
-import { Button } from '@/components/ui/Button';
+import {
+  AVAILABILITY_LABELS,
+  HANDOVER_FILTER_LABELS,
+  HANDOVER_FILTERS,
+  NEW_LISTING_DAYS,
+  PRICE_PERIOD_LABELS,
+  PRICE_PERIODS,
+  type HandoverFilter,
+} from '@rentsource/shared';
+import { Button, pressable } from '@/components/ui/Button';
+import { PillToggle } from '@/components/ui/PillToggle';
 import { useParishes } from '@/features/catalog/hooks';
 import type { Filters } from './useSearchFilters';
 import { digitsOnly } from '@/lib/inputs';
@@ -286,6 +294,42 @@ function AvailabilityOptions({ filters, onChange, onDone }: FilterProps & { onDo
   );
 }
 
+function HandoverOptions({ filters, onChange, onDone }: FilterProps & { onDone?: () => void }) {
+  return (
+    <RadioList
+      name="handover"
+      value={filters.handover ?? ''}
+      options={[
+        { value: '', label: 'Any' },
+        ...HANDOVER_FILTERS.map((h) => ({ value: h, label: HANDOVER_FILTER_LABELS[h] })),
+      ]}
+      onSelect={(handover) => {
+        onChange({ handover });
+        onDone?.();
+      }}
+    />
+  );
+}
+
+function NewOptions({ filters, onChange }: FilterProps) {
+  return (
+    <RadioList
+      name="new"
+      value={filters.new ?? ''}
+      options={[
+        { value: '', label: 'Any time' },
+        { value: '1', label: `Listed in the last ${NEW_LISTING_DAYS} days` },
+      ]}
+      onSelect={(value) => onChange({ new: value })}
+    />
+  );
+}
+
+const handoverLabel = (value: string | undefined) =>
+  value && value in HANDOVER_FILTER_LABELS
+    ? HANDOVER_FILTER_LABELS[value as HandoverFilter]
+    : null;
+
 export function FilterPills({
   filters,
   onChange,
@@ -319,6 +363,15 @@ export function FilterPills({
         <FilterPill label="Availability" activeLabel={filters.available ? 'Available now' : null}>
           {(close) => <AvailabilityOptions filters={filters} onChange={onChange} onDone={close} />}
         </FilterPill>
+        <FilterPill label="Delivery / pickup" activeLabel={handoverLabel(filters.handover)}>
+          {(close) => <HandoverOptions filters={filters} onChange={onChange} onDone={close} />}
+        </FilterPill>
+        <PillToggle
+          active={Boolean(filters.new)}
+          onClick={() => onChange({ new: filters.new ? '' : '1' })}
+        >
+          New listings
+        </PillToggle>
       </div>
       <button
         type="button"
@@ -363,6 +416,8 @@ export function AllFilters({
       {section('Price', <PriceOptions filters={filters} onChange={onChange} />)}
       {section('Rental period', <PeriodOptions filters={filters} onChange={onChange} />)}
       {section('Availability', <AvailabilityOptions filters={filters} onChange={onChange} />)}
+      {section('Delivery / pickup', <HandoverOptions filters={filters} onChange={onChange} />)}
+      {section('Listed', <NewOptions filters={filters} onChange={onChange} />)}
     </div>
   );
 }

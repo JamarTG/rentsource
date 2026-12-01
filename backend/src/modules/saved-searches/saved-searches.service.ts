@@ -2,6 +2,7 @@ import { and, asc, count, eq, isNotNull, lte } from 'drizzle-orm';
 import {
   formatJMD,
   MAX_SAVED_SEARCHES,
+  HANDOVER_FILTER_LABELS,
   PRICE_PERIOD_LABELS,
   type SavedSearch,
   type SavedSearchQuery,
@@ -60,6 +61,8 @@ async function labelFor(query: SavedSearchQuery): Promise<string> {
   else if (min) parts.push(`Over ${min}`);
   if (query.period) parts.push(PRICE_PERIOD_LABELS[query.period]);
   if (query.available) parts.push('Available now');
+  if (query.handover) parts.push(HANDOVER_FILTER_LABELS[query.handover]);
+  if (query.new) parts.push('New listings');
   return parts.join(' · ');
 }
 

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   AVAILABILITY_STATUSES,
+  HANDOVER_FILTERS,
   DESCRIPTION_MAX_LENGTH,
   DESCRIPTION_MIN_LENGTH,
   MAX_PRICE_CENTS,
@@ -92,6 +93,8 @@ export const listingSearchSchema = z.object({
   ),
   period: fromQuery(z.enum(PRICE_PERIODS)),
   available: fromQuery(z.enum(['1'])),
+  handover: fromQuery(z.enum(HANDOVER_FILTERS)),
+  new: fromQuery(z.enum(['1'])),
   sort: fromQuery(z.enum(SEARCH_SORTS)),
   page: fromQuery(z.coerce.number().int().min(1).max(500)),
 });

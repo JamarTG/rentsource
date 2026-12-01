@@ -399,3 +399,38 @@ describe('delivery fee', () => {
     expect(after.deliveryFeeCents).toBeNull();
   });
 });
+
+describe('handover and new filters', () => {
+  it('filters by delivery, free delivery, pickup and new listings', async () => {
+    const { client: owner } = await registerVerifiedUser();
+    const { client: admin } = await registerAdmin();
+    const pickupOnly = await createLiveListing(owner, admin, { title: 'Pickup only drill' });
+    const paidDelivery = await createLiveListing(owner, admin, {
+      title: 'Paid delivery tent',
+      pickupAvailable: false,
+      deliveryAvailable: true,
+      deliveryFeeCents: 150000,
+    });
+    const freeDelivery = await createLiveListing(owner, admin, {
+      title: 'Free delivery speaker',
+      pickupAvailable: false,
+      deliveryAvailable: true,
+      deliveryFeeCents: 0,
+    });
+    const ids = async (query: string) =>
+      ((await client().get(`/api/listings?${query}`)).body.items as { id: number }[])
+        .map((l) => l.id)
+        .sort();
+
+    expect(await ids('handover=delivery')).toEqual([paidDelivery.id, freeDelivery.id].sort());
+    expect(await ids('handover=free_delivery')).toEqual([freeDelivery.id]);
+    expect(await ids('handover=pickup')).toEqual([pickupOnly.id]);
+    expect((await client().get('/api/listings?handover=teleport')).status).toBe(400);
+
+    await db
+      .update(listings)
+      .set({ activatedAt: new Date(Date.now() - 10 * 86_400_000) })
+      .where(eq(listings.id, pickupOnly.id));
+    expect(await ids('new=1')).toEqual([paidDelivery.id, freeDelivery.id].sort());
+  });
+});
