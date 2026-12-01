@@ -51,12 +51,16 @@ const formSchema = z
     pickupAvailable: z.boolean(),
     deliveryAvailable: z.boolean(),
     deliveryNotes: z.string().trim().max(500),
+    deliveryFee: z
+      .string()
+      .trim()
+      .refine((v) => v === '' || dollarsToCents(v) !== null, 'Enter an amount, e.g. 1500'),
     availabilityStatus: z.enum(AVAILABILITY_STATUSES),
     conditions: z.string().trim().max(2000),
   })
   .refine((v) => v.pickupAvailable || v.deliveryAvailable, {
     path: ['pickupAvailable'],
-    message: 'Offer pickup, delivery or both',
+    message: 'Choose at least one',
   });
 
 /** The raw (string) values of the form, e.g. for saving an unfinished draft. */
@@ -74,7 +78,9 @@ function toInput(v: FormValues): ListingInput {
     area: v.area || null,
     pickupAvailable: v.pickupAvailable,
     deliveryAvailable: v.deliveryAvailable,
-    deliveryNotes: v.deliveryNotes || null,
+    deliveryNotes: v.deliveryAvailable ? v.deliveryNotes || null : null,
+    deliveryFeeCents:
+      v.deliveryAvailable && v.deliveryFee !== '' ? dollarsToCents(v.deliveryFee) : null,
     availabilityStatus: v.availabilityStatus,
     conditions: v.conditions || null,
   };
@@ -94,6 +100,10 @@ function toFormValues(listing?: OwnerListing): FormValues {
     pickupAvailable: listing?.pickupAvailable ?? true,
     deliveryAvailable: listing?.deliveryAvailable ?? false,
     deliveryNotes: listing?.deliveryNotes ?? '',
+    deliveryFee:
+      listing?.deliveryFeeCents === null || listing?.deliveryFeeCents === undefined
+        ? ''
+        : String(listing.deliveryFeeCents / 100),
     availabilityStatus: listing?.availabilityStatus ?? 'available',
     conditions: listing?.conditions ?? '',
   };
@@ -263,20 +273,29 @@ export function ListingForm({
           />
         </div>
         <div className="space-y-3">
-          <Checkbox label="Renter can pick it up" {...register('pickupAvailable')} />
-          <Checkbox label="I can deliver it" {...register('deliveryAvailable')} />
+          <Checkbox label="Pick up / meet up" {...register('pickupAvailable')} />
+          <Checkbox label="Delivery" {...register('deliveryAvailable')} />
           {errors.pickupAvailable && (
             <FieldError>{errors.pickupAvailable.message ?? ''}</FieldError>
           )}
         </div>
         {watch('deliveryAvailable') && (
-          <TextAreaField
-            label="Delivery details (optional)"
-            rows={2}
-            placeholder="e.g. Free within Kingston, J$2,000 elsewhere"
-            error={errors.deliveryNotes?.message}
-            {...register('deliveryNotes')}
-          />
+          <div className="grid gap-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
+            <AmountField
+              label="Delivery fee"
+              adornment="J$"
+              placeholder="0 = free"
+              error={errors.deliveryFee?.message}
+              {...register('deliveryFee')}
+            />
+            <TextField
+              label="Delivery notes (optional)"
+              placeholder="e.g. Kingston only"
+              maxLength={500}
+              error={errors.deliveryNotes?.message}
+              {...register('deliveryNotes')}
+            />
+          </div>
         )}
       </fieldset>
 

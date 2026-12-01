@@ -40,6 +40,8 @@ export interface SummaryRow {
   area: string | null;
   availabilityStatus: Listing['availabilityStatus'];
   activatedAt: Date | null;
+  deliveryAvailable: boolean;
+  deliveryFeeCents: number | null;
   parishSlug: string;
   parishName: string;
 }
@@ -63,6 +65,8 @@ export function toSummary(
     photos: photos.map(toPhoto),
     publishedAt: row.activatedAt?.toISOString() ?? null,
     promotion,
+    deliveryAvailable: row.deliveryAvailable,
+    deliveryFeeCents: row.deliveryAvailable ? row.deliveryFeeCents : null,
   };
 }
 
@@ -84,6 +88,7 @@ export function toOwnerListing(
     pickupAvailable: row.pickupAvailable,
     deliveryAvailable: row.deliveryAvailable,
     deliveryNotes: row.deliveryNotes,
+    deliveryFeeCents: row.deliveryFeeCents,
     availabilityStatus: row.availabilityStatus,
     availabilityUpdatedAt: row.availabilityUpdatedAt.toISOString(),
     conditions: row.conditions,

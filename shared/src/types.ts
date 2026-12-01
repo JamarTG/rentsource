@@ -68,6 +68,8 @@ export interface ListingSummary {
   publishedAt: string | null;
   /** Set while the listing has an active promotion; cards show a "Sponsored" tag. */
   promotion: PromotionType | null;
+  deliveryAvailable: boolean;
+  deliveryFeeCents: number | null;
 }
 
 /** Public owner details. Never includes email or phone. */
@@ -82,6 +84,7 @@ export interface ListingDetail extends ListingSummary {
   pickupAvailable: boolean;
   deliveryAvailable: boolean;
   deliveryNotes: string | null;
+  deliveryFeeCents: number | null;
   conditions: string | null;
   availabilityUpdatedAt: string;
   photos: ListingPhoto[];
@@ -109,6 +112,7 @@ export interface OwnerListing {
   pickupAvailable: boolean;
   deliveryAvailable: boolean;
   deliveryNotes: string | null;
+  deliveryFeeCents: number | null;
   availabilityStatus: AvailabilityStatus;
   availabilityUpdatedAt: string;
   conditions: string | null;

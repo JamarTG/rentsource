@@ -1,6 +1,8 @@
 import { Link, useParams } from 'react-router';
 import {
   AVAILABILITY_LABELS,
+  deliveryLabel,
+  PICKUP_LABEL,
   LISTING_STATUS_LABELS,
   PRICE_PERIOD_LABELS,
   formatDate,
@@ -17,6 +19,7 @@ import { useCurrentUser } from '@/features/auth/hooks';
 import { EnquiryForm } from '@/features/enquiries/EnquiryForm';
 import { MessageOwner } from '@/features/messages/MessageOwner';
 import { ReportListing } from '@/features/reports/ReportListing';
+import { DeliveryTag } from '@/features/listings/DeliveryTag';
 import { useListing } from '@/features/listings/hooks';
 import { ListingGrid } from '@/features/listings/ListingCard';
 import { PhotoGallery } from '@/features/listings/PhotoGallery';
@@ -93,6 +96,12 @@ export function ListingPage() {
             </p>
             <p className="mt-3 text-sm">{locationLabel(listing.area, listing.parish.name)}</p>
             <Availability listing={listing} />
+            {listing.deliveryAvailable && (
+              <p className="mt-2 flex items-center gap-2 text-sm">
+                <DeliveryTag available feeCents={listing.deliveryFeeCents} />
+                {listing.deliveryFeeCents ? deliveryLabel(listing.deliveryFeeCents) : null}
+              </p>
+            )}
             {!listing.viewerIsOwner && !listing.isPreview && (
               <MessageOwner slug={listing.slug} ownerName={listing.owner.displayName} />
             )}
@@ -138,15 +147,18 @@ function Availability({ listing }: { listing: ListingDetail }) {
   return (
     <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-subtle">
       <Tag tone={tone}>{AVAILABILITY_LABELS[listing.availabilityStatus]}</Tag>
-      updated by owner {formatRelativeDays(listing.availabilityUpdatedAt)}
+      updated {formatRelativeDays(listing.availabilityUpdatedAt)}
     </p>
   );
 }
 
 function ListingInfo({ listing }: { listing: ListingDetail }) {
-  const handover = [listing.pickupAvailable && 'Pickup', listing.deliveryAvailable && 'Delivery']
+  const handover = [
+    listing.pickupAvailable && PICKUP_LABEL,
+    listing.deliveryAvailable && deliveryLabel(listing.deliveryFeeCents),
+  ]
     .filter(Boolean)
-    .join(' or ');
+    .join(' · ');
   return (
     <div className="mt-6 space-y-6">
       <section>
@@ -205,9 +217,7 @@ function RequestToRent({ listing }: { listing: ListingDetail }) {
         </p>
       ) : (
         <>
-          <p className="mb-4 mt-1 text-sm text-subtle">
-            Tell the owner when you need it. They'll reply in your messages.
-          </p>
+          <div className="mt-3" />
           <EnquiryForm slug={listing.slug} title={listing.title} />
         </>
       )}

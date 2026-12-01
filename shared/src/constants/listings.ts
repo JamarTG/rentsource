@@ -65,3 +65,12 @@ export const MAX_PRICE_CENTS = 100_000_000_00;
 export const SEARCH_PAGE_SIZE = 24;
 export const SEARCH_SORTS = ['relevance', 'newest', 'price_asc', 'price_desc'] as const;
 export type SearchSort = (typeof SEARCH_SORTS)[number];
+
+export const PICKUP_LABEL = 'Pick up / meet up';
+
+export function deliveryLabel(feeCents: number | null): string {
+  if (feeCents === 0) return 'Free delivery';
+  if (feeCents === null) return 'Delivery available';
+  const dollars = feeCents / 100;
+  return `Delivery J$${dollars.toLocaleString('en-JM', { maximumFractionDigits: 2 })}`;
+}

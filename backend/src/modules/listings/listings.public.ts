@@ -63,6 +63,8 @@ const summaryColumns = {
   area: listings.area,
   availabilityStatus: listings.availabilityStatus,
   activatedAt: listings.activatedAt,
+  deliveryAvailable: listings.deliveryAvailable,
+  deliveryFeeCents: listings.deliveryFeeCents,
   parishSlug: parishes.slug,
   parishName: parishes.name,
 };
@@ -320,6 +322,7 @@ export async function getListingDetail(
       pickupAvailable: listing.pickupAvailable,
       deliveryAvailable: listing.deliveryAvailable,
       deliveryNotes: listing.deliveryNotes,
+      deliveryFeeCents: listing.deliveryAvailable ? listing.deliveryFeeCents : null,
       conditions: listing.conditions,
       availabilityUpdatedAt: listing.availabilityUpdatedAt.toISOString(),
       photos: photos.map(toPhoto),

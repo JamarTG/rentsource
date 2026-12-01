@@ -41,6 +41,7 @@ export const listings = mysqlTable(
     pickupAvailable: boolean('pickup_available').notNull().default(true),
     deliveryAvailable: boolean('delivery_available').notNull().default(false),
     deliveryNotes: varchar('delivery_notes', { length: 500 }),
+    deliveryFeeCents: bigint('delivery_fee_cents', { mode: 'number', unsigned: true }),
     availabilityStatus: mysqlEnum('availability_status', AVAILABILITY_STATUSES)
       .notNull()
       .default('check_with_owner'),

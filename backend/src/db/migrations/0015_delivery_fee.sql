@@ -1,0 +1,1 @@
+ALTER TABLE `listings` ADD `delivery_fee_cents` bigint unsigned;

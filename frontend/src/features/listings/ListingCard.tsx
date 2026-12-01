@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { DeliveryTag } from './DeliveryTag';
 import type { ListingSummary } from '@rentsource/shared';
 import { locationLabel, priceParts } from './format';
 import { Tag } from '@/components/ui/Tag';
@@ -22,11 +23,12 @@ function isNewListing(listing: ListingSummary): boolean {
 function CardTags({ listing, className = '' }: { listing: ListingSummary; className?: string }) {
   const sponsored = listing.promotion !== null;
   const isNew = isNewListing(listing);
-  if (!sponsored && !isNew) return null;
+  if (!sponsored && !isNew && !listing.deliveryAvailable) return null;
   return (
     <span className={`flex flex-wrap gap-1.5 ${className}`}>
       {sponsored && <Tag>Sponsored</Tag>}
       {isNew && <Tag tone="positive">New listing</Tag>}
+      <DeliveryTag available={listing.deliveryAvailable} feeCents={listing.deliveryFeeCents} />
     </span>
   );
 }

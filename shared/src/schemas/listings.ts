@@ -44,6 +44,17 @@ export const listingInputSchema = z
     pickupAvailable: z.boolean(),
     deliveryAvailable: z.boolean(),
     deliveryNotes: optionalText(500),
+    deliveryFeeCents: z
+      .union([
+        z
+          .number()
+          .int('Enter a valid fee')
+          .min(0, "The fee can't be negative")
+          .max(MAX_PRICE_CENTS, 'That fee is too large'),
+        z.null(),
+      ])
+      .optional()
+      .transform((v) => v ?? null),
     availabilityStatus: z.enum(AVAILABILITY_STATUSES),
     conditions: optionalText(2000),
   })

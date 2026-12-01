@@ -345,3 +345,31 @@ describe('contact details', () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe('delivery fee', () => {
+  it('is saved, shown on cards, and dropped when delivery is off', async () => {
+    const { client: owner } = await registerVerifiedUser();
+    const { client: admin } = await registerAdmin();
+    const { slug, id } = await createLiveListing(owner, admin, {
+      deliveryAvailable: true,
+      deliveryFeeCents: 150000,
+    });
+    const detail = (await client().get(`/api/listings/${slug}`)).body.listing;
+    expect(detail).toMatchObject({ deliveryAvailable: true, deliveryFeeCents: 150000 });
+    const card = (await client().get('/api/listings')).body.items.find(
+      (l: { id: number }) => l.id === id,
+    );
+    expect(card).toMatchObject({ deliveryAvailable: true, deliveryFeeCents: 150000 });
+
+    expect(
+      (await owner.put(`/api/my/listings/${id}`, await listingInput({ deliveryFeeCents: -5 })))
+        .status,
+    ).toBe(400);
+    await owner.put(
+      `/api/my/listings/${id}`,
+      await listingInput({ deliveryAvailable: false, deliveryFeeCents: 150000 }),
+    );
+    const after = (await client().get(`/api/listings/${slug}`)).body.listing;
+    expect(after.deliveryFeeCents).toBeNull();
+  });
+});

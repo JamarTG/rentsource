@@ -2,7 +2,7 @@ export const FULFILMENT_OPTIONS = ['pickup', 'delivery', 'either'] as const;
 export type Fulfilment = (typeof FULFILMENT_OPTIONS)[number];
 
 export const FULFILMENT_LABELS: Record<Fulfilment, string> = {
-  pickup: "I'll pick it up",
+  pickup: "I'll pick it up / meet up",
   delivery: 'Please deliver it',
   either: 'Either works',
 };
