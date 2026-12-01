@@ -48,6 +48,7 @@ export function NotificationBell() {
             )}
           </span>
         }
+        className="flex"
         triggerClassName="hover:no-underline"
         chevron={false}
       >
