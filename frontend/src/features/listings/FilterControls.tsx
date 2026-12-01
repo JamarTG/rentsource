@@ -8,6 +8,7 @@ import {
 import { Button, pressable } from '@/components/ui/Button';
 import { PillToggle } from '@/components/ui/PillToggle';
 import { SelectMenu } from '@/components/ui/SelectMenu';
+import { CalendarIcon, MapPinIcon, TagIcon, TruckIcon } from '@/components/ui/icons';
 import { useParishes } from '@/features/catalog/hooks';
 import type { Filters } from './useSearchFilters';
 import { digitsOnly } from '@/lib/inputs';
@@ -89,10 +90,12 @@ function RadioList({
 
 function FilterPill({
   label,
+  icon,
   activeLabel,
   children,
 }: {
   label: string;
+  icon: ReactNode;
   activeLabel: string | null;
   children: (close: () => void) => ReactNode;
 }) {
@@ -128,6 +131,7 @@ function FilterPill({
             : 'border-ink/25 bg-white text-ink/75 hover:border-ink/40 hover:text-ink'
         }`}
       >
+        {icon}
         {active ? activeLabel : <span className="lowercase">{label}</span>}
         <ChevronDown open={open} />
       </button>
@@ -347,23 +351,36 @@ export function FilterPills({
   return (
     <div className="pb-2">
       <div className="hidden flex-wrap gap-2 lg:flex">
-        <FilterPill label="Location" activeLabel={parishName}>
+        <FilterPill
+          label="Location"
+          icon={<MapPinIcon className="size-4" />}
+          activeLabel={parishName}
+        >
           {(close) => (
             <div className="max-h-80 overflow-y-auto">
               <LocationOptions filters={filters} onChange={onChange} onDone={close} />
             </div>
           )}
         </FilterPill>
-        <FilterPill label="Price" activeLabel={priceLabel(filters)}>
+        <FilterPill
+          label="Price"
+          icon={<TagIcon className="size-4" />}
+          activeLabel={priceLabel(filters)}
+        >
           {(close) => <PriceOptions filters={filters} onChange={onChange} onDone={close} />}
         </FilterPill>
         <FilterPill
           label="Rental period"
+          icon={<CalendarIcon className="size-4" />}
           activeLabel={filters.period ? periodLabel(filters.period).toLowerCase() : null}
         >
           {(close) => <PeriodOptions filters={filters} onChange={onChange} onDone={close} />}
         </FilterPill>
-        <FilterPill label="Delivery / pickup" activeLabel={deliveryLabel(filters)}>
+        <FilterPill
+          label="Delivery / pickup"
+          icon={<TruckIcon className="size-4" />}
+          activeLabel={deliveryLabel(filters)}
+        >
           {() => <DeliveryOptions filters={filters} onChange={onChange} />}
         </FilterPill>
         <span className="mx-1 h-6 w-px self-center bg-line" aria-hidden="true" />

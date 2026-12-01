@@ -417,3 +417,23 @@ export function PlusIcon({ className = 'size-4' }: IconProps) {
     </OutlineIcon>
   );
 }
+
+export function CalendarIcon({ className = 'size-5' }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </OutlineIcon>
+  );
+}
+
+export function TruckIcon({ className = 'size-5' }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <path d="M2.5 6.5a1 1 0 0 1 1-1H14v10.5H2.5Z" />
+      <path d="M14 9h4l3 3.5V16h-7" />
+      <circle cx="6.5" cy="17.5" r="1.75" />
+      <circle cx="17" cy="17.5" r="1.75" />
+    </OutlineIcon>
+  );
+}
