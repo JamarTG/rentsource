@@ -6,7 +6,7 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 type Size = 'xs' | 'sm' | 'md' | 'lg';
 
 const base =
-  'inline-flex select-none items-center justify-center gap-2 rounded-full font-semibold transition-[transform,filter,background-color,border-color] duration-100 active:translate-y-px active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 disabled:active:scale-100';
+  'inline-flex select-none items-center justify-center gap-2 rounded-full font-semibold transition-[transform,filter,background-color,border-color] duration-100 active:translate-y-px active:scale-[0.98] disabled:pointer-events-none disabled:bg-none disabled:bg-surface disabled:text-muted disabled:shadow-none disabled:border-line';
 
 const shine = 'shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_1px_2px_rgba(15,23,42,0.12)]';
 
