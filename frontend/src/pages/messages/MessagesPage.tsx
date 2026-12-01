@@ -1,6 +1,5 @@
 import { useNavigate, useParams } from 'react-router';
 import { Alert } from '@/components/ui/Alert';
-import { ButtonLink } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { ChatIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/Spinner';
@@ -38,11 +37,8 @@ export function MessagesPage() {
               <div className="px-4 py-10 text-center">
                 <p className="font-semibold">No messages yet</p>
                 <p className="mt-1 text-sm text-subtle">
-                  Message an owner from any listing, and replies show up here.
+                  Your chats with owners and renters show up here.
                 </p>
-                <ButtonLink to="/" variant="secondary" size="sm" className="mt-4">
-                  Browse listings
-                </ButtonLink>
               </div>
             )}
             {conversations && conversations.length > 0 && (
