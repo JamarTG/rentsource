@@ -372,3 +372,13 @@ export function MapPinIcon({ className = 'size-5' }: IconProps) {
     </OutlineIcon>
   );
 }
+
+export function MegaphoneIcon({ className = 'size-5' }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <path d="M3 10v4a1 1 0 0 0 1 1h3l9 5V4L7 9H4a1 1 0 0 0-1 1Z" />
+      <path d="M7 15v4a1.5 1.5 0 0 0 3 0v-2.5" />
+      <path d="M19.5 9.5a3.5 3.5 0 0 1 0 5" />
+    </OutlineIcon>
+  );
+}

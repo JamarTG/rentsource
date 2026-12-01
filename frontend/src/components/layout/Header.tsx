@@ -13,7 +13,9 @@ import { BRAND } from '@rentsource/shared';
 import {
   InboxIcon,
   ListingsIcon,
+  MegaphoneIcon,
   PlusCircleIcon,
+  SearchIcon,
   ChartIcon,
   ChatIcon,
   FlagIcon,
@@ -27,7 +29,9 @@ import {
 import { ParishPicker } from '@/features/catalog/ParishPicker';
 import { Logo } from './Logo';
 
-const topLink = 'hover:underline';
+const topLink = 'inline-flex items-center gap-1.5 lowercase hover:underline';
+
+const navIcon = 'size-4 shrink-0 text-subtle';
 
 const adminIcon = 'size-[1.125rem] shrink-0 text-subtle';
 
@@ -37,8 +41,8 @@ function AdminMenu() {
       openOnHover
       align="right"
       label={
-        <span className="inline-flex items-center gap-1">
-          <ShieldIcon className="size-4" />
+        <span className="inline-flex items-center gap-1.5 lowercase">
+          <ShieldIcon className={navIcon} />
           Admin
         </span>
       }
@@ -203,12 +207,15 @@ export function Header() {
           </div>
           <nav className="flex items-center gap-6" aria-label="Account">
             <Link to="/" className={topLink}>
+              <SearchIcon className={navIcon} />
               Browse listings
             </Link>
             <Link to="/wanted" className={topLink}>
+              <MegaphoneIcon className={navIcon} />
               Wanted
             </Link>
             <Link to="/my/listings/new" className={topLink}>
+              <PlusCircleIcon className={navIcon} />
               List an item
             </Link>
             {user?.role === 'admin' && <AdminMenu />}
@@ -218,7 +225,8 @@ export function Header() {
                   openOnHover
                   align="right"
                   label={
-                    <span className="inline-flex items-center">
+                    <span className="inline-flex items-center gap-1.5 lowercase">
+                      <UserIcon className={navIcon} />
                       My {BRAND.name}
                       <CountBubble count={newRequests} />
                     </span>
