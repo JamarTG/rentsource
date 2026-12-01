@@ -9,7 +9,6 @@ import { NotificationBell } from '@/features/enquiries/NotificationBell';
 import { MessagesIndicator } from '@/features/messages/MessagesIndicator';
 import { useUnreadMessages } from '@/features/messages/hooks';
 import { SavedSearchesMenu, SaveSearchToggle } from '@/features/saved-searches/SearchBarSaved';
-import { BRAND } from '@rentsource/shared';
 import {
   InboxIcon,
   ListingsIcon,
@@ -227,7 +226,7 @@ export function Header() {
                   label={
                     <span className="inline-flex items-center gap-1.5 lowercase">
                       <UserIcon className={navIcon} />
-                      My {BRAND.name}
+                      My account
                       <CountBubble count={newRequests} />
                     </span>
                   }
