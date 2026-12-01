@@ -27,8 +27,9 @@ Tokens live in `src/styles/index.css`. Never use raw hex values in components.
   photo tiles, form panels.
 - **Square (no rounding)**: dropdown menus and their items, and the gold "Featured" photo
   label. Otherwise avoid `rounded-md`/`rounded-sm`.
-- **Buttons are 3D**: `Button`/`ButtonLink`/`buttonClasses` give a darker lip under the
-  button and a light top edge; on press it sinks 2px and darkens. Use `size="xs"` for compact
+- **Buttons are glossy**: `Button`/`ButtonLink`/`buttonClasses` use a soft top-to-bottom
+  gradient with a thin light top edge (no heavy shadow); on press they dip 1px, shrink
+  slightly and darken. Use `size="xs"` for compact
   actions (Resend, Chat, Copy). Pills and chips that aren't `Button`s add `pressable` so they
   still react to a press.
 

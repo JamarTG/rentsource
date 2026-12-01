@@ -6,16 +6,15 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 type Size = 'xs' | 'sm' | 'md' | 'lg';
 
 const base =
-  'inline-flex select-none items-center justify-center gap-2 rounded-full font-semibold transition-[transform,box-shadow,background-color,border-color] duration-75 active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0';
+  'inline-flex select-none items-center justify-center gap-2 rounded-full font-semibold transition-[transform,filter,background-color,border-color] duration-100 active:translate-y-px active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 disabled:active:scale-100';
+
+const shine = 'shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_1px_2px_rgba(15,23,42,0.12)]';
 
 const variants: Record<Variant, string> = {
-  primary:
-    'bg-brand-600 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_3px_0_var(--color-brand-800)] hover:bg-brand-500 active:bg-brand-700 active:shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_1px_0_var(--color-brand-800)]',
-  secondary:
-    'border border-ink/25 bg-white text-ink shadow-[0_3px_0_rgba(15,23,42,0.16)] hover:border-ink/40 hover:bg-surface active:bg-line active:shadow-[0_1px_0_rgba(15,23,42,0.16)]',
+  primary: `bg-linear-to-b from-brand-500 to-brand-600 text-white ${shine} hover:brightness-110 active:from-brand-600 active:to-brand-700 active:brightness-100`,
+  secondary: `border border-ink/20 bg-linear-to-b from-white to-surface text-ink ${shine} hover:border-ink/35 active:from-surface active:to-line`,
   ghost: 'text-ink hover:bg-surface active:bg-line',
-  danger:
-    'bg-danger text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_3px_0_#7a1610] hover:bg-red-700 active:bg-red-800 active:shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_1px_0_#7a1610]',
+  danger: `bg-linear-to-b from-red-600 to-danger text-white ${shine} hover:brightness-110 active:from-danger active:to-red-800 active:brightness-100`,
 };
 
 const sizes: Record<Size, string> = {
@@ -25,7 +24,8 @@ const sizes: Record<Size, string> = {
   lg: 'h-12 px-7 text-base',
 };
 
-export const pressable = 'transition-transform duration-75 active:translate-y-px active:brightness-95';
+export const pressable =
+  'transition-transform duration-100 active:translate-y-px active:scale-[0.98] active:brightness-95';
 
 export function buttonClasses(variant: Variant = 'primary', size: Size = 'md', extra = '') {
   return `${base} ${variants[variant]} ${sizes[size]} ${extra}`.trim();
