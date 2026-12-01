@@ -120,6 +120,9 @@ export function Header() {
             )}
           </p>
           <nav className="flex items-center gap-6" aria-label="Account">
+            <Link to="/" className={topLink}>
+              Browse listings
+            </Link>
             <Link to="/my/listings/new" className={topLink}>
               List an item
             </Link>
@@ -228,7 +231,7 @@ export function Header() {
               List an item
             </ButtonLink>
             <Link to="/" className="py-3 font-medium">
-              Browse
+              Browse listings
             </Link>
             {user ? (
               <>
