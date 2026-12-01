@@ -358,7 +358,8 @@ export interface ConversationSummary {
     priceCents: number;
     pricePeriod: PricePeriod;
     live: boolean;
-  };
+  } | null;
+  wanted: { id: number; title: string; open: boolean } | null;
   lastMessage: { body: string; mine: boolean; createdAt: string } | null;
   unread: number;
   lastMessageAt: string;
@@ -398,4 +399,22 @@ export interface ListingReportGroup {
   openCount: number;
   lastReportedAt: string;
   resolution: 'dismissed' | 'removed' | null;
+}
+
+export interface WantedPost {
+  id: number;
+  title: string;
+  description: string;
+  category: { slug: string; name: string };
+  parish: { slug: string; name: string };
+  budgetCents: number | null;
+  budgetPeriod: PricePeriod | null;
+  neededFrom: string | null;
+  neededUntil: string | null;
+  poster: { name: string; memberSince: string };
+  status: 'open' | 'closed' | 'removed';
+  createdAt: string;
+  expiresAt: string;
+  replyCount: number;
+  viewerIsPoster: boolean;
 }

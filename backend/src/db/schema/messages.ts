@@ -3,14 +3,14 @@ import { id, ref, timestamps, utcDatetime } from './_columns.js';
 import { enquiries } from './enquiries.js';
 import { listings } from './listings.js';
 import { users } from './users.js';
+import { wantedPosts } from './wanted.js';
 
 export const conversations = mysqlTable(
   'conversations',
   {
     id: id(),
-    listingId: ref('listing_id')
-      .notNull()
-      .references(() => listings.id, { onDelete: 'cascade' }),
+    listingId: ref('listing_id').references(() => listings.id, { onDelete: 'cascade' }),
+    wantedId: ref('wanted_id').references(() => wantedPosts.id, { onDelete: 'cascade' }),
     ownerId: ref('owner_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
@@ -24,6 +24,7 @@ export const conversations = mysqlTable(
   },
   (t) => [
     uniqueIndex('conversations_listing_renter_uq').on(t.listingId, t.renterId),
+    uniqueIndex('conversations_wanted_owner_uq').on(t.wantedId, t.ownerId),
     index('conversations_owner_idx').on(t.ownerId, t.lastMessageAt),
     index('conversations_renter_idx').on(t.renterId, t.lastMessageAt),
   ],

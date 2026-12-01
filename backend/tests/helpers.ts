@@ -25,6 +25,7 @@ const TABLES = [
   'saved_searches',
   'messages',
   'conversations',
+  'wanted_posts',
   'user_moderation_actions',
   'listing_promotions',
   'enquiries',

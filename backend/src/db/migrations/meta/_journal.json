@@ -99,6 +99,13 @@
       "when": 1796143831465,
       "tag": "0013_listing_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "5",
+      "when": 1796144072569,
+      "tag": "0014_wanted_posts",
+      "breakpoints": true
     }
   ]
 }
