@@ -16,7 +16,6 @@ import {
   PlusCircleIcon,
   SearchIcon,
   ChartIcon,
-  ChatIcon,
   FlagIcon,
   HeartIcon,
   CheckIcon,
@@ -28,6 +27,7 @@ import {
 } from '@/components/ui/icons';
 import { ParishPicker } from '@/features/catalog/ParishPicker';
 import { Logo } from './Logo';
+import { navActionClass } from './navAction';
 
 const topLink = 'inline-flex items-center gap-1.5 lowercase hover:underline';
 
@@ -216,84 +216,7 @@ export function Header() {
               <MegaphoneIcon className={navIcon} />
               Wanted
             </Link>
-            <Link to="/my/listings/new" className={topLink}>
-              <PlusCircleIcon className={navIcon} />
-              List an item
-            </Link>
             {user?.role === 'admin' && <AdminMenu />}
-            {user && (
-              <>
-                <DropdownMenu
-                  openOnHover
-                  align="right"
-                  label={
-                    <span className="inline-flex items-center gap-1.5 lowercase">
-                      <UserIcon className={navIcon} />
-                      My account
-                      <CountBubble count={newRequests} />
-                    </span>
-                  }
-                >
-                  {(close) => (
-                    <ul className="lowercase">
-                      <li>
-                        <Link to="/my/listings" className={menuItemClass}>
-                          <ListingsIcon className="size-[1.125rem] shrink-0 text-subtle" />
-                          My listings
-                        </Link>
-                      </li>
-                      <li>
-                        <Link to="/messages" className={menuItemClass}>
-                          <ChatIcon className="size-[1.125rem] shrink-0 text-subtle" />
-                          <span className="flex-1">Messages</span>
-                          <CountBubble count={unreadMessages} />
-                        </Link>
-                      </li>
-                      <li>
-                        <Link to="/my/saved" className={menuItemClass}>
-                          <HeartIcon className="size-[1.125rem] shrink-0 text-subtle" />
-                          Saved
-                        </Link>
-                      </li>
-                      <li>
-                        <Link to="/my/enquiries" className={menuItemClass}>
-                          <InboxIcon className="size-[1.125rem] shrink-0 text-subtle" />
-                          <span className="flex-1">Requests</span>
-                          <CountBubble count={newRequests} />
-                        </Link>
-                      </li>
-                      <li>
-                        <Link to="/my/listings/new" className={menuItemClass}>
-                          <PlusCircleIcon className="size-[1.125rem] shrink-0 text-subtle" />
-                          List an item
-                        </Link>
-                      </li>
-                      <li>
-                        <Link to="/account" className={menuItemClass}>
-                          <UserIcon className="size-[1.125rem] shrink-0 text-subtle" />
-                          Account settings
-                        </Link>
-                      </li>
-                      <li className="mt-1 border-t border-line pt-1">
-                        <button
-                          type="button"
-                          className={`${menuItemClass} lowercase`}
-                          onClick={() => {
-                            close();
-                            handleLogout();
-                          }}
-                        >
-                          <SignOutIcon className="size-[1.125rem] shrink-0 text-subtle" />
-                          Sign out
-                        </button>
-                      </li>
-                    </ul>
-                  )}
-                </DropdownMenu>
-                <MessagesIndicator />
-                <NotificationBell />
-              </>
-            )}
           </nav>
         </Container>
       </div>
@@ -301,6 +224,80 @@ export function Header() {
       <Container size="wide" className="flex h-16 items-center gap-4 md:h-[4.5rem] md:gap-6">
         <Logo />
         <HeaderSearch className="hidden flex-1 md:flex" />
+        <nav className="hidden shrink-0 items-center gap-3 md:flex lg:gap-4" aria-label="Account">
+          {user ? (
+            <>
+              <Link to="/my/saved" className={navActionClass}>
+                <HeartIcon className="size-6" />
+                <span className="lowercase">Saved</span>
+              </Link>
+              <MessagesIndicator />
+              <NotificationBell />
+              <DropdownMenu
+                align="right"
+                triggerClassName="hover:no-underline"
+                chevron={false}
+                label={
+                  <span className={navActionClass}>
+                    <span className="relative">
+                      <UserIcon className="size-6" />
+                      {newRequests > 0 && (
+                        <span className="absolute -right-1 -top-0.5 size-2.5 rounded-full bg-accent-400 ring-2 ring-white" />
+                      )}
+                    </span>
+                    <span className="lowercase">Account</span>
+                  </span>
+                }
+              >
+                {(close) => (
+                  <ul className="lowercase">
+                    <li>
+                      <Link to="/my/listings" className={menuItemClass}>
+                        <ListingsIcon className="size-[1.125rem] shrink-0 text-subtle" />
+                        My listings
+                      </Link>
+                    </li>
+                    <li>
+                      <Link to="/my/enquiries" className={menuItemClass}>
+                        <InboxIcon className="size-[1.125rem] shrink-0 text-subtle" />
+                        <span className="flex-1">Requests</span>
+                        <CountBubble count={newRequests} />
+                      </Link>
+                    </li>
+                    <li>
+                      <Link to="/account" className={menuItemClass}>
+                        <UserIcon className="size-[1.125rem] shrink-0 text-subtle" />
+                        Account settings
+                      </Link>
+                    </li>
+                    <li className="mt-1 border-t border-line pt-1">
+                      <button
+                        type="button"
+                        className={`${menuItemClass} lowercase`}
+                        onClick={() => {
+                          close();
+                          handleLogout();
+                        }}
+                      >
+                        <SignOutIcon className="size-[1.125rem] shrink-0 text-subtle" />
+                        Sign out
+                      </button>
+                    </li>
+                  </ul>
+                )}
+              </DropdownMenu>
+            </>
+          ) : (
+            <Link to="/login" className={navActionClass}>
+              <UserIcon className="size-6" />
+              <span className="lowercase">Sign in</span>
+            </Link>
+          )}
+          <ButtonLink to="/my/listings/new" size="sm" className="ml-1 hidden lg:inline-flex">
+            <PlusCircleIcon className="size-4" />
+            List an item
+          </ButtonLink>
+        </nav>
         <button
           type="button"
           className="-mr-2 ml-auto rounded-full p-2 md:hidden"

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { formatDayRange, formatRelativeDays } from '@rentsource/shared';
+import { navActionClass } from '@/components/layout/navAction';
 import { DropdownMenu } from '@/components/ui/DropdownMenu';
 import { BellIcon } from '@/components/ui/icons';
 import { useNewRequestSummary, useReceivedEnquiries } from './hooks';
@@ -37,15 +38,18 @@ export function NotificationBell() {
         align="right"
         label={
           <span
-            className="inline-flex items-center gap-1"
+            className={navActionClass}
             aria-label={`Notifications${count ? `, ${count} new` : ''}`}
           >
-            <BellIcon className="size-4" />
-            {count > 0 && (
-              <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-accent-400 px-1 text-[0.6875rem] font-bold leading-none text-ink">
-                {count > 99 ? '99+' : count}
-              </span>
-            )}
+            <span className="relative">
+              <BellIcon className="size-6" />
+              {count > 0 && (
+                <span className="absolute -right-2 -top-1.5 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-accent-400 px-1 text-[0.6875rem] font-bold leading-none text-ink">
+                  {count > 99 ? '99+' : count}
+                </span>
+              )}
+            </span>
+            <span className="lowercase">Alerts</span>
           </span>
         }
         className="flex"
