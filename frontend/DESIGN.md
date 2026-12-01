@@ -30,7 +30,8 @@ Tokens live in `src/styles/index.css`. Never use raw hex values in components.
 - **Buttons are glossy**: `Button`/`ButtonLink`/`buttonClasses` use a soft top-to-bottom
   gradient with a thin light top edge (no heavy shadow); on press they dip 1px, shrink
   slightly and darken. Use `size="xs"` for compact
-  actions (Resend, Chat, Copy). Pills and chips that aren't `Button`s add `pressable` so they
+  actions (Resend, Chat) and `size="icon"` for icon-only buttons (Copy). Never override a
+  size's padding with `px-0`. Pills and chips that aren't `Button`s add `pressable` so they
   still react to a press.
 
 ## Components

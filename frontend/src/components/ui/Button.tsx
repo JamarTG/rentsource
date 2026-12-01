@@ -3,7 +3,7 @@ import { Link, type LinkProps } from 'react-router';
 import { Spinner } from './Spinner';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
-type Size = 'xs' | 'sm' | 'md' | 'lg';
+type Size = 'icon' | 'xs' | 'sm' | 'md' | 'lg';
 
 const base =
   'inline-flex select-none items-center justify-center gap-2 rounded-full font-semibold transition-[transform,filter,background-color,border-color] duration-100 active:translate-y-px active:scale-[0.98] disabled:pointer-events-none disabled:bg-none disabled:bg-surface disabled:text-muted disabled:shadow-none disabled:border-line';
@@ -18,6 +18,7 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
+  icon: 'size-8 shrink-0 [&>svg]:shrink-0',
   xs: 'h-8 px-3.5 text-sm',
   sm: 'h-9 px-4 text-sm',
   md: 'h-10 px-5 text-sm',

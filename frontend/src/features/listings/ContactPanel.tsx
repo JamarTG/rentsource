@@ -228,9 +228,9 @@ function CopyButton({ value, label }: { value: string; label: string }) {
       onClick={copy}
       aria-label={copied ? 'Copied' : label}
       title={copied ? 'Copied' : 'Copy'}
-      className={buttonClasses('secondary', 'xs', 'mr-1 w-8 shrink-0 px-0 text-subtle hover:text-ink')}
+      className={buttonClasses('secondary', 'icon', 'mr-1')}
     >
-      {copied ? <CheckIcon className="size-3.5 text-brand-600" /> : <CopyIcon className="size-3.5" />}
+      {copied ? <CheckIcon className="size-4 text-brand-600" /> : <CopyIcon className="size-4" />}
       <span className="sr-only" aria-live="polite">
         {copied ? 'Copied to clipboard' : ''}
       </span>
