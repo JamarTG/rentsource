@@ -10,7 +10,7 @@ import {
 } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
 import { PillRow, PillToggle } from '@/components/ui/PillToggle';
-import { Button } from '@/components/ui/Button';
+import { Button, ButtonLink } from '@/components/ui/Button';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { useAdminListings, useModerate } from '@/features/admin/hooks';
 import { Pagination } from '@/features/listings/SearchFilters';
@@ -41,6 +41,11 @@ export function AdminListingsPage() {
       <PageHeader
         title="Listing moderation"
         description="Approve new listings and take down anything inappropriate or misleading."
+        action={
+          <ButtonLink to="/admin/packages" variant="secondary">
+            Packages and prices
+          </ButtonLink>
+        }
       />
 
       <div>
