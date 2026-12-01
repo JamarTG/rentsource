@@ -24,7 +24,7 @@ import { ListingGrid } from '@/features/listings/ListingCard';
 import { PhotoGallery } from '@/features/listings/PhotoGallery';
 import { locationLabel } from '@/features/listings/format';
 import { ApiError } from '@/lib/api';
-import { TruckIcon } from '@/components/ui/icons';
+import { CalendarIcon, CheckCircleIcon, TruckIcon, XCircleIcon } from '@/components/ui/icons';
 
 export function ListingPage() {
   const { slug = '' } = useParams();
@@ -137,16 +137,19 @@ export function ListingPage() {
 
 /** States only what the owner told us, and when. Never promises availability. */
 function Availability({ listing }: { listing: ListingDetail }) {
-  const dot =
-    listing.availabilityStatus === 'available'
-      ? 'bg-brand-600'
-      : listing.availabilityStatus === 'unavailable'
-        ? 'bg-danger'
-        : 'bg-ink/30';
+  const status = listing.availabilityStatus;
+  const icon =
+    status === 'available' ? (
+      <CheckCircleIcon className="size-4 shrink-0 text-brand-600" />
+    ) : status === 'unavailable' ? (
+      <XCircleIcon className="size-4 shrink-0 text-danger" />
+    ) : (
+      <CalendarIcon className="size-4 shrink-0 text-subtle" />
+    );
   return (
     <p className="mt-3 flex flex-wrap items-center gap-x-2 text-sm">
-      <span className={`size-2 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
-      <span className="font-medium">{AVAILABILITY_LABELS[listing.availabilityStatus]}</span>
+      {icon}
+      <span className="font-medium">{AVAILABILITY_LABELS[status]}</span>
       <span className="text-subtle">· updated {formatRelativeDays(listing.availabilityUpdatedAt)}</span>
     </p>
   );

@@ -402,3 +402,21 @@ export function SparkleIcon({ className = 'size-5' }: IconProps) {
     </svg>
   );
 }
+
+export function XCircleIcon({ className = 'size-5' }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m9 9 6 6M15 9l-6 6" />
+    </OutlineIcon>
+  );
+}
+
+export function CalendarIcon({ className = 'size-5' }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </OutlineIcon>
+  );
+}
