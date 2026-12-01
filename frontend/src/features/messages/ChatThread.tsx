@@ -15,10 +15,10 @@ import {
 } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/Button';
-import { ChevronLeftIcon, SendIcon } from '@/components/ui/icons';
+import { ChevronLeftIcon, SearchIcon, SendIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/Spinner';
 import { Tag } from '@/components/ui/Tag';
-import { priceParts } from '@/features/listings/format';
+import { chatSubject } from './subject';
 import { useSendMessage, useThread } from './hooks';
 import { dayLabel, sameDay, timeOfDay } from './time';
 
@@ -90,7 +90,7 @@ function Thread({
   const lastMine = [...messages].reverse().find((m) => m.mine && m.id > 0);
   const seen =
     lastMine && otherLastReadAt && new Date(otherLastReadAt) >= new Date(lastMine.createdAt);
-  const price = priceParts(conversation.listing.priceCents, conversation.listing.pricePeriod);
+  const subject = chatSubject(conversation);
   const showQuickReplies = messages.filter((m) => m.mine).length < 2;
 
   return (
@@ -106,26 +106,22 @@ function Thread({
             <ChevronLeftIcon className="size-5" />
           </button>
         )}
-        <Link to={`/listings/${conversation.listing.slug}`} className="shrink-0">
-          {conversation.listing.thumbUrl ? (
-            <img
-              src={conversation.listing.thumbUrl}
-              alt=""
-              className="size-11 rounded-lg object-cover"
-            />
+        <Link to={subject.href} className="shrink-0">
+          {subject.thumbUrl ? (
+            <img src={subject.thumbUrl} alt="" className="size-11 rounded-lg object-cover" />
           ) : (
-            <span className="block size-11 rounded-lg bg-surface" />
+            <span className="flex size-11 items-center justify-center rounded-lg bg-surface text-subtle">
+              <SearchIcon className="size-5" />
+            </span>
           )}
         </Link>
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{conversation.otherParty.name}</p>
-          <p className="truncate text-sm text-subtle">
-            {conversation.listing.title} · {price.amount} {price.period}
-          </p>
+          <p className="truncate text-sm text-subtle">{subject.detail}</p>
         </div>
         <span className="hidden shrink-0 sm:block">
-          <ButtonLink to={`/listings/${conversation.listing.slug}`} variant="secondary" size="sm">
-            View listing
+          <ButtonLink to={subject.href} variant="secondary" size="sm">
+            {subject.linkLabel}
           </ButtonLink>
         </span>
       </header>
@@ -135,11 +131,7 @@ function Thread({
         onScroll={onScroll}
         className="scrollbar-brand min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-5"
       >
-        {!conversation.listing.live && (
-          <p className="mb-4 text-center text-xs text-subtle">
-            This listing isn't showing to renters right now.
-          </p>
-        )}
+        {subject.notice && <p className="mb-4 text-center text-xs text-subtle">{subject.notice}</p>}
         <ol className="space-y-1">
           {messages.map((message, index) => {
             const previous = messages[index - 1];

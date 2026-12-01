@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/Button';
 import { TextAreaField } from '@/components/ui/fields';
 import { TextField } from '@/components/ui/TextField';
 import { useCurrentUser } from '@/features/auth/hooks';
+import { ConfirmEmailNote } from '@/features/auth/ConfirmEmailNote';
 import { applyServerErrors } from '@/lib/forms';
 import { useSendEnquiry } from './hooks';
 import { useNavigate } from 'react-router';
@@ -54,12 +55,7 @@ export function EnquiryForm({ slug, title }: EnquiryFormProps) {
   if (!user) return null;
 
   if (!user.emailVerified) {
-    return (
-      <Alert tone="warning">
-        Confirm your email address to send a rental request. Use the link at the top of the page to
-        resend it.
-      </Alert>
-    );
+    return <ConfirmEmailNote action="send a rental request" />;
   }
 
   if (send.isSuccess) {

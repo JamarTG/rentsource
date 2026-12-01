@@ -5,6 +5,7 @@ import { Alert } from '@/components/ui/Alert';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { ChatIcon } from '@/components/ui/icons';
 import { useCurrentUser } from '@/features/auth/hooks';
+import { ConfirmEmailNote } from '@/features/auth/ConfirmEmailNote';
 import { useListingConversation, useStartConversation } from './hooks';
 
 const SUGGESTIONS = ['Is this still available?', 'Can you deliver?', 'What dates are free?'];
@@ -31,9 +32,9 @@ export function MessageOwner({ slug, ownerName }: { slug: string; ownerName: str
 
   if (!user.emailVerified) {
     return (
-      <Alert tone="warning" className="mt-5">
-        Confirm your email address to message the owner.
-      </Alert>
+      <div className="mt-5">
+        <ConfirmEmailNote action="message the owner" />
+      </div>
     );
   }
 

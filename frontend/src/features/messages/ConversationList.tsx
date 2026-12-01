@@ -1,5 +1,7 @@
 import { Link } from 'react-router';
 import type { ConversationSummary } from '@rentsource/shared';
+import { SearchIcon } from '@/components/ui/icons';
+import { chatSubject } from './subject';
 import { listTime } from './time';
 
 export function ConversationList({
@@ -12,6 +14,7 @@ export function ConversationList({
   return (
     <ul className="space-y-1">
       {conversations.map((c) => {
+        const subject = chatSubject(c);
         const active = c.id === activeId;
         const unread = c.unread > 0;
         return (
@@ -23,14 +26,16 @@ export function ConversationList({
                 active ? 'bg-white shadow-sm ring-1 ring-line' : 'hover:bg-white/70'
               }`}
             >
-              {c.listing.thumbUrl ? (
+              {subject.thumbUrl ? (
                 <img
-                  src={c.listing.thumbUrl}
+                  src={subject.thumbUrl}
                   alt=""
                   className="size-12 shrink-0 rounded-lg object-cover"
                 />
               ) : (
-                <span className="size-12 shrink-0 rounded-lg bg-white" />
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-white text-subtle">
+                  <SearchIcon className="size-5" />
+                </span>
               )}
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-2">
@@ -43,7 +48,7 @@ export function ConversationList({
                     {listTime(c.lastMessageAt)}
                   </span>
                 </span>
-                <span className="block truncate text-xs text-subtle">{c.listing.title}</span>
+                <span className="block truncate text-xs text-subtle">{subject.title}</span>
                 <span className="mt-0.5 flex items-center gap-2">
                   <span
                     className={`min-w-0 flex-1 truncate text-sm ${unread ? 'font-semibold text-ink' : 'text-subtle'}`}

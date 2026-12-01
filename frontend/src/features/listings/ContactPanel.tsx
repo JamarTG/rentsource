@@ -141,7 +141,7 @@ function ContactOptions({
 
   return (
     <div className="mt-3 space-y-3">
-      <ul className="divide-y divide-line rounded-xl border border-line bg-white">
+      <ul className="divide-y divide-line">
         {whatsappNumber && whatsappLink && (
           <ContactRow
             icon={<WhatsAppIcon className="size-6" />}
@@ -203,7 +203,7 @@ type RowAction =
   | { kind: 'copy'; label: string };
 
 const actionPill =
-  'inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-ink/50 px-3 text-sm font-semibold hover:border-ink hover:bg-surface';
+  'inline-flex h-8 items-center justify-center gap-1.5 rounded-full border border-ink/40 bg-white px-3.5 text-sm font-semibold hover:border-ink';
 
 /**
  * One way to reach the owner: icon, label, the number/address (tappable when `valueHref`
@@ -223,25 +223,24 @@ function ContactRow({
   actions: RowAction[];
 }) {
   return (
-    <li className="px-4 py-4">
+    <li className="py-3.5 first:pt-0 last:pb-0">
       <div className="flex items-center gap-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-          {icon}
-        </span>
+        <span className="flex w-7 shrink-0 items-center justify-center text-brand-600">{icon}</span>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium uppercase tracking-wide text-subtle">{label}</p>
+          <p className="text-sm text-subtle">{label}</p>
           {valueHref ? (
-            <a href={valueHref} className="block break-words font-semibold hover:underline">
-              <WrappableValue value={value} />
+            <a
+              href={valueHref}
+              className="block font-semibold [overflow-wrap:anywhere] hover:underline"
+            >
+              {value}
             </a>
           ) : (
-            <p className="break-words font-semibold">
-              <WrappableValue value={value} />
-            </p>
+            <p className="font-semibold [overflow-wrap:anywhere]">{value}</p>
           )}
         </div>
       </div>
-      <div className="mt-3 flex gap-2">
+      <div className="mt-2.5 flex flex-wrap gap-2 pl-10">
         {actions.map((action) =>
           action.kind === 'copy' ? (
             <CopyButton key="copy" value={value} label={action.label} />
@@ -259,18 +258,6 @@ function ContactRow({
         )}
       </div>
     </li>
-  );
-}
-
-function WrappableValue({ value }: { value: string }) {
-  const at = value.indexOf('@');
-  if (at < 0) return <>{value}</>;
-  return (
-    <>
-      {value.slice(0, at)}
-      <wbr />
-      {value.slice(at)}
-    </>
   );
 }
 

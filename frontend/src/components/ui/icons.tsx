@@ -354,3 +354,12 @@ export function FlagIcon({ className = 'size-5' }: IconProps) {
     </OutlineIcon>
   );
 }
+
+export function SearchIcon({ className = 'size-5' }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </OutlineIcon>
+  );
+}

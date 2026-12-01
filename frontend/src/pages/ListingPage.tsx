@@ -188,6 +188,7 @@ function Detail({ label, value, note }: { label: string; value: string; note?: s
 function RequestToRent({ listing }: { listing: ListingDetail }) {
   const { data: user } = useCurrentUser();
   if (!user || listing.isPreview) return null;
+  if (!user.emailVerified && !listing.viewerIsOwner) return null;
 
   return (
     <section aria-labelledby="request-heading" className="mt-4 rounded-2xl bg-surface p-5">
