@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import type { ListingPhoto } from '@rentsource/shared';
+import { buttonClasses } from '@/components/ui/Button';
 import { Tag } from '@/components/ui/Tag';
 
 export function PhotoGallery({
@@ -22,7 +23,8 @@ export function PhotoGallery({
     );
   }
 
-  const go = (delta: number) => setIndex((i) => (i + delta + photos.length) % photos.length);
+  const last = photos.length - 1;
+  const go = (delta: number) => setIndex((i) => Math.min(last, Math.max(0, i + delta)));
 
   return (
     <div>
@@ -46,14 +48,12 @@ export function PhotoGallery({
           className="mx-auto aspect-[4/3] max-h-[min(34rem,65vh)] w-full object-contain"
         />
         {overlay}
+        <GalleryArrow direction="previous" onClick={() => go(-1)} disabled={index === 0} />
+        <GalleryArrow direction="next" onClick={() => go(1)} disabled={index >= last} />
         {photos.length > 1 && (
-          <>
-            <GalleryArrow direction="previous" onClick={() => go(-1)} />
-            <GalleryArrow direction="next" onClick={() => go(1)} />
-            <Tag tone="inverse" className="absolute bottom-3 right-3">
-              {index + 1} / {photos.length}
-            </Tag>
-          </>
+          <Tag tone="inverse" className="absolute bottom-3 right-3">
+            {index + 1} / {photos.length}
+          </Tag>
         )}
       </div>
       {photos.length > 1 && (
@@ -85,27 +85,34 @@ export function PhotoGallery({
 function GalleryArrow({
   direction,
   onClick,
+  disabled,
 }: {
   direction: 'previous' | 'next';
   onClick: () => void;
+  disabled: boolean;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={`${direction === 'next' ? 'Next' : 'Previous'} photo`}
-      className={`absolute top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 shadow ${direction === 'next' ? 'right-3' : 'left-3'}`}
+    <span
+      className={`absolute top-1/2 -translate-y-1/2 ${direction === 'next' ? 'right-3' : 'left-3'}`}
     >
-      <svg
-        className="size-5"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        aria-hidden="true"
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={disabled}
+        aria-label={`${direction === 'next' ? 'Next' : 'Previous'} photo`}
+        className={buttonClasses('secondary', 'iconLg')}
       >
-        <path d={direction === 'next' ? 'm9 6 6 6-6 6' : 'm15 6-6 6 6 6'} />
-      </svg>
-    </button>
+        <svg
+          className="size-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          aria-hidden="true"
+        >
+          <path d={direction === 'next' ? 'm9 6 6 6-6 6' : 'm15 6-6 6 6 6'} />
+        </svg>
+      </button>
+    </span>
   );
 }
