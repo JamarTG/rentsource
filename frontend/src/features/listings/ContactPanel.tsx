@@ -41,8 +41,8 @@ export function ContactPanel({ slug, title, methods }: ContactPanelProps) {
 
   return (
     <section aria-labelledby="contact-heading">
-      <h2 id="contact-heading" className="text-base font-bold">
-        {user ? 'Other ways to reach them' : 'Contact the owner'}
+      <h2 id="contact-heading" className={user ? 'text-sm text-subtle' : 'text-base font-bold'}>
+        {user ? 'Or reach them on' : 'Contact the owner'}
       </h2>
 
       {userPending ? (
@@ -78,7 +78,7 @@ export function ContactPanel({ slug, title, methods }: ContactPanelProps) {
         />
       )}
 
-      <p className="mt-4 border-t border-line pt-4 text-xs text-subtle">
+      <p className="mt-3 text-xs text-subtle">
         See the item before you pay.
       </p>
     </section>
@@ -133,134 +133,69 @@ function ContactOptions({
     : null;
 
   if (!whatsappLink && !phone && !mailLink) {
-    return (
-      <p className="mt-3 text-sm text-subtle">This owner hasn't added any contact details yet.</p>
-    );
+    return <p className="mt-2 text-sm text-subtle">No contact details added yet.</p>;
   }
 
   return (
-    <div className="mt-3 space-y-3">
-      <ul className="divide-y divide-line">
-        {whatsappNumber && whatsappLink && (
-          <ContactRow
-            icon={<WhatsAppIcon className="size-6" />}
-            label="WhatsApp"
-            value={whatsappNumber}
-            valueHref={whatsappLink}
-            actions={[
-              {
-                kind: 'link',
-                href: whatsappLink,
-                label: 'Chat',
-                icon: <WhatsAppIcon className="size-4" />,
-                external: true,
-              },
-              { kind: 'copy', label: 'Copy WhatsApp number' },
-            ]}
-          />
-        )}
-        {phone && (
-          <ContactRow
-            icon={<PhoneSolidIcon className="size-6" />}
-            label="Phone"
-            value={phone}
-            valueHref={telHref(phone)}
-            actions={[
-              {
-                kind: 'link',
-                href: telHref(phone),
-                label: 'Call',
-                icon: <PhoneSolidIcon className="size-4" />,
-              },
-              { kind: 'copy', label: 'Copy phone number' },
-            ]}
-          />
-        )}
-        {email && mailLink && (
-          <ContactRow
-            icon={<MailSolidIcon className="size-6" />}
-            label="Email"
-            value={email}
-            actions={[
-              {
-                kind: 'link',
-                href: mailLink,
-                label: 'Email',
-                icon: <MailSolidIcon className="size-4" />,
-              },
-              { kind: 'copy', label: 'Copy email address' },
-            ]}
-          />
-        )}
-      </ul>
-    </div>
+    <ul className="mt-2 space-y-1">
+      {whatsappNumber && whatsappLink && (
+        <ContactRow
+          icon={<WhatsAppIcon className="size-4" />}
+          label="WhatsApp"
+          value={whatsappNumber}
+          href={whatsappLink}
+          external
+        />
+      )}
+      {phone && (
+        <ContactRow
+          icon={<PhoneSolidIcon className="size-4" />}
+          label="Call"
+          value={phone}
+          href={telHref(phone)}
+        />
+      )}
+      {email && mailLink && (
+        <ContactRow
+          icon={<MailSolidIcon className="size-4" />}
+          label="Email"
+          value={email}
+          href={mailLink}
+        />
+      )}
+    </ul>
   );
 }
 
-type RowAction =
-  | { kind: 'link'; href: string; label: string; icon: ReactNode; external?: boolean }
-  | { kind: 'copy'; label: string };
-
-const actionPill =
-  'inline-flex h-8 items-center justify-center gap-1.5 rounded-full border border-ink/40 bg-white px-3.5 text-sm font-semibold hover:border-ink';
-
-/**
- * One way to reach the owner: icon, label, the number/address (tappable when `valueHref`
- * is given, e.g. tel: to call straight away) and pill actions.
- */
 function ContactRow({
   icon,
   label,
   value,
-  valueHref,
-  actions,
+  href,
+  external = false,
 }: {
   icon: ReactNode;
   label: string;
   value: string;
-  valueHref?: string;
-  actions: RowAction[];
+  href: string;
+  external?: boolean;
 }) {
   return (
-    <li className="py-3.5 first:pt-0 last:pb-0">
-      <div className="flex items-center gap-3">
-        <span className="flex w-7 shrink-0 items-center justify-center text-brand-600">{icon}</span>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm text-subtle">{label}</p>
-          {valueHref ? (
-            <a
-              href={valueHref}
-              className="block font-semibold [overflow-wrap:anywhere] hover:underline"
-            >
-              {value}
-            </a>
-          ) : (
-            <p className="font-semibold [overflow-wrap:anywhere]">{value}</p>
-          )}
-        </div>
-      </div>
-      <div className="mt-2.5 flex flex-wrap gap-2 pl-10">
-        {actions.map((action) =>
-          action.kind === 'copy' ? (
-            <CopyButton key="copy" value={value} label={action.label} />
-          ) : (
-            <a
-              key={action.label}
-              href={action.href}
-              {...(action.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              className={actionPill}
-            >
-              {action.icon}
-              {action.label}
-            </a>
-          ),
-        )}
-      </div>
+    <li className="flex items-center gap-2.5 text-sm">
+      <span className="shrink-0 text-subtle">{icon}</span>
+      <a
+        href={href}
+        {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        className="min-w-0 flex-1 truncate py-1 font-medium hover:underline"
+      >
+        <span className="sr-only">{label} </span>
+        {value}
+      </a>
+      <CopyButton value={value} label={`Copy ${label === 'Call' ? 'phone number' : label}`} />
     </li>
   );
 }
 
-/** "Copy" pill that briefly turns into "Copied". */
 function CopyButton({ value, label }: { value: string; label: string }) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -274,7 +209,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
       await navigator.clipboard.writeText(value);
       setCopied(true);
     } catch {
-      // Clipboard can be blocked (e.g. non-secure context); the value is still visible to copy by hand.
+      return;
     }
   };
 
@@ -283,19 +218,10 @@ function CopyButton({ value, label }: { value: string; label: string }) {
       type="button"
       onClick={copy}
       aria-label={copied ? 'Copied' : label}
-      className={actionPill}
+      title={copied ? 'Copied' : 'Copy'}
+      className="shrink-0 rounded-full p-1.5 text-subtle hover:bg-surface hover:text-ink"
     >
-      {copied ? (
-        <>
-          <CheckIcon className="size-3.5 text-brand-600" />
-          Copied
-        </>
-      ) : (
-        <>
-          <CopyIcon className="size-4" />
-          Copy
-        </>
-      )}
+      {copied ? <CheckIcon className="size-3.5 text-brand-600" /> : <CopyIcon className="size-3.5" />}
       <span className="sr-only" aria-live="polite">
         {copied ? 'Copied to clipboard' : ''}
       </span>
