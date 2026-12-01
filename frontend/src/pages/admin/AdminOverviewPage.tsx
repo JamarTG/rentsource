@@ -14,6 +14,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { PageSpinner } from '@/components/ui/Spinner';
 import {
   CheckIcon,
+  FlagIcon,
   InboxIcon,
   ListingsIcon,
   ShieldIcon,
@@ -29,6 +30,7 @@ const KIND_ICONS: Record<ActivityKind, ReactNode> = {
   payment_received: <TagIcon className="size-4" />,
   listing_moderated: <CheckIcon className="size-4" />,
   user_moderated: <ShieldIcon className="size-4" />,
+  listing_reported: <FlagIcon className="size-4" />,
 };
 
 function Stat({
@@ -68,12 +70,18 @@ export function AdminOverviewPage() {
       {isError && <Alert tone="error">The overview couldn't be loaded.</Alert>}
       {data && (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-7">
             <Stat
               label="Waiting for review"
               value={data.listings.pending_review}
               note="Approve or reject"
               to="/admin/listings"
+            />
+            <Stat
+              label="Open reports"
+              value={data.openReports}
+              note="Listings flagged by users"
+              to="/admin/reports"
             />
             <Stat label="Live listings" value={data.listings.active} />
             <Stat

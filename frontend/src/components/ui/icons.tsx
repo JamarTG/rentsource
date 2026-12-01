@@ -346,3 +346,11 @@ export function BookmarkIcon({
     </svg>
   );
 }
+
+export function FlagIcon({ className = 'size-5' }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
+    </OutlineIcon>
+  );
+}

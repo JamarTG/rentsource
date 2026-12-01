@@ -5,6 +5,7 @@ import { AccountPage } from '@/pages/AccountPage';
 import { AdminListingsPage } from '@/pages/admin/AdminListingsPage';
 import { AdminOverviewPage } from '@/pages/admin/AdminOverviewPage';
 import { AdminPackagesPage } from '@/pages/admin/AdminPackagesPage';
+import { AdminReportsPage } from '@/pages/admin/AdminReportsPage';
 import { AdminUserPage } from '@/pages/admin/AdminUserPage';
 import { AdminUsersPage } from '@/pages/admin/AdminUsersPage';
 import { CheckoutPage } from '@/pages/checkout/CheckoutPage';
@@ -63,6 +64,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireAdmin>
             <AdminOverviewPage />
+          </RequireAdmin>
+        ),
+      },
+      {
+        path: 'admin/reports',
+        element: (
+          <RequireAdmin>
+            <AdminReportsPage />
           </RequireAdmin>
         ),
       },

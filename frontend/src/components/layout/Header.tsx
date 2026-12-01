@@ -16,6 +16,7 @@ import {
   BookmarkIcon,
   ChartIcon,
   ChatIcon,
+  FlagIcon,
   CheckIcon,
   ShieldIcon,
   SignOutIcon,
@@ -53,6 +54,12 @@ function AdminMenu() {
             <Link to="/admin/listings" className={menuItemClass}>
               <CheckIcon className={adminIcon} />
               Review listings
+            </Link>
+          </li>
+          <li>
+            <Link to="/admin/reports" className={menuItemClass}>
+              <FlagIcon className={adminIcon} />
+              Reports
             </Link>
           </li>
           <li>

@@ -16,6 +16,7 @@ import { ContactPanel } from '@/features/listings/ContactPanel';
 import { useCurrentUser } from '@/features/auth/hooks';
 import { EnquiryForm } from '@/features/enquiries/EnquiryForm';
 import { MessageOwner } from '@/features/messages/MessageOwner';
+import { ReportListing } from '@/features/reports/ReportListing';
 import { useListing } from '@/features/listings/hooks';
 import { ListingGrid } from '@/features/listings/ListingCard';
 import { PhotoGallery } from '@/features/listings/PhotoGallery';
@@ -108,6 +109,11 @@ export function ListingPage() {
             <p className="font-semibold">{listing.owner.displayName}</p>
             <p className="text-subtle">Member since {formatDate(listing.owner.memberSince)}</p>
           </div>
+          {!listing.viewerIsOwner && !listing.isPreview && (
+            <div className="mt-3 px-1">
+              <ReportListing slug={listing.slug} />
+            </div>
+          )}
         </aside>
       </div>
 
