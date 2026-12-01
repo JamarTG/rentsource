@@ -62,7 +62,7 @@ export function PromotePanel({ listing }: { listing: AdminListing }) {
           <select
             value={type}
             onChange={(e) => setType(e.target.value as PromotionType)}
-            className="h-9 rounded-full border border-ink/50 bg-white px-3 text-sm focus:border-ink focus:outline-none"
+            className="h-9 rounded-full border border-ink/25 bg-white px-3 text-sm focus:border-ink/60 focus:outline-none"
           >
             {PROMOTION_TYPES.map((t) => (
               <option key={t} value={t}>
@@ -79,7 +79,7 @@ export function PromotePanel({ listing }: { listing: AdminListing }) {
             maxLength={String(PROMOTION_MAX_DAYS).length}
             value={days}
             onChange={(e) => setDays(digitsOnly(e.target.value))}
-            className="h-9 w-20 rounded-full border border-ink/50 bg-white px-3 text-sm focus:border-ink focus:outline-none"
+            className="h-9 w-20 rounded-full border border-ink/25 bg-white px-3 text-sm focus:border-ink/60 focus:outline-none"
           />
         </label>
         <Button type="submit" size="sm" loading={grant.isPending}>

@@ -12,7 +12,7 @@ import { wantedBudget, wantedWhen } from '@/features/wanted/format';
 import { useWantedList } from '@/features/wanted/hooks';
 
 const select =
-  'h-9 rounded-full border border-ink/60 bg-white px-3 text-sm font-medium hover:border-ink focus:border-ink focus:outline-none';
+  'h-9 rounded-full border border-ink/25 bg-white px-3 text-sm font-medium text-ink/75 hover:border-ink/40 focus:border-ink/60 focus:outline-none';
 
 export function WantedPage() {
   const [params, setParams] = useSearchParams();

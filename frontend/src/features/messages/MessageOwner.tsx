@@ -54,7 +54,7 @@ export function MessageOwner({ slug, ownerName }: { slug: string; ownerName: str
             key={s}
             type="button"
             onClick={() => setText(s)}
-            className={`h-7 rounded-full border border-ink/40 bg-white px-2.5 text-xs font-medium hover:border-ink ${pressable}`}
+            className={`h-7 rounded-full border border-ink/25 bg-white px-2.5 text-xs font-medium text-ink/75 hover:border-ink/40 hover:text-ink ${pressable}`}
           >
             {s}
           </button>

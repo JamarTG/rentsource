@@ -12,7 +12,7 @@ const shine = 'shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_1px_2px_rgba(15,23
 
 const variants: Record<Variant, string> = {
   primary: `bg-linear-to-b from-brand-500 to-brand-600 text-white ${shine} hover:brightness-110 active:from-brand-600 active:to-brand-700 active:brightness-100`,
-  secondary: `border border-ink/20 bg-linear-to-b from-white to-surface text-ink ${shine} hover:border-ink/35 active:from-surface active:to-line`,
+  secondary: `border border-ink/25 bg-linear-to-b from-white to-surface text-ink ${shine} hover:border-ink/35 active:from-surface active:to-line`,
   ghost: 'text-ink hover:bg-surface active:bg-line',
   danger: `bg-linear-to-b from-red-600 to-danger text-white ${shine} hover:brightness-110 active:from-danger active:to-red-800 active:brightness-100`,
 };

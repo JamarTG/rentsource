@@ -130,7 +130,7 @@ function HeaderSearch({ className = '' }: { className?: string }) {
           submit(event);
           setFocused(false);
         }}
-        className="flex h-10 min-w-0 flex-1 items-stretch rounded-full border border-ink/60 bg-white transition-colors focus-within:border-ink hover:border-ink"
+        className="flex h-10 min-w-0 flex-1 items-stretch rounded-full border border-ink/25 bg-white transition-colors focus-within:border-ink/60 hover:border-ink/40"
       >
         <div className="flex min-w-0 flex-1 items-center">
           <svg
@@ -157,7 +157,7 @@ function HeaderSearch({ className = '' }: { className?: string }) {
             onKeyDown={(e) => e.key === 'Escape' && setFocused(false)}
             placeholder="search for anything to rent"
             maxLength={100}
-            className="h-full min-w-0 flex-1 bg-transparent pl-3 pr-3 text-base font-medium md:text-sm text-ink placeholder:font-medium placeholder:text-ink/55 focus:outline-none"
+            className="h-full min-w-0 flex-1 bg-transparent pl-3 pr-3 text-base text-ink md:text-sm placeholder:text-muted focus:outline-none"
           />
         </div>
         <SaveSearchToggle query={savable} />

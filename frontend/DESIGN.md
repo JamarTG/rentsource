@@ -25,6 +25,9 @@ Tokens live in `src/styles/index.css`. Never use raw hex values in components.
   pills, tags, back links, the search bar, icon buttons.
 - **Rounded cards (`rounded-xl`, large panels `rounded-2xl`)**: containers: cards, alerts,
   photo tiles, form panels.
+- **One border weight**: outlined controls (pills, the search bar, inputs, secondary buttons)
+  use `border-ink/25`, darkening to `border-ink/40` on hover and `border-ink/60` on focus.
+  Pill text is `text-ink/75` until hovered or selected. Never `border-ink/50`+ at rest.
 - **Square (no rounding)**: dropdown menus and their items, and the gold "Featured" photo
   label. Otherwise avoid `rounded-md`/`rounded-sm`.
 - **Buttons are glossy**: `Button`/`ButtonLink`/`buttonClasses` use a soft top-to-bottom

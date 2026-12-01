@@ -127,7 +127,7 @@ function FilterPill({
         className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-4 text-sm font-medium ${pressable} ${
           active
             ? 'border-ink bg-ink text-white'
-            : 'border-ink/60 bg-white text-ink hover:border-ink'
+            : 'border-ink/25 bg-white text-ink/75 hover:border-ink/40 hover:text-ink'
         }`}
       >
         {active ? activeLabel : <span className="lowercase">{label}</span>}
@@ -225,7 +225,7 @@ function PriceOptions({ filters, onChange, onDone }: FilterProps & { onDone?: ()
         <div className="space-y-2">
           <label className="block text-xs font-medium text-subtle">
             Min
-            <span className="mt-1 flex h-9 items-center rounded-full border border-ink/60 bg-white transition-colors focus-within:border-ink hover:border-ink">
+            <span className="mt-1 flex h-9 items-center rounded-full border border-ink/25 bg-white transition-colors focus-within:border-ink/60 hover:border-ink/40">
               <span className="pl-3.5 text-sm font-medium text-ink/70">J$</span>
               <input
                 inputMode="numeric"
@@ -239,7 +239,7 @@ function PriceOptions({ filters, onChange, onDone }: FilterProps & { onDone?: ()
           </label>
           <label className="block text-xs font-medium text-subtle">
             Max
-            <span className="mt-1 flex h-9 items-center rounded-full border border-ink/60 bg-white transition-colors focus-within:border-ink hover:border-ink">
+            <span className="mt-1 flex h-9 items-center rounded-full border border-ink/25 bg-white transition-colors focus-within:border-ink/60 hover:border-ink/40">
               <span className="pl-3.5 text-sm font-medium text-ink/70">J$</span>
               <input
                 inputMode="numeric"
@@ -379,7 +379,7 @@ export function FilterPills({
         className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium lowercase lg:hidden ${pressable} ${
           smallScreenCount > 0
             ? 'border-ink bg-ink text-white'
-            : 'border-ink/60 bg-white hover:border-ink'
+            : 'border-ink/25 bg-white text-ink/75 hover:border-ink/40 hover:text-ink'
         }`}
       >
         <svg

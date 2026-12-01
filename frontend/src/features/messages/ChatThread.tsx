@@ -176,7 +176,7 @@ function Thread({
                   key={reply}
                   type="button"
                   onClick={() => sendBody(reply)}
-                  className="h-8 shrink-0 rounded-full border border-ink/40 bg-white px-3 text-sm font-medium hover:border-ink hover:bg-surface"
+                  className="h-8 shrink-0 rounded-full border border-ink/25 bg-white px-3 text-sm font-medium text-ink/75 hover:border-ink/40 hover:text-ink"
                 >
                   {reply}
                 </button>
@@ -270,7 +270,7 @@ function Composer({ onSend }: { onSend: (body: string) => void }) {
         onChange={(e) => setText(e.target.value)}
         onKeyDown={onKeyDown}
         placeholder="Write a message…"
-        className="max-h-36 min-h-11 flex-1 resize-none overflow-hidden rounded-3xl border border-ink/40 bg-white px-4 py-2.5 text-base leading-snug focus:border-ink focus:outline-none"
+        className="max-h-36 min-h-11 flex-1 resize-none overflow-hidden rounded-3xl border border-ink/25 bg-white px-4 py-2.5 text-base leading-snug focus:border-ink focus:outline-none"
       />
       <button
         type="submit"

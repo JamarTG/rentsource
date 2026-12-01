@@ -94,7 +94,7 @@ export function Pagination({
 }) {
   if (totalPages <= 1) return null;
   const button =
-    'h-10 rounded-full border border-ink/50 bg-white px-5 text-sm font-semibold hover:border-ink disabled:opacity-40';
+    'h-10 rounded-full border border-ink/25 bg-white px-5 text-sm font-semibold text-ink/75 hover:border-ink/40 hover:text-ink disabled:opacity-40';
   return (
     <nav className="mt-8 flex items-center justify-center gap-3" aria-label="Pagination">
       <button
