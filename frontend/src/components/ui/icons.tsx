@@ -382,3 +382,11 @@ export function MegaphoneIcon({ className = 'size-5' }: IconProps) {
     </OutlineIcon>
   );
 }
+
+export function StarIcon({ className = 'size-5' }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17.1 6.4 20l1.1-6.2L2.9 9.4l6.3-.9Z" />
+    </svg>
+  );
+}

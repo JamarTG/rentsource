@@ -1,4 +1,6 @@
+import type { ReactNode } from 'react';
 import type { AvailabilityStatus } from '@rentsource/shared';
+import { StarIcon } from '@/components/ui/icons';
 
 const STATUS_LABELS: Partial<Record<AvailabilityStatus, string>> = {
   check_with_owner: 'Ask for dates',
@@ -18,15 +20,20 @@ export function PhotoLabels({
   if (!featured && !statusLabel) return null;
   return (
     <span className={`pointer-events-none absolute flex flex-wrap gap-1.5 ${className}`}>
-      {featured && <PhotoLabel gold>Featured</PhotoLabel>}
+      {featured && (
+        <PhotoLabel gold>
+          <StarIcon className="size-3" />
+          Featured
+        </PhotoLabel>
+      )}
       {statusLabel && <PhotoLabel>{statusLabel}</PhotoLabel>}
     </span>
   );
 }
 
-function PhotoLabel({ children, gold = false }: { children: string; gold?: boolean }) {
+function PhotoLabel({ children, gold = false }: { children: ReactNode; gold?: boolean }) {
   return (
-    <span className={`inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.18)] ${gold ? 'bg-gold-300 text-gold-800' : 'bg-white text-ink'}`}>
+    <span className={`inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.18)] ${gold ? 'bg-gold-300 text-gold-800' : 'bg-white text-ink'}`}>
       {children}
     </span>
   );
