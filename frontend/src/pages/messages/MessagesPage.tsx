@@ -34,7 +34,7 @@ export function MessagesPage() {
               </Alert>
             )}
             {conversations?.length === 0 && (
-              <div className="px-4 py-10 text-center">
+              <div className="flex h-full flex-col items-center justify-center px-4 py-10 text-center">
                 <p className="font-semibold">No messages yet</p>
                 <p className="mt-1 text-sm text-subtle">
                   Your chats with owners and renters show up here.
