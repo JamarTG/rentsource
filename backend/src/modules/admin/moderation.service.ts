@@ -200,8 +200,8 @@ export function suspendListing(admin: User, listingId: number, reason: string) {
     admin,
     listingId,
     'suspend',
-    ['pending_review', 'pending_payment', 'active', 'paused', 'expired'],
-    () => ({ status: 'suspended', moderationReason: reason }),
+    ['pending_review', 'pending_payment', 'active', 'paused', 'expired', 'suspended'],
+    () => ({ status: 'suspended', moderationReason: reason, reportHiddenAt: null }),
     reason,
     async (tx, listing, owner) => {
       await queueEmail(
@@ -233,7 +233,7 @@ export function reinstateListing(admin: User, listingId: number) {
         status = listing.expiresAt.getTime() > now ? 'active' : 'expired';
       else if (listing.approvedAt) status = 'pending_payment';
       else status = 'pending_review';
-      return { status, moderationReason: null };
+      return { status, moderationReason: null, reportHiddenAt: null };
     },
     null,
     async () => {},

@@ -2,6 +2,7 @@ import type { AvailabilityStatus, ListingStatus, PricePeriod } from './constants
 import type { EnquiryStatus, Fulfilment } from './constants/enquiries.js';
 import type { PromotionType } from './constants/promotions.js';
 import type { OrderStatus, PackageKind, PaymentStatus } from './constants/payments.js';
+import type { ReportReason } from './constants/reports.js';
 
 /** Shapes returned by the API. Kept here so the frontend and backend agree. */
 
@@ -316,7 +317,8 @@ export type ActivityKind =
   | 'request_sent'
   | 'payment_received'
   | 'listing_moderated'
-  | 'user_moderated';
+  | 'user_moderated'
+  | 'listing_reported';
 
 export interface ActivityItem {
   kind: ActivityKind;
@@ -331,6 +333,7 @@ export interface AdminOverview {
   listings: Record<ListingStatus, number>;
   requestsThisWeek: number;
   revenueThisMonthCents: number;
+  openReports: number;
   activity: ActivityItem[];
 }
 
@@ -373,4 +376,26 @@ export interface SavedSearch {
   query: Record<string, string>;
   emailAlerts: boolean;
   createdAt: string;
+}
+
+export interface ListingReportGroup {
+  listing: {
+    id: number;
+    slug: string;
+    title: string;
+    status: ListingStatus;
+    thumbUrl: string | null;
+    hiddenByReports: boolean;
+  };
+  owner: { id: number; fullName: string; email: string; status: 'active' | 'suspended'; role: UserRole };
+  reports: {
+    id: number;
+    reason: ReportReason;
+    details: string | null;
+    reporter: { id: number; fullName: string };
+    createdAt: string;
+  }[];
+  openCount: number;
+  lastReportedAt: string;
+  resolution: 'dismissed' | 'removed' | null;
 }

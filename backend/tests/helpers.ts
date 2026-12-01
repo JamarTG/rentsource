@@ -21,6 +21,7 @@ const TABLES = [
   'order_items',
   'orders',
   'listing_packages',
+  'listing_reports',
   'saved_searches',
   'messages',
   'conversations',

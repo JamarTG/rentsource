@@ -8,3 +8,4 @@ export * from './promotions.js';
 export * from './payments.js';
 export * from './messages.js';
 export * from './saved-searches.js';
+export * from './reports.js';

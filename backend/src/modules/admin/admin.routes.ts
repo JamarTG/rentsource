@@ -16,6 +16,7 @@ import * as promotions from '../promotions/promotions.service.js';
 import * as packages from '../payments/packages.service.js';
 import * as adminUsers from './users.service.js';
 import { getOverview } from './overview.service.js';
+import * as reports from '../reports/reports.service.js';
 
 /** Admin-only API. Every route below requires an admin session. */
 export const adminRouter = Router();
@@ -115,4 +116,22 @@ adminRouter.post('/users/:id/confirm-email', async (req, res) => {
   const id = routeId(req.params.id);
   await adminUsers.confirmUserEmail(currentUser(req), id);
   res.json({ user: await adminUsers.getUserDetail(id) });
+});
+
+const reportsQuery = z.object({ status: z.enum(['open', 'resolved']).default('open') });
+
+adminRouter.get('/reports', async (req, res) => {
+  const { status } = parseInput(reportsQuery, req.query);
+  res.json({ items: await reports.listReportGroups(status === 'open') });
+});
+
+adminRouter.post('/listings/:id/reports/dismiss', async (req, res) => {
+  await reports.dismissReports(currentUser(req), routeId(req.params.id));
+  res.status(204).end();
+});
+
+adminRouter.post('/listings/:id/reports/remove', async (req, res) => {
+  const { reason } = parseInput(moderationReasonSchema, req.body);
+  await reports.removeReportedListing(currentUser(req), routeId(req.params.id), reason);
+  res.status(204).end();
 });

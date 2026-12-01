@@ -2,6 +2,7 @@ import { and, count, desc, eq, gte, isNotNull, sum } from 'drizzle-orm';
 import {
   formatJMD,
   LISTING_STATUSES,
+  REPORT_REASON_LABELS,
   type ActivityItem,
   type AdminOverview,
   type ListingStatus,
@@ -9,6 +10,7 @@ import {
 import { db } from '../../db/client.js';
 import {
   enquiries,
+  listingReports,
   listings,
   moderationActions,
   orders,
@@ -16,6 +18,7 @@ import {
   users,
 } from '../../db/schema/index.js';
 import { alias } from 'drizzle-orm/mysql-core';
+import { countOpenReports } from '../reports/reports.service.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const FEED_SIZE = 20;
@@ -37,7 +40,7 @@ async function activityFeed(): Promise<ActivityItem[]> {
   const admin = alias(users, 'admin');
   const subject = alias(users, 'subject');
 
-  const [joined, submitted, requests, payments, listingDecisions, userDecisions] =
+  const [joined, submitted, requests, payments, listingDecisions, userDecisions, reported] =
     await Promise.all([
       db
         .select({ id: users.id, name: users.fullName, at: users.createdAt })
@@ -109,6 +112,19 @@ async function activityFeed(): Promise<ActivityItem[]> {
         .innerJoin(subject, eq(subject.id, userModerationActions.userId))
         .orderBy(desc(userModerationActions.createdAt))
         .limit(FEED_SIZE),
+      db
+        .select({
+          reason: listingReports.reason,
+          at: listingReports.createdAt,
+          reporterId: subject.id,
+          reporterName: subject.fullName,
+          title: listings.title,
+        })
+        .from(listingReports)
+        .innerJoin(subject, eq(subject.id, listingReports.reporterId))
+        .innerJoin(listings, eq(listings.id, listingReports.listingId))
+        .orderBy(desc(listingReports.createdAt))
+        .limit(FEED_SIZE),
     ]);
 
   const items: ActivityItem[] = [
@@ -155,6 +171,15 @@ async function activityFeed(): Promise<ActivityItem[]> {
       link: `/admin/users/${r.userId}`,
     })),
   ];
+  items.push(
+    ...reported.map((r) => ({
+      kind: 'listing_reported' as const,
+      at: r.at.toISOString(),
+      text: `${r.reporterName} reported "${r.title}" (${REPORT_REASON_LABELS[r.reason].toLowerCase()})`,
+      userId: r.reporterId,
+      link: '/admin/reports',
+    })),
+  );
   return items.sort((a, b) => b.at.localeCompare(a.at)).slice(0, FEED_SIZE);
 }
 
@@ -163,19 +188,28 @@ export async function getOverview(): Promise<AdminOverview> {
   const weekAgo = new Date(now - 7 * DAY_MS);
   const monthAgo = new Date(now - 30 * DAY_MS);
 
-  const [[userTotals], [newUsers], [banned], statusRows, [requests], [revenue], activity] =
-    await Promise.all([
-      db.select({ n: count() }).from(users),
-      db.select({ n: count() }).from(users).where(gte(users.createdAt, weekAgo)),
-      db.select({ n: count() }).from(users).where(eq(users.status, 'suspended')),
-      db.select({ status: listings.status, n: count() }).from(listings).groupBy(listings.status),
-      db.select({ n: count() }).from(enquiries).where(gte(enquiries.createdAt, weekAgo)),
-      db
-        .select({ total: sum(orders.totalCents) })
-        .from(orders)
-        .where(and(eq(orders.status, 'paid'), gte(orders.paidAt, monthAgo))),
-      activityFeed(),
-    ]);
+  const [
+    [userTotals],
+    [newUsers],
+    [banned],
+    statusRows,
+    [requests],
+    [revenue],
+    activity,
+    openReports,
+  ] = await Promise.all([
+    db.select({ n: count() }).from(users),
+    db.select({ n: count() }).from(users).where(gte(users.createdAt, weekAgo)),
+    db.select({ n: count() }).from(users).where(eq(users.status, 'suspended')),
+    db.select({ status: listings.status, n: count() }).from(listings).groupBy(listings.status),
+    db.select({ n: count() }).from(enquiries).where(gte(enquiries.createdAt, weekAgo)),
+    db
+      .select({ total: sum(orders.totalCents) })
+      .from(orders)
+      .where(and(eq(orders.status, 'paid'), gte(orders.paidAt, monthAgo))),
+    activityFeed(),
+    countOpenReports(),
+  ]);
 
   const byStatus = Object.fromEntries(LISTING_STATUSES.map((s) => [s, 0])) as Record<
     ListingStatus,
@@ -188,6 +222,7 @@ export async function getOverview(): Promise<AdminOverview> {
     listings: byStatus,
     requestsThisWeek: requests?.n ?? 0,
     revenueThisMonthCents: Number(revenue?.total ?? 0),
+    openReports,
     activity,
   };
 }
