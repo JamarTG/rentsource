@@ -6,6 +6,7 @@ import { Alert } from '@/components/ui/Alert';
 import { BackLink } from '@/components/ui/BackLink';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { useCurrentUser } from '@/features/auth/hooks';
+import { ConfirmEmailNote } from '@/features/auth/ConfirmEmailNote';
 import { listingKeys } from '@/features/listings/hooks';
 import { ListingForm, type ListingFormValues } from '@/features/my-listings/ListingForm';
 import { PhotoPicker } from '@/features/my-listings/PhotoPicker';
@@ -201,10 +202,9 @@ export function NewListingPage() {
       />
 
       {user && !user.emailVerified && (
-        <Alert tone="warning" className="mt-6">
-          Confirm your email address before listing. Check your inbox, or use the link at the top of
-          the page to resend it.
-        </Alert>
+        <div className="mt-6">
+          <ConfirmEmailNote action="list" />
+        </div>
       )}
 
       {draft.restored && (
