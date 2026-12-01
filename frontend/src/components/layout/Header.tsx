@@ -201,6 +201,9 @@ export function Header() {
             <Link to="/" className={topLink}>
               Browse listings
             </Link>
+            <Link to="/wanted" className={topLink}>
+              Wanted
+            </Link>
             <Link to="/my/listings/new" className={topLink}>
               List an item
             </Link>
@@ -311,6 +314,9 @@ export function Header() {
             </ButtonLink>
             <Link to="/" className="py-3 font-medium">
               Browse listings
+            </Link>
+            <Link to="/wanted" className="py-3 font-medium">
+              Wanted
             </Link>
             {user ? (
               <>

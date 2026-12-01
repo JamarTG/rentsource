@@ -21,6 +21,9 @@ import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage';
 import { VerifyEmailPage } from '@/pages/auth/VerifyEmailPage';
 import { RequestsPage } from '@/pages/enquiries/RequestsPage';
 import { MessagesPage } from '@/pages/messages/MessagesPage';
+import { NewWantedPage } from '@/pages/wanted/NewWantedPage';
+import { WantedDetailPage } from '@/pages/wanted/WantedDetailPage';
+import { WantedPage } from '@/pages/wanted/WantedPage';
 import { EditListingPage } from '@/pages/my-listings/EditListingPage';
 import { MyListingsPage } from '@/pages/my-listings/MyListingsPage';
 import { NewListingPage } from '@/pages/my-listings/NewListingPage';
@@ -36,6 +39,9 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <HomePage />, handle: { fullHeight: true } },
       { path: 'listings/:slug', element: <ListingPage /> },
+      { path: 'wanted', element: <WantedPage /> },
+      { path: 'wanted/new', element: signedIn(<NewWantedPage />) },
+      { path: 'wanted/:id', element: <WantedDetailPage /> },
 
       { path: 'account', element: signedIn(<AccountPage />) },
       { path: 'my/listings', element: signedIn(<MyListingsPage />) },
