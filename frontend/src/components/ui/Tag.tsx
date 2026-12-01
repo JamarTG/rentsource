@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 /**
- * Small, non-interactive label (eBay-style): an outlined pill with short uppercase text,
+ * Small, non-interactive label (eBay-style): an outlined pill with short lowercase text,
  * where the border and text share the tone's colour. Used for listing status, availability,
  * "New listing", and contact methods. `inverse` is for labels on top of photos.
  */
@@ -29,7 +29,7 @@ export function Tag({
   if (tone === 'inverse') {
     return (
       <span
-        className={`inline-flex h-6 items-center gap-1 rounded-full bg-ink/80 px-2.5 text-[0.6875rem] font-bold uppercase tracking-wide text-white ${className}`}
+        className={`inline-flex h-6 items-center gap-1 rounded-full bg-ink/80 px-2.5 text-[0.6875rem] font-bold lowercase text-white ${className}`}
       >
         {icon}
         {children}
@@ -38,7 +38,7 @@ export function Tag({
   }
   return (
     <span
-      className={`inline-flex h-5 shrink-0 items-center gap-1 rounded-full border bg-white px-2 text-[0.6875rem] leading-none font-bold uppercase tracking-wide ${tones[tone]} ${className}`}
+      className={`inline-flex h-5 shrink-0 items-center gap-1 rounded-full border bg-white px-2 text-[0.6875rem] leading-none font-semibold lowercase ${tones[tone]} ${className}`}
     >
       {icon}
       {children}

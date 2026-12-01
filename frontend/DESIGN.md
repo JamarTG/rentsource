@@ -45,9 +45,13 @@ Tokens live in `src/styles/index.css`. Never use raw hex values in components.
 
 ## Patterns
 
-- **Tags look like eBay's "NEW LISTING" tag**: a small outlined pill, white background,
-  short UPPERCASE bold text with slight letter-spacing, and the border and text in the same
-  tone colour. Keep the text to one to three words.
+- **Text casing**: lowercase for navigation and small labels: header and mobile nav, header
+  dropdown menus, filter pills (`PillToggle`, `FilterPill` labels) and `Tag`s. Sentence case
+  everywhere else: headings, buttons, form labels, alerts, emails and body text. Never
+  lowercase names, places, prices or anything users typed (parishes, listing titles, a
+  selected filter value), so apply `lowercase` to the fixed label only.
+- **Tags** are small outlined pills: white background, short lowercase semibold text, and
+  the border and text in the same tone colour. Keep the text to one to three words.
 - **Colour carries meaning through outlines and icons**, not by filling large areas. Alerts
   are soft panels with a coloured icon.
 - **"New listing"** (`Tag tone="positive"`) sits above the title on cards for items published

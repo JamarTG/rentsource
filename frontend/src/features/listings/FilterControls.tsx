@@ -121,7 +121,7 @@ function FilterPill({
             : 'border-ink/60 bg-white text-ink hover:border-ink'
         }`}
       >
-        {active ? activeLabel : label}
+        {active ? activeLabel : <span className="lowercase">{label}</span>}
         <ChevronDown open={open} />
       </button>
       {open && (
@@ -322,7 +322,7 @@ export function FilterPills({
       <button
         type="button"
         onClick={onOpenAll}
-        className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium lg:hidden ${
+        className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium lowercase lg:hidden ${
           smallScreenCount > 0
             ? 'border-ink bg-ink text-white'
             : 'border-ink/60 bg-white hover:border-ink'

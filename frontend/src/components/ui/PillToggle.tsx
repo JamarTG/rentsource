@@ -14,7 +14,7 @@ export function PillToggle({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors ${
+      className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium lowercase transition-colors ${
         active ? 'border-ink bg-ink text-white' : 'border-ink/60 bg-white text-ink hover:border-ink'
       }`}
     >

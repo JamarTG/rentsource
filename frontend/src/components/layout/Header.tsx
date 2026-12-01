@@ -30,6 +30,8 @@ import { Logo } from './Logo';
 
 const topLink = 'inline-flex items-center gap-1.5 lowercase hover:underline';
 
+const mobileLink = 'py-3 font-medium lowercase';
+
 const navIcon = 'size-4 shrink-0 text-subtle';
 
 const adminIcon = 'size-[1.125rem] shrink-0 text-subtle';
@@ -47,7 +49,7 @@ function AdminMenu() {
       }
     >
       {() => (
-        <ul>
+        <ul className="lowercase">
           <li>
             <Link to="/admin" className={menuItemClass}>
               <ChartIcon className={adminIcon} />
@@ -232,7 +234,7 @@ export function Header() {
                   }
                 >
                   {(close) => (
-                    <ul>
+                    <ul className="lowercase">
                       <li>
                         <Link to="/my/listings" className={menuItemClass}>
                           <ListingsIcon className="size-[1.125rem] shrink-0 text-subtle" />
@@ -323,37 +325,37 @@ export function Header() {
             <ButtonLink to="/my/listings/new" className="my-2">
               List an item
             </ButtonLink>
-            <Link to="/" className="py-3 font-medium">
+            <Link to="/" className={mobileLink}>
               Browse listings
             </Link>
-            <Link to="/wanted" className="py-3 font-medium">
+            <Link to="/wanted" className={mobileLink}>
               Wanted
             </Link>
             {user ? (
               <>
-                <Link to="/my/listings" className="py-3 font-medium">
+                <Link to="/my/listings" className={mobileLink}>
                   My listings
                 </Link>
-                <Link to="/messages" className="inline-flex items-center py-3 font-medium">
+                <Link to="/messages" className={`inline-flex items-center ${mobileLink}`}>
                   Messages
                   <CountBubble count={unreadMessages} />
                 </Link>
-                <Link to="/my/enquiries" className="inline-flex items-center py-3 font-medium">
+                <Link to="/my/enquiries" className={`inline-flex items-center ${mobileLink}`}>
                   Requests
                   <CountBubble count={newRequests} />
                 </Link>
-                <Link to="/account" className="py-3 font-medium">
+                <Link to="/account" className={mobileLink}>
                   Account settings
                 </Link>
                 {user.role === 'admin' && (
                   <>
-                    <Link to="/admin" className="py-3 font-medium">
+                    <Link to="/admin" className={mobileLink}>
                       Admin overview
                     </Link>
-                    <Link to="/admin/listings" className="py-3 font-medium">
+                    <Link to="/admin/listings" className={mobileLink}>
                       Review listings
                     </Link>
-                    <Link to="/admin/users" className="py-3 font-medium">
+                    <Link to="/admin/users" className={mobileLink}>
                       Users
                     </Link>
                   </>
@@ -361,17 +363,17 @@ export function Header() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="py-3 text-left font-medium text-subtle"
+                  className={`text-left text-subtle ${mobileLink}`}
                 >
                   Sign out
                 </button>
               </>
             ) : (
               <>
-                <Link to="/login" className="py-3 font-medium">
+                <Link to="/login" className={mobileLink}>
                   Sign in
                 </Link>
-                <Link to="/register" className="py-3 font-medium">
+                <Link to="/register" className={mobileLink}>
                   Register
                 </Link>
               </>
