@@ -154,9 +154,9 @@ function HeaderSearch({ className = '' }: { className?: string }) {
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
             onKeyDown={(e) => e.key === 'Escape' && setFocused(false)}
-            placeholder="Search for anything to rent"
+            placeholder="search for anything to rent"
             maxLength={100}
-            className="h-full min-w-0 flex-1 bg-transparent pl-3 pr-3 text-base font-medium text-ink placeholder:font-medium placeholder:text-ink/55 focus:outline-none"
+            className="h-full min-w-0 flex-1 bg-transparent pl-3 pr-3 text-base font-medium md:text-sm text-ink placeholder:font-medium placeholder:text-ink/55 focus:outline-none"
           />
         </div>
         <SaveSearchToggle query={savable} />
