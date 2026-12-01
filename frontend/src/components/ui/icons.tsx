@@ -311,3 +311,19 @@ export function TagIcon({ className = 'size-5' }: IconProps) {
     </OutlineIcon>
   );
 }
+
+export function ChatIcon({ className = 'size-5' }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.6A8.5 8.5 0 1 1 21 11.5Z" />
+    </OutlineIcon>
+  );
+}
+
+export function SendIcon({ className = 'size-5' }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M3.4 20.4 21.5 12 3.4 3.6 3.3 10.1 16 12 3.3 13.9z" />
+    </svg>
+  );
+}
