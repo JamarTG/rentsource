@@ -1,10 +1,17 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { grantPromotionSchema, LISTING_STATUSES, moderationReasonSchema } from '@rentsource/shared';
+import {
+  grantPromotionSchema,
+  LISTING_STATUSES,
+  moderationReasonSchema,
+  packageInputSchema,
+  packageUpdateSchema,
+} from '@rentsource/shared';
 import { parseInput, routeId } from '../../lib/validation.js';
 import { currentUser, requireAdmin } from '../../middleware/auth.js';
 import * as moderation from './moderation.service.js';
 import * as promotions from '../promotions/promotions.service.js';
+import * as packages from '../payments/packages.service.js';
 
 /** Admin-only API. Every route below requires an admin session. */
 export const adminRouter = Router();
@@ -59,4 +66,18 @@ adminRouter.post('/listings/:id/promotions', async (req, res) => {
 adminRouter.delete('/promotions/:id', async (req, res) => {
   await promotions.cancelPromotion(routeId(req.params.id));
   res.status(204).end();
+});
+
+adminRouter.get('/packages', async (_req, res) => {
+  res.json({ packages: await packages.listPackages() });
+});
+
+adminRouter.post('/packages', async (req, res) => {
+  const input = parseInput(packageInputSchema, req.body);
+  res.status(201).json({ package: await packages.createPackage(input) });
+});
+
+adminRouter.patch('/packages/:id', async (req, res) => {
+  const input = parseInput(packageUpdateSchema, req.body);
+  res.json({ package: await packages.updatePackage(routeId(req.params.id), input) });
 });

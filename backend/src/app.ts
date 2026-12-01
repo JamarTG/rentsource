@@ -17,6 +17,7 @@ import { myListingsRouter } from './modules/listings/my-listings.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { catalogRouter } from './modules/catalog/catalog.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
+import { packagesRouter } from './modules/payments/packages.routes.js';
 
 export function createApp() {
   const app = express();
@@ -44,6 +45,7 @@ export function createApp() {
   api.use('/account', accountRouter);
   api.use('/listings', listingsRouter);
   api.use('/my/listings', myListingsRouter);
+  api.use('/packages', packagesRouter);
   api.use('/admin', adminRouter);
   api.use('/', enquiriesRouter);
   api.use('/', catalogRouter);

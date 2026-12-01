@@ -1,6 +1,7 @@
 import type { AvailabilityStatus, ListingStatus, PricePeriod } from './constants/listings.js';
 import type { EnquiryStatus, Fulfilment } from './constants/enquiries.js';
 import type { PromotionType } from './constants/promotions.js';
+import type { OrderStatus, PackageKind, PaymentStatus } from './constants/payments.js';
 
 /** Shapes returned by the API. Kept here so the frontend and backend agree. */
 
@@ -207,4 +208,14 @@ export interface ListingPromotion {
   endsAt: string;
   /** True while running now (started, not ended, not cancelled). */
   isActive: boolean;
+}
+
+export interface ListingPackage {
+  id: number;
+  kind: PackageKind;
+  name: string;
+  durationDays: number;
+  priceCents: number;
+  isActive: boolean;
+  sortOrder: number;
 }
