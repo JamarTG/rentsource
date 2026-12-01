@@ -18,6 +18,7 @@ import { authRouter } from './modules/auth/auth.routes.js';
 import { catalogRouter } from './modules/catalog/catalog.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { packagesRouter } from './modules/payments/packages.routes.js';
+import { checkoutRouter, webhooksRouter } from './modules/payments/payments.routes.js';
 
 export function createApp() {
   const app = express();
@@ -28,8 +29,8 @@ export function createApp() {
   app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => req.url === '/api/health' } }));
 
   const api = Router();
-  // Webhooks (payment providers) will be mounted here, before the origin check and JSON parser.
   api.use('/health', healthRouter);
+  api.use('/payments/webhooks', webhooksRouter);
   api.use(apiLimiter);
   api.use(express.json({ limit: '100kb' }));
   api.use(cookieParser());
@@ -47,6 +48,7 @@ export function createApp() {
   api.use('/my/listings', myListingsRouter);
   api.use('/packages', packagesRouter);
   api.use('/admin', adminRouter);
+  api.use('/', checkoutRouter);
   api.use('/', enquiriesRouter);
   api.use('/', catalogRouter);
 

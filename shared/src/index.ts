@@ -14,3 +14,4 @@ export * from './constants/promotions.js';
 export * from './schemas/promotions.js';
 export * from './constants/payments.js';
 export * from './schemas/packages.js';
+export * from './schemas/checkout.js';

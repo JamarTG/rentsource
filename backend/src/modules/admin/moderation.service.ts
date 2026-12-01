@@ -145,7 +145,6 @@ export function approveListing(admin: User, listingId: number) {
     ['pending_review'],
     () => {
       const now = new Date();
-      // TEMPORARY (until Phase 5 payments): FREE_LISTING_DAYS publishes approved listings directly.
       if (env.FREE_LISTING_DAYS > 0) {
         return {
           status: 'active',

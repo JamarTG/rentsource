@@ -35,6 +35,8 @@ const schema = z
      * live immediately for this many days without payment. 0 = approved listings wait for payment.
      */
     FREE_LISTING_DAYS: z.coerce.number().int().min(0).max(365).default(0),
+    PAYMENT_PROVIDER: z.enum(['test']).optional(),
+    PAYMENT_TEST_WEBHOOK_SECRET: z.string().min(16).optional(),
     /** How many listings can be Featured at the same time, so the placement stays valuable. */
     PROMOTION_FEATURED_SLOTS: z.coerce.number().int().min(1).max(500).default(12),
   })
@@ -47,6 +49,13 @@ const schema = z
           message: 'must be "smtp" in production',
         });
       }
+      if (env.PAYMENT_PROVIDER === 'test') {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['PAYMENT_PROVIDER'],
+          message: 'the test payment provider can never be used in production',
+        });
+      }
       if (!env.APP_URL.startsWith('https://')) {
         ctx.addIssue({
           code: 'custom',
@@ -54,6 +63,13 @@ const schema = z
           message: 'must use https in production',
         });
       }
+    }
+    if (env.PAYMENT_PROVIDER === 'test' && !env.PAYMENT_TEST_WEBHOOK_SECRET) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['PAYMENT_TEST_WEBHOOK_SECRET'],
+        message: 'is required when PAYMENT_PROVIDER=test',
+      });
     }
     if (env.EMAIL_TRANSPORT === 'smtp' && !env.SMTP_HOST) {
       ctx.addIssue({

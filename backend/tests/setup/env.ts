@@ -26,3 +26,5 @@ process.env.FREE_LISTING_DAYS = '30';
 process.env.PROMOTION_FEATURED_SLOTS = '2';
 // Keep test uploads out of the real uploads folder.
 process.env.UPLOAD_DIR = join(tmpdir(), 'rentsource-test-uploads');
+process.env.PAYMENT_PROVIDER = 'test';
+process.env.PAYMENT_TEST_WEBHOOK_SECRET = 'test-webhook-secret-for-vitest';

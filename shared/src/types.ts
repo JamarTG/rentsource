@@ -219,3 +219,42 @@ export interface ListingPackage {
   isActive: boolean;
   sortOrder: number;
 }
+
+export interface OrderItem {
+  kind: PackageKind;
+  name: string;
+  durationDays: number;
+  priceCents: number;
+}
+
+export interface Order {
+  id: number;
+  status: OrderStatus;
+  totalCents: number;
+  currency: string;
+  createdAt: string;
+  paidAt: string | null;
+  fulfilledAt: string | null;
+  listing: {
+    id: number;
+    title: string;
+    slug: string;
+    status: ListingStatus;
+    expiresAt: string | null;
+  };
+  items: OrderItem[];
+  paymentStatus: PaymentStatus | null;
+}
+
+export interface CheckoutResult {
+  orderId: number;
+  checkoutUrl: string;
+}
+
+export interface TestCheckout {
+  reference: string;
+  amountCents: number;
+  currency: string;
+  status: PaymentStatus;
+  order: Order;
+}

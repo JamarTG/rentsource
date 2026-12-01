@@ -1,7 +1,7 @@
 import { and, asc, eq, gt, inArray, isNull, max, sql, type SQL } from 'drizzle-orm';
 import type { ListingPromotion, PromotionType } from '@rentsource/shared';
 import { env } from '../../config/env.js';
-import { db } from '../../db/client.js';
+import { db, type DbOrTx } from '../../db/client.js';
 import {
   listingPromotions,
   listings,
@@ -106,7 +106,31 @@ export async function grantPromotion(
   }
 
   const now = new Date();
-  const [latest] = await db
+  const startsAt = await nextStart(db, listingId, type, now);
+  if (
+    type === 'featured' &&
+    startsAt.getTime() === now.getTime() &&
+    !(await featuredSlotFree(now))
+  ) {
+    throw conflict(
+      `All ${env.PROMOTION_FEATURED_SLOTS} Featured spots are taken right now. Try again when one ends, or use Boost.`,
+      'no_featured_slots',
+    );
+  }
+  return schedulePromotion(db, listingId, type, days, {
+    source: 'admin',
+    grantedBy: admin.id,
+    startsAt,
+  });
+}
+
+async function nextStart(
+  dbOrTx: DbOrTx,
+  listingId: number,
+  type: PromotionType,
+  now: Date,
+): Promise<Date> {
+  const [latest] = await dbOrTx
     .select({ end: max(listingPromotions.endsAt) })
     .from(listingPromotions)
     .where(
@@ -117,21 +141,41 @@ export async function grantPromotion(
         gt(listingPromotions.endsAt, now),
       ),
     );
-  const startsAt = latest?.end && latest.end > now ? latest.end : now;
+  return latest?.end && latest.end > now ? latest.end : now;
+}
 
-  if (type === 'featured' && startsAt.getTime() === now.getTime()) {
-    if ((await featuredInUse(now)) >= env.PROMOTION_FEATURED_SLOTS) {
-      throw conflict(
-        `All ${env.PROMOTION_FEATURED_SLOTS} Featured spots are taken right now. Try again when one ends, or use Boost.`,
-        'no_featured_slots',
-      );
-    }
-  }
+export async function featuredSlotFree(now = new Date()): Promise<boolean> {
+  return (await featuredInUse(now)) < env.PROMOTION_FEATURED_SLOTS;
+}
 
+export async function hasUpcomingPromotion(
+  listingId: number,
+  type: PromotionType,
+): Promise<boolean> {
+  const now = new Date();
+  return (await nextStart(db, listingId, type, now)).getTime() > now.getTime();
+}
+
+export async function schedulePromotion(
+  dbOrTx: DbOrTx,
+  listingId: number,
+  type: PromotionType,
+  days: number,
+  options: { source: 'admin' | 'purchase'; grantedBy: number | null; startsAt?: Date },
+): Promise<ListingPromotion> {
+  const now = new Date();
+  const startsAt = options.startsAt ?? (await nextStart(dbOrTx, listingId, type, now));
   const endsAt = new Date(startsAt.getTime() + days * DAY_MS);
-  const [created] = await db
+  const [created] = await dbOrTx
     .insert(listingPromotions)
-    .values({ listingId, type, startsAt, endsAt, source: 'admin', grantedBy: admin.id })
+    .values({
+      listingId,
+      type,
+      startsAt,
+      endsAt,
+      source: options.source,
+      grantedBy: options.grantedBy,
+    })
     .$returningId();
   return {
     id: created!.id,
