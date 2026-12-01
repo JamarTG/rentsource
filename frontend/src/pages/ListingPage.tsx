@@ -197,12 +197,7 @@ function RequestToRent({ listing }: { listing: ListingDetail }) {
           <p className="mb-4 mt-1 text-sm text-subtle">
             Tell the owner when you need it. They'll reply to you directly.
           </p>
-          <EnquiryForm
-            slug={listing.slug}
-            title={listing.title}
-            pickupAvailable={listing.pickupAvailable}
-            deliveryAvailable={listing.deliveryAvailable}
-          />
+          <EnquiryForm slug={listing.slug} title={listing.title} />
         </>
       )}
     </section>

@@ -19,7 +19,7 @@ export const enquiryInputSchema = z
       .union([day, z.literal(''), z.null()])
       .optional()
       .transform((v) => (v ? v : null)),
-    fulfilment: z.enum(FULFILMENT_OPTIONS, { error: 'Choose pickup or delivery' }),
+    fulfilment: z.enum(FULFILMENT_OPTIONS, { error: 'Choose pickup or delivery' }).optional(),
     message: z
       .string()
       .trim()
