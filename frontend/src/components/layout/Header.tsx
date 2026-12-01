@@ -24,6 +24,7 @@ import {
   UserIcon,
   UsersIcon,
 } from '@/components/ui/icons';
+import { ParishPicker } from '@/features/catalog/ParishPicker';
 import { Logo } from './Logo';
 
 const topLink = 'hover:underline';
@@ -183,20 +184,23 @@ export function Header() {
     <header className="sticky top-0 z-30 border-b border-line bg-white">
       <div className="hidden border-b border-line md:block">
         <Container size="wide" className="flex h-8 items-center justify-between text-[0.8125rem]">
-          <p>
-            {!user && (
-              <>
-                Hi!{' '}
-                <Link to="/login" className="text-brand-700 underline">
-                  Sign in
-                </Link>{' '}
-                or{' '}
-                <Link to="/register" className="text-brand-700 underline">
-                  register
-                </Link>
-              </>
-            )}
-          </p>
+          <div className="flex items-center gap-5">
+            <ParishPicker />
+            <p>
+              {!user && (
+                <>
+                  Hi!{' '}
+                  <Link to="/login" className="text-brand-700 underline">
+                    Sign in
+                  </Link>{' '}
+                  or{' '}
+                  <Link to="/register" className="text-brand-700 underline">
+                    register
+                  </Link>
+                </>
+              )}
+            </p>
+          </div>
           <nav className="flex items-center gap-6" aria-label="Account">
             <Link to="/" className={topLink}>
               Browse listings

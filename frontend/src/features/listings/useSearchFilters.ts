@@ -1,5 +1,6 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
+import { getPreferredParish, setPreferredParish } from '@/lib/preferredParish';
 
 export const FILTER_KEYS = [
   'q',
@@ -40,6 +41,7 @@ export function useSearchFilters() {
 
   const update = useCallback(
     (changes: Filters) => {
+      if ('parish' in changes) setPreferredParish(changes.parish || null);
       setParams(
         (current) => {
           const next = new URLSearchParams(current);
@@ -56,11 +58,20 @@ export function useSearchFilters() {
     [setParams],
   );
 
-  const clear = useCallback(() => setParams(new URLSearchParams()), [setParams]);
+  const clear = useCallback(() => {
+    setPreferredParish(null);
+    setParams(new URLSearchParams());
+  }, [setParams]);
 
   const activeCount = (['parish', 'minPrice', 'maxPrice', 'period', 'available'] as const).filter(
     (k) => filters[k],
   ).length;
+
+  useEffect(() => {
+    if (params.toString()) return;
+    const parish = getPreferredParish();
+    if (parish) setParams({ parish }, { replace: true });
+  }, []);
 
   return { filters, apiQuery, update, clear, activeCount };
 }
