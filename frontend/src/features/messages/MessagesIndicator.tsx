@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import type { ConversationSummary } from '@rentsource/shared';
 import { ChatIcon } from '@/components/ui/icons';
-import { navActionClass } from '@/components/layout/navAction';
 import { api } from '@/lib/api';
 import { messageKeys, useUnreadMessages } from './hooks';
 
@@ -58,18 +57,16 @@ export function MessagesIndicator() {
     <>
       <Link
         to="/messages"
-        className={navActionClass}
+        className="flex items-center gap-1 hover:text-ink"
         aria-label={`Messages${count ? `, ${count} unread` : ''}`}
+        title="Messages"
       >
-        <span className="relative">
-          <ChatIcon className="size-6" />
-          {count > 0 && (
-            <span className="absolute -right-2 -top-1.5 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-accent-400 px-1 text-[0.6875rem] font-bold leading-none text-ink">
-              {count > 99 ? '99+' : count}
-            </span>
-          )}
-        </span>
-        <span className="lowercase">Messages</span>
+        <ChatIcon className="size-4" />
+        {count > 0 && (
+          <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-accent-400 px-1 text-[0.6875rem] font-bold leading-none text-ink">
+            {count > 99 ? '99+' : count}
+          </span>
+        )}
       </Link>
 
       {toast && (
