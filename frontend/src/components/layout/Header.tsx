@@ -35,6 +35,9 @@ const mobileLink = 'flex items-center gap-3 py-3 font-medium lowercase';
 
 const mobileIcon = 'size-[1.125rem] shrink-0 text-subtle';
 
+const menuTrigger =
+  '-mx-2 rounded-full px-2 py-1 transition-colors hover:bg-surface hover:no-underline aria-expanded:bg-surface';
+
 const navIcon = 'size-4 shrink-0 text-subtle';
 
 const adminIcon = 'size-[1.125rem] shrink-0 text-subtle';
@@ -44,6 +47,7 @@ function AdminMenu() {
     <DropdownMenu
       openOnHover
       align="right"
+      triggerClassName={menuTrigger}
       label={
         <span className="inline-flex items-center gap-1.5 lowercase">
           <ShieldIcon className={navIcon} />
@@ -228,6 +232,7 @@ export function Header() {
                 <DropdownMenu
                   openOnHover
                   align="right"
+                  triggerClassName={menuTrigger}
                   label={
                     <span className="inline-flex items-center gap-1.5 lowercase">
                       <UserIcon className={navIcon} />
