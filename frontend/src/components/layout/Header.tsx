@@ -8,12 +8,12 @@ import { useNewRequestCount } from '@/features/enquiries/hooks';
 import { NotificationBell } from '@/features/enquiries/NotificationBell';
 import { MessagesIndicator } from '@/features/messages/MessagesIndicator';
 import { useUnreadMessages } from '@/features/messages/hooks';
+import { SavedSearchesMenu, SaveSearchToggle } from '@/features/saved-searches/SearchBarSaved';
 import { BRAND } from '@rentsource/shared';
 import {
   InboxIcon,
   ListingsIcon,
   PlusCircleIcon,
-  BookmarkIcon,
   ChartIcon,
   ChatIcon,
   FlagIcon,
@@ -97,7 +97,13 @@ function HeaderSearch({ className = '' }: { className?: string }) {
   const onBrowse = location.pathname === '/';
   const currentQ = onBrowse ? (params.get('q') ?? '') : '';
   const [text, setText] = useState(currentQ);
+  const [focused, setFocused] = useState(false);
   useEffect(() => setText(currentQ), [currentQ]);
+  const savable = onBrowse
+    ? Object.fromEntries(
+        [...params.entries()].filter(([key, value]) => value && key !== 'sort' && key !== 'page'),
+      )
+    : {};
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -110,43 +116,53 @@ function HeaderSearch({ className = '' }: { className?: string }) {
   };
 
   return (
-    <form
-      role="search"
-      onSubmit={submit}
-      className={`flex h-10 min-w-0 max-w-4xl items-stretch rounded-full border border-ink/60 bg-white transition-colors focus-within:border-ink hover:border-ink ${className}`}
-    >
-      <div className="flex min-w-0 flex-1 items-center">
-        <svg
-          className="ml-4 size-4 shrink-0 text-ink"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          aria-hidden="true"
-        >
-          <circle cx="11" cy="11" r="7" />
-          <path d="m20 20-3.5-3.5" />
-        </svg>
-        <label htmlFor="site-search" className="sr-only">
-          Search for an item to rent
-        </label>
-        <input
-          id="site-search"
-          type="search"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Search for anything to rent"
-          maxLength={100}
-          className="h-full min-w-0 flex-1 bg-transparent pl-3 pr-3 text-base font-medium text-ink placeholder:font-medium placeholder:text-ink/55 focus:outline-none"
-        />
-      </div>
-      <button
-        type="submit"
-        className="-my-px -mr-px shrink-0 rounded-r-full bg-brand-600 px-5 font-semibold text-white hover:bg-brand-700 sm:px-8"
+    <div className={`relative min-w-0 max-w-4xl ${className}`}>
+      <form
+        role="search"
+        onSubmit={(event) => {
+          submit(event);
+          setFocused(false);
+        }}
+        className="flex h-10 min-w-0 flex-1 items-stretch rounded-full border border-ink/60 bg-white transition-colors focus-within:border-ink hover:border-ink"
       >
-        Search
-      </button>
-    </form>
+        <div className="flex min-w-0 flex-1 items-center">
+          <svg
+            className="ml-4 size-4 shrink-0 text-ink"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <label htmlFor="site-search" className="sr-only">
+            Search for an item to rent
+          </label>
+          <input
+            id="site-search"
+            type="search"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            onKeyDown={(e) => e.key === 'Escape' && setFocused(false)}
+            placeholder="Search for anything to rent"
+            maxLength={100}
+            className="h-full min-w-0 flex-1 bg-transparent pl-3 pr-3 text-base font-medium text-ink placeholder:font-medium placeholder:text-ink/55 focus:outline-none"
+          />
+        </div>
+        <SaveSearchToggle query={savable} />
+        <button
+          type="submit"
+          className="-my-px -mr-px shrink-0 rounded-r-full bg-brand-600 px-5 font-semibold text-white hover:bg-brand-700 sm:px-8"
+        >
+          Search
+        </button>
+      </form>
+      {focused && <SavedSearchesMenu onPick={() => setFocused(false)} />}
+    </div>
   );
 }
 
@@ -221,12 +237,6 @@ export function Header() {
                           <InboxIcon className="size-[1.125rem] shrink-0 text-subtle" />
                           <span className="flex-1">Requests</span>
                           <CountBubble count={newRequests} />
-                        </Link>
-                      </li>
-                      <li>
-                        <Link to="/my/saved-searches" className={menuItemClass}>
-                          <BookmarkIcon className="size-[1.125rem] shrink-0 text-subtle" />
-                          Saved searches
                         </Link>
                       </li>
                       <li>
@@ -314,9 +324,6 @@ export function Header() {
                 <Link to="/my/enquiries" className="inline-flex items-center py-3 font-medium">
                   Requests
                   <CountBubble count={newRequests} />
-                </Link>
-                <Link to="/my/saved-searches" className="py-3 font-medium">
-                  Saved searches
                 </Link>
                 <Link to="/account" className="py-3 font-medium">
                   Account settings

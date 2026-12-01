@@ -29,7 +29,7 @@ export function savedSearchAlertTemplate(p: {
         label: p.total > p.listings.length ? `See all ${p.total}` : 'See results',
         url: p.resultsUrl,
       },
-      footnote: `Don't want these emails? Turn alerts off at ${p.manageUrl}`,
+      footnote: 'To stop these, click the search bar on RentSource and turn off the bell next to this search.',
     }),
     text: `Hi ${p.name},\n\n${what} for "${p.label}":\n\n${p.listings.map((l) => `${l.title} (${l.price}, ${l.place})\n${l.url}`).join('\n\n')}\n\nAll results: ${p.resultsUrl}\nManage alerts: ${p.manageUrl}`,
   };

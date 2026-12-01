@@ -185,7 +185,7 @@ export async function sendSavedSearchAlerts(): Promise<number> {
               url: `${env.APP_URL}/listings/${l.slug}`,
             })),
             resultsUrl: resultsUrl(search.query),
-            manageUrl: `${env.APP_URL}/my/saved-searches`,
+            manageUrl: env.APP_URL,
           }),
         );
         sent++;
