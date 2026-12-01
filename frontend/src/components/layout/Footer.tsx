@@ -1,5 +1,5 @@
-import { Link } from 'react-router';
 import { BRAND } from '@rentsource/shared';
+import { ButtonLink } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 
 export function Footer() {
@@ -7,14 +7,20 @@ export function Footer() {
     <footer className="shrink-0 border-t border-line bg-white">
       <Container
         size="wide"
-        className="flex h-11 items-center justify-between gap-4 text-xs text-subtle"
+        className="flex h-12 items-center justify-between gap-4 text-xs text-subtle"
       >
-        <p>
-          © {new Date().getFullYear()} {BRAND.name} · prices in JMD
+        <p className="whitespace-nowrap">
+          © {new Date().getFullYear()} {BRAND.name}
+          <span className="hidden sm:inline"> · prices in JMD</span>
         </p>
-        <Link to="/my/listings/new" className="lowercase hover:text-ink">
-          List an item
-        </Link>
+        <div className="flex min-w-0 items-center gap-3">
+          <p className="hidden truncate text-sm text-ink md:block">
+            Got something sitting idle? Earn from it.
+          </p>
+          <ButtonLink to="/my/listings/new" size="xs">
+            List it
+          </ButtonLink>
+        </div>
       </Container>
     </footer>
   );

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { BRAND } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
@@ -150,18 +149,6 @@ export function HomePage() {
               </>
             )}
             {data && data.items.length === 0 && <EmptyState filtered={filtered} onClear={clear} />}
-            <section className="mt-14 flex flex-col items-start gap-4 rounded-2xl bg-surface p-6 sm:p-8 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2 className="text-lg font-bold">Got something sitting idle?</h2>
-                <p className="mt-1 text-subtle">
-                  List it on {BRAND.name} and earn from people who need it for a day, a weekend or
-                  an event.
-                </p>
-              </div>
-              <ButtonLink to="/my/listings/new" size="lg" className="shrink-0">
-                List an item
-              </ButtonLink>
-            </section>
           </div>
         </div>
       </div>
