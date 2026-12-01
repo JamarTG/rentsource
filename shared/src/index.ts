@@ -16,3 +16,4 @@ export * from './constants/payments.js';
 export * from './schemas/packages.js';
 export * from './schemas/checkout.js';
 export * from './schemas/admin.js';
+export * from './schemas/messages.js';

@@ -4,7 +4,14 @@ import { enquiryInputSchema } from '@rentsource/shared';
 import type { z } from 'zod';
 import { env } from '../../config/env.js';
 import { db } from '../../db/client.js';
-import { enquiries, listings, users, type Enquiry, type User } from '../../db/schema/index.js';
+import {
+  conversations,
+  enquiries,
+  listings,
+  users,
+  type Enquiry,
+  type User,
+} from '../../db/schema/index.js';
 import { badRequest, conflict, notFound } from '../../lib/errors.js';
 import { kickOutbox, queueEmail } from '../../lib/email/outbox.js';
 import {
@@ -15,6 +22,7 @@ import { photosByListing } from '../listings/photos.queries.js';
 import { publiclyVisible } from '../listings/listings.public.js';
 import { photoKeys, publicDisplayName } from '../listings/listings.serializer.js';
 import { storage } from '../../lib/storage.js';
+import { postRequestMessage } from '../messages/messages.service.js';
 
 type EnquiryData = z.output<typeof enquiryInputSchema>;
 
@@ -104,6 +112,8 @@ export async function createEnquiry(
       })
       .$returningId();
 
+    await postRequestMessage(tx, listing, renter.id, created!.id, data.message);
+
     await queueEmail(
       tx,
       owner.email,
@@ -152,9 +162,16 @@ export async function listReceived(
   status?: EnquiryStatus,
 ): Promise<ReceivedEnquiry[]> {
   const rows = await db
-    .select({ enquiry: enquiries, slug: listings.slug })
+    .select({ enquiry: enquiries, slug: listings.slug, conversationId: conversations.id })
     .from(enquiries)
     .innerJoin(listings, eq(listings.id, enquiries.listingId))
+    .leftJoin(
+      conversations,
+      and(
+        eq(conversations.listingId, enquiries.listingId),
+        eq(conversations.renterId, enquiries.renterId),
+      ),
+    )
     .where(
       status
         ? and(eq(enquiries.ownerId, ownerId), eq(enquiries.status, status))
@@ -163,8 +180,9 @@ export async function listReceived(
     .orderBy(desc(enquiries.createdAt))
     .limit(200);
   const thumbs = await thumbnails(rows.map((r) => r.enquiry.listingId));
-  return rows.map(({ enquiry: e, slug }) => ({
+  return rows.map(({ enquiry: e, slug, conversationId }) => ({
     id: e.id,
+    conversationId,
     status: e.status,
     createdAt: e.createdAt.toISOString(),
     startDate: e.startDate,
@@ -183,16 +201,29 @@ export async function listReceived(
 
 export async function listSent(renterId: number): Promise<SentEnquiry[]> {
   const rows = await db
-    .select({ enquiry: enquiries, slug: listings.slug, ownerName: users.fullName })
+    .select({
+      enquiry: enquiries,
+      slug: listings.slug,
+      ownerName: users.fullName,
+      conversationId: conversations.id,
+    })
     .from(enquiries)
     .innerJoin(listings, eq(listings.id, enquiries.listingId))
     .innerJoin(users, eq(users.id, enquiries.ownerId))
+    .leftJoin(
+      conversations,
+      and(
+        eq(conversations.listingId, enquiries.listingId),
+        eq(conversations.renterId, enquiries.renterId),
+      ),
+    )
     .where(eq(enquiries.renterId, renterId))
     .orderBy(desc(enquiries.createdAt))
     .limit(200);
   const thumbs = await thumbnails(rows.map((r) => r.enquiry.listingId));
-  return rows.map(({ enquiry: e, slug, ownerName }) => ({
+  return rows.map(({ enquiry: e, slug, ownerName, conversationId }) => ({
     id: e.id,
+    conversationId,
     status: e.status,
     createdAt: e.createdAt.toISOString(),
     startDate: e.startDate,

@@ -1,0 +1,380 @@
+import { and, asc, desc, eq, gt, inArray, isNull, lte, or, sql } from 'drizzle-orm';
+import type { ChatMessage, ConversationSummary, ConversationThread } from '@rentsource/shared';
+import { env } from '../../config/env.js';
+import { db, isDuplicateKeyError, type DbOrTx } from '../../db/client.js';
+import {
+  conversations,
+  enquiries,
+  listings,
+  messages,
+  users,
+  type Conversation,
+  type Listing,
+  type User,
+} from '../../db/schema/index.js';
+import { badRequest, conflict, notFound } from '../../lib/errors.js';
+import { kickOutbox, queueEmail } from '../../lib/email/outbox.js';
+import { newMessageTemplate } from '../../lib/email/templates/messages.js';
+import { logger } from '../../lib/logger.js';
+import { isPubliclyVisible, publiclyVisible } from '../listings/listings.public.js';
+import { photosByListing } from '../listings/photos.queries.js';
+import { publicDisplayName, toPhoto } from '../listings/listings.serializer.js';
+
+const THREAD_LIMIT = 300;
+const EMAIL_DELAY_MS = 5 * 60 * 1000;
+
+const roleIn = (c: Conversation, userId: number) =>
+  c.ownerId === userId ? ('owner' as const) : ('renter' as const);
+
+async function findOrCreateConversation(
+  tx: DbOrTx,
+  listing: Pick<Listing, 'id' | 'ownerId'>,
+  renterId: number,
+  now: Date,
+): Promise<number> {
+  const [existing] = await tx
+    .select({ id: conversations.id })
+    .from(conversations)
+    .where(and(eq(conversations.listingId, listing.id), eq(conversations.renterId, renterId)));
+  if (existing) return existing.id;
+  try {
+    const [created] = await tx
+      .insert(conversations)
+      .values({ listingId: listing.id, ownerId: listing.ownerId, renterId, lastMessageAt: now })
+      .$returningId();
+    return created!.id;
+  } catch (error) {
+    if (!isDuplicateKeyError(error)) throw error;
+    const [raced] = await tx
+      .select({ id: conversations.id })
+      .from(conversations)
+      .where(and(eq(conversations.listingId, listing.id), eq(conversations.renterId, renterId)));
+    return raced!.id;
+  }
+}
+
+async function appendMessage(
+  tx: DbOrTx,
+  conversation: Pick<Conversation, 'id' | 'ownerId'>,
+  senderId: number,
+  body: string,
+  now: Date,
+  extra: { kind?: 'text' | 'request'; enquiryId?: number } = {},
+): Promise<number> {
+  const [created] = await tx
+    .insert(messages)
+    .values({
+      conversationId: conversation.id,
+      senderId,
+      body,
+      kind: extra.kind ?? 'text',
+      enquiryId: extra.enquiryId ?? null,
+      createdAt: now,
+    })
+    .$returningId();
+  const readColumn = conversation.ownerId === senderId ? 'ownerLastReadAt' : 'renterLastReadAt';
+  await tx
+    .update(conversations)
+    .set({ lastMessageAt: now, [readColumn]: now })
+    .where(eq(conversations.id, conversation.id));
+  return created!.id;
+}
+
+async function publicListingBySlug(slug: string) {
+  const [row] = await db
+    .select({ listing: listings })
+    .from(listings)
+    .innerJoin(users, eq(users.id, listings.ownerId))
+    .where(and(eq(listings.slug, slug), publiclyVisible()))
+    .limit(1);
+  if (!row) throw notFound('This listing is not available.');
+  return row.listing;
+}
+
+export async function startConversation(renter: User, slug: string, body: string): Promise<number> {
+  const listing = await publicListingBySlug(slug);
+  if (listing.ownerId === renter.id) {
+    throw badRequest("You can't message yourself about your own listing.", 'own_listing');
+  }
+  const now = new Date();
+  return db.transaction(async (tx) => {
+    const id = await findOrCreateConversation(tx, listing, renter.id, now);
+    await appendMessage(tx, { id, ownerId: listing.ownerId }, renter.id, body, now);
+    return id;
+  });
+}
+
+export async function postRequestMessage(
+  tx: DbOrTx,
+  listing: Pick<Listing, 'id' | 'ownerId'>,
+  renterId: number,
+  enquiryId: number,
+  body: string,
+): Promise<number> {
+  const now = new Date();
+  const id = await findOrCreateConversation(tx, listing, renterId, now);
+  await appendMessage(tx, { id, ownerId: listing.ownerId }, renterId, body, now, {
+    kind: 'request',
+    enquiryId,
+  });
+  return id;
+}
+
+export async function conversationForListing(user: User, slug: string): Promise<number | null> {
+  const [row] = await db
+    .select({ id: conversations.id })
+    .from(conversations)
+    .innerJoin(listings, eq(listings.id, conversations.listingId))
+    .where(and(eq(listings.slug, slug), eq(conversations.renterId, user.id)));
+  return row?.id ?? null;
+}
+
+function unreadFor(userId: number) {
+  return sql<number>`(
+    SELECT COUNT(*) FROM ${messages} m
+    WHERE m.conversation_id = ${conversations.id}
+      AND m.sender_id <> ${userId}
+      AND m.created_at > COALESCE(
+        CASE WHEN ${conversations.ownerId} = ${userId} THEN ${conversations.ownerLastReadAt} ELSE ${conversations.renterLastReadAt} END,
+        '1970-01-01')
+  )`;
+}
+
+const lastMessageId = sql<number | null>`(
+  SELECT MAX(m2.id) FROM ${messages} m2 WHERE m2.conversation_id = ${conversations.id}
+)`;
+
+async function summaries(
+  user: User,
+  where: ReturnType<typeof and>,
+): Promise<ConversationSummary[]> {
+  const other = sql`CASE WHEN ${conversations.ownerId} = ${user.id} THEN ${conversations.renterId} ELSE ${conversations.ownerId} END`;
+  const rows = await db
+    .select({
+      conversation: conversations,
+      listing: listings,
+      otherName: users.fullName,
+      otherStatus: users.status,
+      unread: unreadFor(user.id),
+      lastMessageId,
+    })
+    .from(conversations)
+    .innerJoin(listings, eq(listings.id, conversations.listingId))
+    .innerJoin(users, sql`${users.id} = ${other}`)
+    .where(where)
+    .orderBy(desc(conversations.lastMessageAt))
+    .limit(200);
+  if (rows.length === 0) return [];
+
+  const lastIds = rows.map((r) => r.lastMessageId).filter((id): id is number => id !== null);
+  const [lastMessages, photos, ownerStatuses] = await Promise.all([
+    lastIds.length
+      ? db.select().from(messages).where(inArray(messages.id, lastIds))
+      : Promise.resolve([]),
+    photosByListing(rows.map((r) => r.listing.id)),
+    db
+      .select({ id: users.id, status: users.status })
+      .from(users)
+      .where(inArray(users.id, [...new Set(rows.map((r) => r.listing.ownerId))])),
+  ]);
+
+  return rows.map((r) => {
+    const last = lastMessages.find((m) => m.id === r.lastMessageId);
+    const firstPhoto = photos.get(r.listing.id)?.[0];
+    const ownerStatus =
+      ownerStatuses.find((o) => o.id === r.listing.ownerId)?.status ?? 'suspended';
+    return {
+      id: r.conversation.id,
+      role: roleIn(r.conversation, user.id),
+      otherParty: { name: publicDisplayName(r.otherName), available: r.otherStatus === 'active' },
+      listing: {
+        id: r.listing.id,
+        slug: r.listing.slug,
+        title: r.listing.title,
+        thumbUrl: firstPhoto ? toPhoto(firstPhoto).thumbUrl : null,
+        priceCents: r.listing.priceCents,
+        pricePeriod: r.listing.pricePeriod,
+        live: isPubliclyVisible(r.listing, { status: ownerStatus }),
+      },
+      lastMessage: last
+        ? {
+            body: last.body,
+            mine: last.senderId === user.id,
+            createdAt: last.createdAt.toISOString(),
+          }
+        : null,
+      unread: Number(r.unread ?? 0),
+      lastMessageAt: r.conversation.lastMessageAt.toISOString(),
+    };
+  });
+}
+
+const mine = (userId: number) =>
+  or(eq(conversations.ownerId, userId), eq(conversations.renterId, userId));
+
+export function listConversations(user: User): Promise<ConversationSummary[]> {
+  return summaries(user, and(mine(user.id)));
+}
+
+async function ownConversation(user: User, conversationId: number): Promise<Conversation> {
+  const [conversation] = await db
+    .select()
+    .from(conversations)
+    .where(and(eq(conversations.id, conversationId), mine(user.id)));
+  if (!conversation) throw notFound('Conversation not found.');
+  return conversation;
+}
+
+export async function getThread(
+  user: User,
+  conversationId: number,
+  afterId?: number,
+): Promise<ConversationThread> {
+  const conversation = await ownConversation(user, conversationId);
+  const rows = await db
+    .select({ message: messages, startDate: enquiries.startDate, endDate: enquiries.endDate })
+    .from(messages)
+    .leftJoin(enquiries, eq(enquiries.id, messages.enquiryId))
+    .where(
+      and(
+        eq(messages.conversationId, conversation.id),
+        afterId ? gt(messages.id, afterId) : undefined,
+      ),
+    )
+    .orderBy(desc(messages.id))
+    .limit(THREAD_LIMIT);
+
+  const role = roleIn(conversation, user.id);
+  const hasUnread = rows.some(
+    (r) =>
+      r.message.senderId !== user.id &&
+      r.message.createdAt >
+        ((role === 'owner' ? conversation.ownerLastReadAt : conversation.renterLastReadAt) ??
+          new Date(0)),
+  );
+  if (hasUnread) {
+    await db
+      .update(conversations)
+      .set(role === 'owner' ? { ownerLastReadAt: new Date() } : { renterLastReadAt: new Date() })
+      .where(eq(conversations.id, conversation.id));
+  }
+
+  const [summary] = await summaries(user, eq(conversations.id, conversation.id));
+  const chat: ChatMessage[] = rows.reverse().map((r) => ({
+    id: r.message.id,
+    kind: r.message.kind,
+    body: r.message.body,
+    mine: r.message.senderId === user.id,
+    createdAt: r.message.createdAt.toISOString(),
+    request:
+      r.message.kind === 'request' && r.startDate
+        ? { startDate: r.startDate, endDate: r.endDate }
+        : null,
+  }));
+  const otherRead = role === 'owner' ? conversation.renterLastReadAt : conversation.ownerLastReadAt;
+  return {
+    conversation: { ...summary!, unread: 0 },
+    messages: chat,
+    otherLastReadAt: otherRead?.toISOString() ?? null,
+  };
+}
+
+export async function sendMessage(
+  user: User,
+  conversationId: number,
+  body: string,
+): Promise<ChatMessage> {
+  const conversation = await ownConversation(user, conversationId);
+  const otherId = conversation.ownerId === user.id ? conversation.renterId : conversation.ownerId;
+  const [other] = await db
+    .select({ status: users.status })
+    .from(users)
+    .where(eq(users.id, otherId));
+  if (!other || other.status !== 'active') {
+    throw conflict('This person is no longer available on RentSource.', 'recipient_unavailable');
+  }
+  const now = new Date();
+  const id = await db.transaction((tx) => appendMessage(tx, conversation, user.id, body, now));
+  return { id, kind: 'text', body, mine: true, createdAt: now.toISOString(), request: null };
+}
+
+export async function unreadCount(user: User): Promise<number> {
+  const [row] = await db
+    .select({ n: sql<number>`COALESCE(SUM(${unreadFor(user.id)}), 0)` })
+    .from(conversations)
+    .where(mine(user.id));
+  return Number(row?.n ?? 0);
+}
+
+export async function emailUnreadMessages(): Promise<number> {
+  const cutoff = new Date(Date.now() - EMAIL_DELAY_MS);
+  const pending = await db
+    .select({ message: messages, conversation: conversations })
+    .from(messages)
+    .innerJoin(conversations, eq(conversations.id, messages.conversationId))
+    .where(and(isNull(messages.emailedAt), lte(messages.createdAt, cutoff)))
+    .orderBy(asc(messages.id))
+    .limit(500);
+  if (pending.length === 0) return 0;
+
+  const groups = new Map<string, typeof pending>();
+  for (const row of pending) {
+    const recipientId =
+      row.message.senderId === row.conversation.ownerId
+        ? row.conversation.renterId
+        : row.conversation.ownerId;
+    const key = `${row.conversation.id}:${recipientId}`;
+    groups.set(key, [...(groups.get(key) ?? []), row]);
+  }
+
+  let sent = 0;
+  for (const [key, rows] of groups) {
+    const recipientId = Number(key.split(':')[1]);
+    const conversation = rows[0]!.conversation;
+    const readAt =
+      recipientId === conversation.ownerId
+        ? conversation.ownerLastReadAt
+        : conversation.renterLastReadAt;
+    const unread = rows.filter((r) => !readAt || r.message.createdAt > readAt);
+    const ids = rows.map((r) => r.message.id);
+
+    try {
+      await db.transaction(async (tx) => {
+        const [claimed] = await tx
+          .update(messages)
+          .set({ emailedAt: new Date() })
+          .where(and(inArray(messages.id, ids), isNull(messages.emailedAt)));
+        if (claimed.affectedRows === 0 || unread.length === 0) return;
+
+        const latest = unread.at(-1)!.message;
+        const [[recipient], [sender], [listing]] = await Promise.all([
+          tx.select().from(users).where(eq(users.id, recipientId)),
+          tx.select().from(users).where(eq(users.id, latest.senderId)),
+          tx.select().from(listings).where(eq(listings.id, conversation.listingId)),
+        ]);
+        if (!recipient || recipient.status !== 'active' || !sender || !listing) return;
+        await queueEmail(
+          tx,
+          recipient.email,
+          'new_message',
+          newMessageTemplate({
+            recipientName: recipient.fullName.split(' ')[0] ?? recipient.fullName,
+            senderName: publicDisplayName(sender.fullName),
+            listingTitle: listing.title,
+            count: unread.length,
+            latest: latest.body,
+            url: `${env.APP_URL}/messages/${conversation.id}`,
+          }),
+        );
+        sent++;
+      });
+    } catch (error) {
+      logger.error(
+        { err: error, conversationId: conversation.id },
+        'Failed to email unread messages',
+      );
+    }
+  }
+  if (sent > 0) kickOutbox();
+  return sent;
+}

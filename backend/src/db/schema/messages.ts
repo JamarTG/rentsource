@@ -1,0 +1,55 @@
+import { index, mysqlEnum, mysqlTable, text, uniqueIndex } from 'drizzle-orm/mysql-core';
+import { id, ref, timestamps, utcDatetime } from './_columns.js';
+import { enquiries } from './enquiries.js';
+import { listings } from './listings.js';
+import { users } from './users.js';
+
+export const conversations = mysqlTable(
+  'conversations',
+  {
+    id: id(),
+    listingId: ref('listing_id')
+      .notNull()
+      .references(() => listings.id, { onDelete: 'cascade' }),
+    ownerId: ref('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    renterId: ref('renter_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    lastMessageAt: utcDatetime('last_message_at').notNull(),
+    ownerLastReadAt: utcDatetime('owner_last_read_at'),
+    renterLastReadAt: utcDatetime('renter_last_read_at'),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex('conversations_listing_renter_uq').on(t.listingId, t.renterId),
+    index('conversations_owner_idx').on(t.ownerId, t.lastMessageAt),
+    index('conversations_renter_idx').on(t.renterId, t.lastMessageAt),
+  ],
+);
+
+export const messages = mysqlTable(
+  'messages',
+  {
+    id: id(),
+    conversationId: ref('conversation_id')
+      .notNull()
+      .references(() => conversations.id, { onDelete: 'cascade' }),
+    senderId: ref('sender_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    kind: mysqlEnum('kind', ['text', 'request']).notNull().default('text'),
+    body: text('body').notNull(),
+    enquiryId: ref('enquiry_id').references(() => enquiries.id, { onDelete: 'set null' }),
+    emailedAt: utcDatetime('emailed_at'),
+    createdAt: timestamps.createdAt,
+  },
+  (t) => [
+    index('messages_conversation_idx').on(t.conversationId, t.id),
+    index('messages_email_idx').on(t.emailedAt, t.createdAt),
+  ],
+);
+
+export type Conversation = typeof conversations.$inferSelect;
+export type Message = typeof messages.$inferSelect;

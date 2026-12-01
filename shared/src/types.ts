@@ -176,6 +176,7 @@ export interface ListingContact {
 /** A rental request as the listing owner sees it (includes the renter's details). */
 export interface ReceivedEnquiry {
   id: number;
+  conversationId: number | null;
   status: EnquiryStatus;
   createdAt: string;
   startDate: string;
@@ -189,6 +190,7 @@ export interface ReceivedEnquiry {
 /** A rental request as the renter who sent it sees it. */
 export interface SentEnquiry {
   id: number;
+  conversationId: number | null;
   status: EnquiryStatus;
   createdAt: string;
   startDate: string;
@@ -330,4 +332,37 @@ export interface AdminOverview {
   requestsThisWeek: number;
   revenueThisMonthCents: number;
   activity: ActivityItem[];
+}
+
+export interface ChatMessage {
+  id: number;
+  kind: 'text' | 'request';
+  body: string;
+  mine: boolean;
+  createdAt: string;
+  request: { startDate: string; endDate: string | null } | null;
+}
+
+export interface ConversationSummary {
+  id: number;
+  role: 'owner' | 'renter';
+  otherParty: { name: string; available: boolean };
+  listing: {
+    id: number;
+    slug: string;
+    title: string;
+    thumbUrl: string | null;
+    priceCents: number;
+    pricePeriod: PricePeriod;
+    live: boolean;
+  };
+  lastMessage: { body: string; mine: boolean; createdAt: string } | null;
+  unread: number;
+  lastMessageAt: string;
+}
+
+export interface ConversationThread {
+  conversation: ConversationSummary;
+  messages: ChatMessage[];
+  otherLastReadAt: string | null;
 }

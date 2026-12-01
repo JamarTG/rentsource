@@ -47,3 +47,9 @@ export const uploadLimiter = limiter(60, 120, 'Too many uploads. Please try agai
 
 /** Rental requests: plenty for genuine renters, but stops one account spamming owners. */
 export const enquiryLimiter = limiter(60, 20, 'Too many requests sent. Please try again later.');
+
+export const messageLimiter = limiter(
+  10,
+  120,
+  'You are sending messages too quickly. Please wait a moment.',
+);

@@ -6,3 +6,4 @@ export * from './owners.js';
 export * from './enquiries.js';
 export * from './promotions.js';
 export * from './payments.js';
+export * from './messages.js';

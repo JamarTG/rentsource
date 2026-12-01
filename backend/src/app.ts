@@ -19,6 +19,7 @@ import { catalogRouter } from './modules/catalog/catalog.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { packagesRouter } from './modules/payments/packages.routes.js';
 import { checkoutRouter, webhooksRouter } from './modules/payments/payments.routes.js';
+import { messagesRouter } from './modules/messages/messages.routes.js';
 
 export function createApp() {
   const app = express();
@@ -49,6 +50,7 @@ export function createApp() {
   api.use('/packages', packagesRouter);
   api.use('/admin', adminRouter);
   api.use('/', checkoutRouter);
+  api.use('/', messagesRouter);
   api.use('/', enquiriesRouter);
   api.use('/', catalogRouter);
 
