@@ -76,7 +76,7 @@ export function ListingPage() {
         </Link>
       </nav>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_420px]">
         <div className="min-w-0">
           <PhotoGallery
             photos={listing.photos}
