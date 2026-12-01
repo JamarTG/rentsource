@@ -270,7 +270,7 @@ export function Header() {
                       <li className="mt-1 border-t border-line pt-1">
                         <button
                           type="button"
-                          className={menuItemClass}
+                          className={`${menuItemClass} lowercase`}
                           onClick={() => {
                             close();
                             handleLogout();

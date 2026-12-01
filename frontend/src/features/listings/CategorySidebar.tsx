@@ -31,7 +31,7 @@ export function CategorySidebar({
           type="button"
           onClick={() => onSelect(slug)}
           aria-current={selected || undefined}
-          className={`group block w-full py-1 text-left ${level ? 'pl-4' : ''} ${selected ? 'font-bold' : ''} ${count === 0 && !selected ? 'text-muted' : ''}`}
+          className={`group block w-full py-1 text-left lowercase ${level ? 'pl-4' : ''} ${selected ? 'font-bold' : ''} ${count === 0 && !selected ? 'text-muted' : ''}`}
         >
           <span className="group-hover:underline">{label}</span>
           {count !== null && (
