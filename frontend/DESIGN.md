@@ -53,7 +53,7 @@ Tokens live in `src/styles/index.css`. Never use raw hex values in components.
 - **Tags** are small outlined pills: white background, short lowercase semibold text, and
   the border and text in the same tone colour. Keep the text to one to three words.
 - **Colour carries meaning through outlines and icons**, not by filling large areas. Alerts
-  are soft panels with a coloured icon.
+  are a coloured icon and a line of text, with no box around them.
 - **"New listing"** (`Tag tone="positive"`) sits above the title on cards for items published
   in the last 3 days, in the text area, never on the photo.
 - **Selected state = ink** (dark fill or bold text), as with the filter pills and sort.
