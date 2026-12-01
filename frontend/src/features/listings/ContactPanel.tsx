@@ -78,10 +78,6 @@ export function ContactPanel({ slug, title, methods }: ContactPanelProps) {
           email={contact.data.email}
         />
       )}
-
-      <p className="mt-3 text-xs text-subtle">
-        See the item before you pay.
-      </p>
     </section>
   );
 }
