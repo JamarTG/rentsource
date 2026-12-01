@@ -1,13 +1,11 @@
 import { Link, useParams } from 'react-router';
 import {
-  AVAILABILITY_LABELS,
   deliveryLabel,
   PICKUP_LABEL,
   LISTING_STATUS_LABELS,
   PRICE_PERIOD_LABELS,
   formatDate,
   formatJMD,
-  formatRelativeDays,
   type ListingDetail,
 } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
@@ -24,7 +22,8 @@ import { ListingGrid } from '@/features/listings/ListingCard';
 import { PhotoGallery } from '@/features/listings/PhotoGallery';
 import { locationLabel } from '@/features/listings/format';
 import { ApiError } from '@/lib/api';
-import { CalendarIcon, CheckCircleIcon, TruckIcon, XCircleIcon } from '@/components/ui/icons';
+import { TruckIcon } from '@/components/ui/icons';
+import { AvailabilityBadge } from '@/features/listings/AvailabilityBadge';
 
 export function ListingPage() {
   const { slug = '' } = useParams();
@@ -80,7 +79,13 @@ export function ListingPage() {
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0">
-          <PhotoGallery photos={listing.photos} title={listing.title} />
+          <PhotoGallery
+            photos={listing.photos}
+            title={listing.title}
+            overlay={
+              <AvailabilityBadge status={listing.availabilityStatus} className="left-3 top-3" />
+            }
+          />
           <ListingInfo listing={listing} />
         </div>
 
@@ -94,7 +99,6 @@ export function ListingPage() {
               </span>
             </p>
             <p className="mt-3 text-sm">{locationLabel(listing.area, listing.parish.name)}</p>
-            <Availability listing={listing} />
             {listing.deliveryAvailable && (
               <p className="mt-2 flex items-center gap-2 text-sm font-medium">
                 <TruckIcon className="size-4 shrink-0 text-brand-600" />
@@ -136,25 +140,6 @@ export function ListingPage() {
 }
 
 /** States only what the owner told us, and when. Never promises availability. */
-function Availability({ listing }: { listing: ListingDetail }) {
-  const status = listing.availabilityStatus;
-  const icon =
-    status === 'available' ? (
-      <CheckCircleIcon className="size-4 shrink-0 text-brand-600" />
-    ) : status === 'unavailable' ? (
-      <XCircleIcon className="size-4 shrink-0 text-danger" />
-    ) : (
-      <CalendarIcon className="size-4 shrink-0 text-subtle" />
-    );
-  return (
-    <p className="mt-3 flex flex-wrap items-center gap-x-2 text-sm">
-      {icon}
-      <span className="font-medium">{AVAILABILITY_LABELS[status]}</span>
-      <span className="text-subtle">· updated {formatRelativeDays(listing.availabilityUpdatedAt)}</span>
-    </p>
-  );
-}
-
 function ListingInfo({ listing }: { listing: ListingDetail }) {
   const handover = [
     listing.pickupAvailable && PICKUP_LABEL,

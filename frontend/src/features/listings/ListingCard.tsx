@@ -4,6 +4,7 @@ import { locationLabel, priceParts } from './format';
 import { Badge } from '@/components/ui/Badge';
 import { SparkleIcon, TruckIcon } from '@/components/ui/icons';
 import { CardPhotos } from './CardPhotos';
+import { AvailabilityBadge } from './AvailabilityBadge';
 
 export const LISTING_GRID =
   'grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-[repeat(auto-fill,minmax(15.5rem,1fr))]';
@@ -48,6 +49,7 @@ export function ListingCard({ listing }: { listing: ListingSummary }) {
         href={href}
         title={listing.title}
         highlight={listing.promotion !== null}
+        overlay={<AvailabilityBadge status={listing.availabilityStatus} />}
       />
       <Link to={href} className="flex flex-1 flex-col pt-2.5">
         <CardTags listing={listing} className="mb-1" />
@@ -107,6 +109,7 @@ export function ListingList({ listings }: { listings: ListingSummary[] }) {
                 href={`/listings/${listing.slug}`}
                 title={listing.title}
                 highlight={listing.promotion !== null}
+                overlay={<AvailabilityBadge status={listing.availabilityStatus} />}
                 className="w-36 shrink-0 sm:w-56"
               />
               <Link to={`/listings/${listing.slug}`} className="min-w-0 flex-1">

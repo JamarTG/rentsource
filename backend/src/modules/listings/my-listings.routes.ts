@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import multer from 'multer';
 import { z } from 'zod';
-import { listingInputSchema, MAX_PHOTO_BYTES } from '@rentsource/shared';
+import { availabilityInputSchema, listingInputSchema, MAX_PHOTO_BYTES } from '@rentsource/shared';
 import { badRequest } from '../../lib/errors.js';
 import { parseInput, routeId } from '../../lib/validation.js';
 import { currentUser, requireAuth, requireVerifiedEmail } from '../../middleware/auth.js';
@@ -57,6 +57,19 @@ myListingsRouter.delete('/:id', async (req, res) => {
 myListingsRouter.post('/:id/submit', requireVerifiedEmail, async (req, res) => {
   res.json(
     await respond(await listingsService.submitForReview(currentUser(req), routeId(req.params.id))),
+  );
+});
+
+myListingsRouter.post('/:id/availability', async (req, res) => {
+  const { availabilityStatus } = parseInput(availabilityInputSchema, req.body);
+  res.json(
+    await respond(
+      await listingsService.setAvailability(
+        currentUser(req),
+        routeId(req.params.id),
+        availabilityStatus,
+      ),
+    ),
   );
 });
 

@@ -1,8 +1,16 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { ListingPhoto } from '@rentsource/shared';
 import { Tag } from '@/components/ui/Tag';
 
-export function PhotoGallery({ photos, title }: { photos: ListingPhoto[]; title: string }) {
+export function PhotoGallery({
+  photos,
+  title,
+  overlay,
+}: {
+  photos: ListingPhoto[];
+  title: string;
+  overlay?: ReactNode;
+}) {
   const [index, setIndex] = useState(0);
   const current = photos[index] ?? photos[0];
 
@@ -37,6 +45,7 @@ export function PhotoGallery({ photos, title }: { photos: ListingPhoto[]; title:
           height={current.height}
           className="mx-auto aspect-[4/3] w-full object-contain"
         />
+        {overlay}
         {photos.length > 1 && (
           <>
             <GalleryArrow direction="previous" onClick={() => go(-1)} />

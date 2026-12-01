@@ -105,3 +105,8 @@ export const moderationReasonSchema = z.object({
     .min(10, 'Give the owner a clear reason (at least 10 characters)')
     .max(500),
 });
+
+export const availabilityInputSchema = z.object({
+  availabilityStatus: z.enum(AVAILABILITY_STATUSES),
+});
+export type AvailabilityInput = z.infer<typeof availabilityInputSchema>;

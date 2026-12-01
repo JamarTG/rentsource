@@ -6,6 +6,8 @@ import { PageSpinner } from '@/components/ui/Spinner';
 import { useMyListings } from '@/features/my-listings/hooks';
 import { PromotionBadges } from '@/features/my-listings/PromotionBadges';
 import { StatusBadge } from '@/features/my-listings/StatusBadge';
+import { AvailabilitySwitch } from '@/features/my-listings/AvailabilitySwitch';
+import { AvailabilityBadge } from '@/features/listings/AvailabilityBadge';
 import { Container } from '@/components/ui/Container';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { CardPhotos } from '@/features/listings/CardPhotos';
@@ -82,7 +84,12 @@ function MyListingCard({ listing }: { listing: OwnerListing }) {
 
   return (
     <li className="group flex w-full flex-col">
-      <CardPhotos photos={listing.photos} href={href} title={listing.title} />
+      <CardPhotos
+        photos={listing.photos}
+        href={href}
+        title={listing.title}
+        overlay={<AvailabilityBadge status={listing.availabilityStatus} />}
+      />
       <Link to={href} className="flex flex-1 flex-col pt-2.5">
         <span className="mb-1 flex flex-wrap gap-1.5">
           <StatusBadge status={listing.status} />
@@ -110,6 +117,7 @@ function MyListingCard({ listing }: { listing: OwnerListing }) {
           {listing.moderationReason}
         </Alert>
       )}
+      <AvailabilitySwitch listing={listing} />
       <div className="mt-3 flex flex-wrap gap-2">
         <ButtonLink to={href} variant="secondary" size="sm">
           Manage

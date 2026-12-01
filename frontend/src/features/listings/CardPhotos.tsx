@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { ListingPhoto } from '@rentsource/shared';
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/ui/icons';
@@ -8,12 +8,14 @@ export function CardPhotos({
   href,
   title,
   highlight = false,
+  overlay,
   className = '',
 }: {
   photos: ListingPhoto[];
   href: string;
   title: string;
   highlight?: boolean;
+  overlay?: ReactNode;
   className?: string;
 }) {
   const [index, setIndex] = useState(0);
@@ -54,6 +56,7 @@ export function CardPhotos({
             </span>
           )}
         </Link>
+        {overlay}
         {count > 1 && (
           <>
             <button

@@ -403,15 +403,6 @@ export function SparkleIcon({ className = 'size-5' }: IconProps) {
   );
 }
 
-export function XCircleIcon({ className = 'size-5' }: IconProps) {
-  return (
-    <OutlineIcon className={className}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="m9 9 6 6M15 9l-6 6" />
-    </OutlineIcon>
-  );
-}
-
 export function CalendarIcon({ className = 'size-5' }: IconProps) {
   return (
     <OutlineIcon className={className}>

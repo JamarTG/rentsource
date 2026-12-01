@@ -177,6 +177,32 @@ describe('public browsing', () => {
     expect(preview.body.listing.isPreview).toBe(true);
   });
 
+  it('lets the owner change availability on its own', async () => {
+    const { client: owner } = await registerVerifiedUser();
+    const { client: admin } = await registerAdmin();
+    const { id, slug } = await createLiveListing(owner, admin);
+
+    const res = await owner.post(`/api/my/listings/${id}/availability`, {
+      availabilityStatus: 'unavailable',
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.listing.availabilityStatus).toBe('unavailable');
+
+    const pub = await client().get(`/api/listings/${slug}`);
+    expect(pub.body.listing.availabilityStatus).toBe('unavailable');
+
+    const bad = await owner.post(`/api/my/listings/${id}/availability`, {
+      availabilityStatus: 'soon',
+    });
+    expect(bad.status).toBe(400);
+
+    const { client: stranger } = await registerVerifiedUser('stranger@example.com');
+    const other = await stranger.post(`/api/my/listings/${id}/availability`, {
+      availabilityStatus: 'available',
+    });
+    expect(other.status).toBe(404);
+  });
+
   it('hides paused, expired and suspended listings, and listings of suspended owners', async () => {
     const { client: owner } = await registerVerifiedUser();
     const { client: admin } = await registerAdmin();

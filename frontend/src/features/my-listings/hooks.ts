@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   ContactSettings,
+  AvailabilityStatus,
   ContactSettingsInput,
   ListingInput,
   OwnerListing,
@@ -105,4 +106,10 @@ export function useSaveContactSettings() {
       void queryClient.invalidateQueries({ queryKey: ['listings', 'contact'] });
     },
   });
+}
+
+export function useSetAvailability(id: number) {
+  return useListingMutation((availabilityStatus: AvailabilityStatus) =>
+    api.post<ListingResponse>(`/my/listings/${id}/availability`, { availabilityStatus }),
+  );
 }

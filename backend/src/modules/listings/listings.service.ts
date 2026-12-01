@@ -104,6 +104,27 @@ export async function updateListing(
   return getOwnedListing(owner.id, listingId);
 }
 
+export async function setAvailability(
+  owner: User,
+  listingId: number,
+  availabilityStatus: Listing['availabilityStatus'],
+): Promise<Listing> {
+  const listing = await getOwnedListing(owner.id, listingId);
+  if (!EDITABLE.includes(listing.status)) {
+    throw conflict(
+      'This listing is suspended and cannot be edited. Please contact support.',
+      'listing_locked',
+    );
+  }
+  if (listing.availabilityStatus !== availabilityStatus) {
+    await db
+      .update(listings)
+      .set({ availabilityStatus, availabilityUpdatedAt: new Date() })
+      .where(and(eq(listings.id, listing.id), inArray(listings.status, EDITABLE)));
+  }
+  return getOwnedListing(owner.id, listingId);
+}
+
 /**
  * Atomically moves a listing between statuses. The `from` check in the WHERE clause means
  * two simultaneous requests can't both succeed, and a stale page can't apply a bad transition.
