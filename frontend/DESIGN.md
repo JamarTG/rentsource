@@ -28,9 +28,8 @@ Tokens live in `src/styles/index.css`. Never use raw hex values in components.
 - **One border weight**: outlined controls (pills, the search bar, inputs, secondary buttons)
   use `border-ink/25`, darkening to `border-ink/40` on hover and `border-ink/60` on focus.
   Pill text is `text-ink/75` until hovered or selected. Never `border-ink/50`+ at rest.
-- **Verify-email prompt**: `VerifyEmailNote` only, a gold-glass card ("One step left",
-  "Verify your email to …", the address, a primary "Resend link" button). Say "verify",
-  never "confirm". No site-wide banner.
+- **Verify-email prompt**: `VerifyEmailNote` only: one plain line ("Verify your email to …")
+  with a small "Resend link" button. Say "verify", never "confirm". No banner, no card.
 - **Square (no rounding)**: dropdown menus and their items, and the gold "Featured" photo
   label. Otherwise avoid `rounded-md`/`rounded-sm`.
 - **Buttons are glossy**: `Button`/`ButtonLink`/`buttonClasses` use a soft top-to-bottom
