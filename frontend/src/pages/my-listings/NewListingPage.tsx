@@ -202,13 +202,13 @@ export function NewListingPage() {
       />
 
       {user && !user.emailVerified && (
-        <div className="mt-6">
+        <div className="mb-6">
           <VerifyEmailNote action="list" />
         </div>
       )}
 
       {draft.restored && (
-        <Alert tone="info" className="mt-6">
+        <Alert tone="info" className="mb-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span>
               We restored the listing you started {formatRelativeDays(draft.restored.savedAt)}. Pick
