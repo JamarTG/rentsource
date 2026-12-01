@@ -162,7 +162,10 @@ export function approveListing(admin: User, listingId: number) {
       const email =
         listing.status === 'active' && listing.expiresAt
           ? listingLiveTemplate({ ...ref, url: listingUrl(listing), expiresAt: listing.expiresAt })
-          : listingApprovedAwaitingPaymentTemplate({ ...ref, url: dashboardUrl(listing) });
+          : listingApprovedAwaitingPaymentTemplate({
+              ...ref,
+              url: `${dashboardUrl(listing)}/checkout`,
+            });
       await queueEmail(tx, owner.email, 'listing_approved', email);
     },
   );

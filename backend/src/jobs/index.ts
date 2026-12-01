@@ -1,7 +1,7 @@
 import cron, { type ScheduledTask } from 'node-cron';
 import { logger } from '../lib/logger.js';
 import { processOutbox } from '../lib/email/outbox.js';
-import { expireListings } from '../modules/listings/listings.jobs.js';
+import { expireListings, remindExpiringListings } from '../modules/listings/listings.jobs.js';
 import { deleteExpiredSessions } from '../modules/auth/session.service.js';
 
 interface JobDefinition {
@@ -13,6 +13,7 @@ interface JobDefinition {
 const jobs: JobDefinition[] = [
   { name: 'email-outbox', schedule: '* * * * *', run: processOutbox },
   { name: 'expire-listings', schedule: '*/5 * * * *', run: expireListings },
+  { name: 'remind-expiring-listings', schedule: '17 * * * *', run: remindExpiringListings },
   { name: 'cleanup-sessions', schedule: '17 3 * * *', run: deleteExpiredSessions },
 ];
 

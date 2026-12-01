@@ -6,6 +6,7 @@ import { db } from '../src/db/client.js';
 import { listingPromotions, listings, payments } from '../src/db/schema/index.js';
 import { processOutbox } from '../src/lib/email/outbox.js';
 import { seedReferenceData } from '../src/db/seed/index.js';
+import { remindExpiringListings } from '../src/modules/listings/listings.jobs.js';
 import {
   simulateTestWebhook,
   TEST_SIGNATURE_HEADER,
@@ -206,5 +207,27 @@ describe('paying for a listing', () => {
     const res = await owner.post(`/api/my/listings/${id}/checkout`, { packageIds: [month.id] });
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('package_unavailable');
+  });
+});
+
+describe('expiry reminders', () => {
+  it('emails the owner once when a listing is about to end', async () => {
+    const { owner, month, id } = await setup();
+    const checkout = await owner.post(`/api/my/listings/${id}/checkout`, {
+      packageIds: [month.id],
+    });
+    await owner.post(`/api/payments/test/${referenceFrom(checkout.body.checkoutUrl)}`, {
+      outcome: 'success',
+    });
+    await db
+      .update(listings)
+      .set({ expiresAt: new Date(Date.now() + 2 * DAY_MS) })
+      .where(eq(listings.id, id));
+
+    expect(await remindExpiringListings()).toBe(1);
+    expect(await remindExpiringListings()).toBe(0);
+    await processOutbox();
+    const reminder = sentEmails.find((e) => e.subject.startsWith('Ending soon'));
+    expect(reminder?.text).toContain(`/my/listings/${id}/checkout`);
   });
 });

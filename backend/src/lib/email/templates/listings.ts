@@ -74,3 +74,19 @@ export function listingSuspendedTemplate(p: ListingRef & { reason: string }): Re
     text: `Hi ${p.ownerName},\n\n"${p.title}" has been suspended and is no longer visible to renters. Reason:\n\n${p.reason}\n\nYour listings: ${p.url}`,
   };
 }
+
+export function listingExpiringTemplate(p: ListingRef & { expiresAt: Date }): RenderedEmail {
+  const until = formatDate(p.expiresAt);
+  return {
+    subject: `Ending soon: ${p.title}`,
+    html: emailLayout({
+      preheader: `"${p.title}" stops showing on ${until}. Renew to keep it live.`,
+      heading: 'Your listing ends soon',
+      bodyHtml:
+        paragraph(`Hi ${p.ownerName}, "${p.title}" will stop showing to renters on ${until}.`) +
+        paragraph('Renew now to keep it live. The new period is added to the time you have left.'),
+      action: { label: 'Renew your listing', url: p.url },
+    }),
+    text: `Hi ${p.ownerName},\n\n"${p.title}" will stop showing to renters on ${until}. Renew now to keep it live; the new period is added to the time you have left.\n\n${p.url}`,
+  };
+}
