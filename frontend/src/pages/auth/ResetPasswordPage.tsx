@@ -30,7 +30,7 @@ export function ResetPasswordPage() {
     return (
       <AuthCard title="Link not valid">
         <p className="text-subtle">This reset link is incomplete. Please request a new one.</p>
-        <Link to="/forgot-password" className="mt-6 inline-block font-semibold text-brand-700">
+        <Link to="/forgot-password" className="mt-6 inline-block font-semibold text-brand-strong">
           Request a new link
         </Link>
       </AuthCard>

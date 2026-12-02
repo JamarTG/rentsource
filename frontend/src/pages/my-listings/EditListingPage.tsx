@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
-import { formatDate, type OwnerListing } from '@rentsource/shared';
+import type { OwnerListing } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { ListingForm } from '@/features/my-listings/ListingForm';
 import { PhotoManager } from '@/features/my-listings/PhotoManager';
-import { PromotionBadges } from '@/features/my-listings/PromotionBadges';
-import { StatusBadge } from '@/features/my-listings/StatusBadge';
+import { ListingStatusLine } from '@/features/my-listings/ListingStatusLine';
 import {
   useDeleteListing,
   useListingAction,
@@ -32,12 +31,7 @@ export function EditListingPage() {
       <PageHeader
         before={<BackLink to="/my/listings">My listings</BackLink>}
         title={listing.title}
-        description={
-          <span className="flex flex-wrap items-center gap-3">
-            <StatusBadge status={listing.status} />
-            <PromotionBadges promotions={listing.promotions} />
-          </span>
-        }
+        description={<ListingStatusLine listing={listing} className="!text-sm" />}
       />
 
       <StatusPanel listing={listing} />
@@ -96,24 +90,7 @@ function StatusPanel({ listing }: { listing: OwnerListing }) {
       {action.error && <Alert tone="error">{action.error.message}</Alert>}
       {remove.error && <Alert tone="error">{remove.error.message}</Alert>}
 
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-surface p-4">
-        <p className="mr-auto text-sm text-subtle">
-          {listing.status === 'active' && listing.expiresAt && (
-            <>
-              Live until <strong className="text-ink">{formatDate(listing.expiresAt)}</strong>.
-            </>
-          )}
-          {listing.status === 'pending_review' &&
-            'In review. We will email you when it is approved.'}
-          {listing.status === 'pending_payment' &&
-            'Approved. Choose a listing period to publish it.'}
-          {listing.status === 'paused' && 'Paused: hidden from renters.'}
-          {listing.status === 'expired' && 'Expired: no longer visible to renters.'}
-          {canSubmit &&
-            (listing.photos.length
-              ? 'When you are happy with it, submit it for review.'
-              : 'Add at least one photo to submit.')}
-        </p>
+      <div className="flex flex-wrap items-center justify-end gap-3 rounded-2xl bg-surface p-4">
         <ButtonLink to={`/listings/${listing.slug}`} variant="ghost">
           Preview
         </ButtonLink>

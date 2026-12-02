@@ -26,9 +26,13 @@ export function SaveSearchToggle({ query }: { query: Record<string, string> }) {
       aria-pressed={Boolean(match)}
       aria-label={match ? 'Remove saved search' : 'Save this search'}
       title={match ? 'Saved. You get an email when new items match' : 'Save this search'}
-      className="flex shrink-0 items-center px-3 text-ink hover:text-brand-700 disabled:opacity-50"
+      className="flex shrink-0 items-center px-3 text-ink hover:text-brand-strong disabled:opacity-50"
     >
-      <BookmarkIcon className="size-5" filled={Boolean(match)} />
+      <BookmarkIcon
+        key={match ? 'saved' : 'not-saved'}
+        className={`size-5 ${match ? 'motion-safe:animate-pop' : ''}`}
+        filled={Boolean(match)}
+      />
     </button>
   );
 }
@@ -40,7 +44,7 @@ export function SavedSearchesMenu({ onPick }: { onPick: () => void }) {
   if (!saved.data?.length) return null;
 
   return (
-    <div className="absolute inset-x-0 top-full z-40 mt-2 border border-line bg-white py-1 shadow-lg">
+    <div className="absolute inset-x-0 top-full z-40 mt-2 origin-top border border-line bg-white py-1 shadow-lg motion-safe:animate-menu-in">
       <p className="px-3 pb-1 pt-1 text-xs font-semibold text-subtle">Saved searches</p>
       <ul>
         {saved.data.map((s) => (
@@ -60,7 +64,7 @@ export function SavedSearchesMenu({ onPick }: { onPick: () => void }) {
               aria-pressed={s.emailAlerts}
               aria-label={s.emailAlerts ? 'Turn off email alerts' : 'Turn on email alerts'}
               title={s.emailAlerts ? 'Email alerts on' : 'Email alerts off'}
-              className={`rounded-full p-2 ${s.emailAlerts ? 'text-brand-600' : 'text-ink/30'} hover:bg-white`}
+              className={`rounded-full p-2 ${s.emailAlerts ? 'text-brand-strong' : 'text-ink/30'} hover:bg-white`}
             >
               <BellIcon className="size-4" />
             </button>

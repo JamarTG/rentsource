@@ -35,11 +35,24 @@ const schema = z
      * live immediately for this many days without payment. 0 = approved listings wait for payment.
      */
     FREE_LISTING_DAYS: z.coerce.number().int().min(0).max(365).default(0),
-    ADMIN_EMAIL: z.email().transform((e) => e.toLowerCase()).optional(),
+    ADMIN_EMAIL: z
+      .email()
+      .transform((e) => e.toLowerCase())
+      .optional(),
     ADMIN_PASSWORD: z.string().min(12, 'must be at least 12 characters').max(200).optional(),
     PAYMENT_PROVIDER: z.enum(['test']).optional(),
     PAYMENT_TEST_WEBHOOK_SECRET: z.string().min(16).optional(),
     /** How many listings can be Featured at the same time, so the placement stays valuable. */
+    /** Meilisearch for listing search. Unset = MySQL full-text search only. */
+    MEILI_URL: z
+      .url()
+      .transform((u) => u.replace(/\/$/, ''))
+      .optional(),
+    MEILI_API_KEY: z.string().min(16).optional(),
+    MEILI_INDEX: z
+      .string()
+      .regex(/^[a-z0-9_-]+$/)
+      .default('listings'),
     PROMOTION_FEATURED_SLOTS: z.coerce.number().int().min(1).max(500).default(12),
   })
   .superRefine((env, ctx) => {
@@ -56,6 +69,13 @@ const schema = z
           code: 'custom',
           path: ['PAYMENT_PROVIDER'],
           message: 'the test payment provider can never be used in production',
+        });
+      }
+      if (env.MEILI_URL && !env.MEILI_API_KEY) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['MEILI_API_KEY'],
+          message: 'is required in production when MEILI_URL is set',
         });
       }
       if (!env.APP_URL.startsWith('https://')) {

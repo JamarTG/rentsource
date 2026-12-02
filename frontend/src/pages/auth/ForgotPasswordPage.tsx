@@ -38,7 +38,7 @@ export function ForgotPasswordPage() {
           sent a link to reset your password. It expires in 1 hour.
         </p>
         <p className="mt-4 text-sm text-subtle">Don't see it? Check your spam folder.</p>
-        <Link to="/login" className="mt-6 inline-block font-semibold text-brand-700">
+        <Link to="/login" className="mt-6 inline-block font-semibold text-brand-strong">
           Back to sign in
         </Link>
       </AuthCard>
@@ -50,7 +50,7 @@ export function ForgotPasswordPage() {
       title="Reset your password"
       subtitle="Enter the email you signed up with and we'll send you a reset link."
       footer={
-        <Link to="/login" className="font-semibold text-brand-700">
+        <Link to="/login" className="font-semibold text-brand-strong">
           Back to sign in
         </Link>
       }

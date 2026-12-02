@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* Dark mode follows a `dark` class on <html> (set by the theme script in index.html). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
  * Brand tokens: deep teal is the primary colour; coral is for selective emphasis only.
  * Components use these names (brand-600, accent-400, ink, subtle, ...) rather than raw
@@ -39,6 +42,18 @@
   --color-gold-500: #e0a92a;
   --color-gold-800: #5c4300;
 
+  /*
+   * Page and card background. Named "white" so existing bg-white/text-white classes work;
+   * it turns near-black in dark mode, so bg-ink + text-white (selected pills) invert too.
+   */
+  --color-white: #ffffff;
+  /* Text on teal or red fills (buttons, my chat bubbles). Stays white in both themes. */
+  --color-on-fill: #ffffff;
+  /* Text on coral count bubbles. Stays dark in both themes. */
+  --color-on-accent: #0f172a;
+  /* Teal for text and outlines (links, "Live", the logo). Lighter in dark mode. */
+  --color-brand-strong: #0c615b;
+
   --color-ink: #0f172a;
   --color-surface: #f1f5f4;
   --color-subtle: #475569;
@@ -46,6 +61,156 @@
   --color-line: #e2e8f0;
   --color-danger: #b42318;
   --color-danger-50: #fef3f2;
+
+  /*
+   * Small motion that makes the app feel responsive. Always used with `motion-safe:` so
+   * people who ask their device to reduce motion get none of it.
+   */
+  --animate-fade-in: fade-in 180ms ease-out;
+  --animate-page-in: page-in 220ms ease-out;
+  --animate-menu-in: menu-in 140ms ease-out;
+  --animate-dialog-in: dialog-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  --animate-drawer-in: drawer-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-toast-in: toast-in 300ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  --animate-slide-down: slide-down 180ms ease-out;
+  --animate-pop: pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-spin-in: spin-in 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-message-in: message-in 220ms ease-out;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+    }
+  }
+  @keyframes drawer-in {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  @keyframes slide-down {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  @keyframes pop {
+    0% {
+      transform: scale(0.5);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes spin-in {
+    from {
+      opacity: 0;
+      transform: rotate(-90deg) scale(0.5);
+    }
+  }
+  @keyframes message-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+    }
+  }
+
+  /* Saving a listing: the heart pops, a ring spreads and sparks fly (FavouriteButton). */
+  --animate-heart-pop: heart-pop 480ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-heart-shrink: heart-shrink 220ms ease-out;
+  --animate-heart-ring: heart-ring 520ms ease-out forwards;
+  --animate-heart-spark: heart-spark 560ms ease-out forwards;
+
+  @keyframes heart-pop {
+    0% {
+      transform: scale(1);
+    }
+    15% {
+      transform: scale(0.7);
+    }
+    55% {
+      transform: scale(1.35);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes heart-shrink {
+    0% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(0.8);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes heart-ring {
+    0% {
+      transform: scale(0.3);
+      opacity: 0.7;
+    }
+    100% {
+      transform: scale(1.7);
+      opacity: 0;
+    }
+  }
+  /* Each spark sets --angle; it flies outward along that angle and fades. */
+  @keyframes heart-spark {
+    0% {
+      transform: rotate(var(--angle)) translateY(-5px) scale(1);
+      opacity: 1;
+    }
+    100% {
+      transform: rotate(var(--angle)) translateY(-19px) scale(0.2);
+      opacity: 0;
+    }
+  }
+}
+
+/*
+ * Dark palette: the same token names with dark values. Components never need dark:
+ * variants for colour; anything built from the tokens follows the theme.
+ */
+@layer base {
+  html.dark {
+    color-scheme: dark;
+    --color-white: #0e1416;
+    --color-surface: #182125;
+    --color-line: #2b363c;
+    --color-ink: #e7eef0;
+    --color-subtle: #a6b4bc;
+    --color-muted: #8798a2;
+    --color-brand-strong: #6fcbbd;
+    --color-brand-50: #0f2e2a;
+    --color-accent-600: #ff8f80;
+    --color-danger: #f28b80;
+    --color-danger-50: #331512;
+  }
 }
 
 @layer base {
@@ -60,6 +225,46 @@
   }
   body {
     @apply bg-white text-ink font-sans text-base antialiased;
+  }
+  /*
+   * The right pointer: Tailwind leaves buttons on the arrow cursor, so make anything
+   * clickable show the hand, and disabled controls show "not allowed".
+   */
+  button:not(:disabled),
+  [role='button'],
+  [role='option'],
+  [role='radio'],
+  select:not(:disabled),
+  summary,
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  input[type='file']:not(:disabled),
+  label:has(> input[type='checkbox']),
+  label:has(> input[type='radio']),
+  label:has(input[type='file']) {
+    cursor: pointer;
+  }
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled {
+    cursor: not-allowed;
+  }
+  /*
+   * Hover colours fade rather than snap, everywhere. Components that animate other things
+   * (transform, filter) set their own transition, which takes priority over this.
+   */
+  a,
+  button,
+  [role='button'],
+  summary,
+  input,
+  textarea,
+  select {
+    transition-property:
+      color, background-color, border-color, text-decoration-color, opacity, box-shadow;
+    transition-duration: 120ms;
+    transition-timing-function: ease-out;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ink;

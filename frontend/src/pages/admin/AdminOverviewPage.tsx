@@ -70,7 +70,7 @@ export function AdminOverviewPage() {
       {isError && <Alert tone="error">The overview couldn't be loaded.</Alert>}
       {data && (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-7">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
             <Stat
               label="Waiting for review"
               value={data.listings.pending_review}
@@ -82,6 +82,12 @@ export function AdminOverviewPage() {
               value={data.openReports}
               note="Listings flagged by users"
               to="/admin/reports"
+            />
+            <Stat
+              label="Verification requests"
+              value={data.pendingVerifications}
+              note="Call, take payment, approve"
+              to="/admin/verifications"
             />
             <Stat label="Live listings" value={data.listings.active} />
             <Stat

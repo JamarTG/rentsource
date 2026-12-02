@@ -9,10 +9,13 @@ import { AdminPackagesPage } from '@/pages/admin/AdminPackagesPage';
 import { AdminReportsPage } from '@/pages/admin/AdminReportsPage';
 import { AdminUserPage } from '@/pages/admin/AdminUserPage';
 import { AdminUsersPage } from '@/pages/admin/AdminUsersPage';
+import { AdminVerificationsPage } from '@/pages/admin/AdminVerificationsPage';
 import { CheckoutPage } from '@/pages/checkout/CheckoutPage';
 import { OrderStatusPage } from '@/pages/checkout/OrderStatusPage';
 import { TestPaymentPage } from '@/pages/checkout/TestPaymentPage';
 import { HomePage } from '@/pages/HomePage';
+import { PrivacyPage } from '@/pages/legal/PrivacyPage';
+import { TermsPage } from '@/pages/legal/TermsPage';
 import { ListingPage } from '@/pages/ListingPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
@@ -41,6 +44,8 @@ export const router = createBrowserRouter([
       { index: true, element: <HomePage />, handle: { fullHeight: true } },
       { path: 'listings/:slug', element: <ListingPage /> },
       { path: 'wanted', element: <WantedPage /> },
+      { path: 'terms', element: <TermsPage /> },
+      { path: 'privacy', element: <PrivacyPage /> },
       { path: 'wanted/new', element: signedIn(<NewWantedPage />) },
       { path: 'wanted/:id', element: <WantedDetailPage /> },
 
@@ -94,6 +99,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireAdmin>
             <AdminUserPage />
+          </RequireAdmin>
+        ),
+      },
+      {
+        path: 'admin/verifications',
+        element: (
+          <RequireAdmin>
+            <AdminVerificationsPage />
           </RequireAdmin>
         ),
       },

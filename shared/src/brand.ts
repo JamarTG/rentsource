@@ -3,3 +3,16 @@ export const BRAND = {
   tagline: 'Need it? Rent it.',
   description: "Jamaica's marketplace for things worth renting.",
 } as const;
+
+/**
+ * Details the legal pages depend on. Change `contactEmail` to a real inbox you read before
+ * launch, and bump `updated` whenever the terms or privacy policy change.
+ */
+export const LEGAL = {
+  /** Where people send privacy, data and legal requests. */
+  contactEmail: 'privacy@rentsource.example',
+  /** The date shown as "Last updated" on both pages (YYYY-MM-DD). */
+  updated: '2026-12-02',
+  /** How long payment records are kept after an account is deleted (tax and accounting). */
+  paymentRecordYears: 7,
+} as const;

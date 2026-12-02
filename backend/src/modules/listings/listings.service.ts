@@ -11,6 +11,7 @@ import { isAssignableCategory, parishExists } from '../catalog/catalog.service.j
 import { photosByListing } from './photos.queries.js';
 import { promotionsByListing } from '../promotions/promotions.service.js';
 import { photoKeys, toOwnerListing } from './listings.serializer.js';
+import { indexListings, removeListings } from './search-engine.js';
 
 type ListingData = z.output<typeof listingInputSchema>;
 
@@ -73,6 +74,7 @@ export async function createListing(owner: User, data: ListingData): Promise<Lis
         .insert(listings)
         .values({ ...data, ownerId: owner.id, slug: uniqueSlug(data.title), status: 'draft' })
         .$returningId();
+      await indexListings([created!.id]);
       return getOwnedListing(owner.id, created!.id);
     } catch (error) {
       // A slug collision is astronomically unlikely, but retry with a new suffix if it happens.
@@ -101,6 +103,7 @@ export async function updateListing(
     .update(listings)
     .set({ ...data, ...(availabilityChanged ? { availabilityUpdatedAt: new Date() } : {}) })
     .where(and(eq(listings.id, listing.id), inArray(listings.status, EDITABLE)));
+  await indexListings([listing.id]);
   return getOwnedListing(owner.id, listingId);
 }
 
@@ -208,6 +211,7 @@ export async function deleteListing(owner: User, listingId: number): Promise<voi
     );
   if (result.affectedRows !== 1)
     throw conflict('This listing changed. Refresh and try again.', 'invalid_status');
+  await removeListings([listing.id]);
 
   // Files go after the DB row: a leftover file is harmless, a row pointing at no file is not.
   for (const photo of photos) {

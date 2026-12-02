@@ -1,6 +1,8 @@
 import nodemailer, { type Transporter } from 'nodemailer';
 import { env } from '../../config/env.js';
 import { logger } from '../logger.js';
+import { LOGO_CID } from './layout.js';
+import { emailLogoPng } from './logo.js';
 
 export interface OutgoingEmail {
   to: string;
@@ -42,6 +44,8 @@ class SmtpMailer implements Mailer {
       from: env.EMAIL_FROM,
       ...rest,
       replyTo: replyTo ?? undefined,
+      // Every email shows the logo from this inline attachment (see layout.ts).
+      attachments: [{ filename: 'rentsource.png', content: await emailLogoPng(), cid: LOGO_CID }],
     });
   }
 }

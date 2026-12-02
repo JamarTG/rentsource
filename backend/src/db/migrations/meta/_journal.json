@@ -120,6 +120,20 @@
       "when": 1796159752253,
       "tag": "0016_favourites",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "5",
+      "when": 1796193374142,
+      "tag": "0017_account_deletion_and_consent",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "5",
+      "when": 1796232776024,
+      "tag": "0018_business_verification",
+      "breakpoints": true
     }
   ]
 }

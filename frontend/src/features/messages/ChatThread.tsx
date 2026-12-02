@@ -8,16 +8,15 @@ import {
 } from 'react';
 import { Link } from 'react-router';
 import {
-  formatDayRange,
+  formatJMD,
   MESSAGE_MAX_LENGTH,
   type ChatMessage,
   type ConversationThread,
 } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/Button';
-import { ChevronLeftIcon, SearchIcon, SendIcon } from '@/components/ui/icons';
+import { CalendarIcon, ChevronLeftIcon, SearchIcon, SendIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/Spinner';
-import { Tag } from '@/components/ui/Tag';
 import { chatSubject } from './subject';
 import { useSendMessage, useThread } from './hooks';
 import { dayLabel, sameDay, timeOfDay } from './time';
@@ -150,6 +149,9 @@ function Thread({
                     {dayLabel(message.createdAt)}
                   </p>
                 )}
+                {message.kind === 'request' && message.request && (
+                  <RequestEvent message={message} conversation={conversation} />
+                )}
                 <Bubble message={message} showTime={groupEnd} />
                 {message.id === lastMine?.id && seen && (
                   <p className="mt-0.5 text-right text-xs text-subtle">Seen</p>
@@ -194,29 +196,77 @@ function Thread({
   );
 }
 
+const shortDay = new Intl.DateTimeFormat('en-JM', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+/** "Sat 6 Dec" for a YYYY-MM-DD date (read as a calendar day, not a moment in time). */
+const dayName = (day: string) => shortDay.format(new Date(`${day}T00:00:00Z`)).replace(',', '');
+
+/**
+ * A rental request is an event in the conversation, not just a message: one line across the
+ * chat (like the day dividers) with the dates, how many days and a rough total. The text that
+ * came with it follows as a normal bubble.
+ */
+function RequestEvent({
+  message,
+  conversation,
+}: {
+  message: ChatMessage;
+  conversation: ConversationThread['conversation'];
+}) {
+  const { startDate, endDate } = message.request!;
+  const days = endDate
+    ? Math.round((Date.parse(endDate) - Date.parse(startDate)) / 86_400_000) + 1
+    : 1;
+  const listing = conversation.listing;
+  const estimate =
+    listing && listing.pricePeriod === 'day' ? formatJMD(listing.priceCents * days) : null;
+  const who = message.mine ? 'You' : conversation.otherParty.name.split(' ')[0];
+
+  const dates =
+    endDate && endDate !== startDate
+      ? `${dayName(startDate)} → ${dayName(endDate)}`
+      : dayName(startDate);
+
+  return (
+    <div
+      className={`my-3 flex items-center gap-3 motion-safe:animate-message-in ${
+        message.id < 0 ? 'opacity-60' : ''
+      }`}
+    >
+      <span aria-hidden="true" className="h-px flex-1 bg-line" />
+      <p className="flex min-w-0 max-w-[85%] items-center gap-1.5 text-xs text-subtle">
+        <CalendarIcon className="size-4 shrink-0 text-brand-strong" />
+        <span className="min-w-0">
+          {who} requested <strong className="font-semibold text-ink">{dates}</strong>
+          {' · '}
+          {days} {days === 1 ? 'day' : 'days'}
+          {estimate && ` · about ${estimate}`}
+          {' · '}
+          {timeOfDay(message.createdAt)}
+        </span>
+      </p>
+      <span aria-hidden="true" className="h-px flex-1 bg-line" />
+    </div>
+  );
+}
+
 function Bubble({ message, showTime }: { message: ChatMessage; showTime: boolean }) {
   const pending = message.id < 0;
   return (
-    <div className={`flex flex-col ${message.mine ? 'items-end' : 'items-start'}`}>
+    <div
+      className={`flex flex-col motion-safe:animate-message-in ${message.mine ? 'items-end' : 'items-start'}`}
+    >
       <div
         className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-[0.9375rem] leading-snug sm:max-w-[70%] ${
           message.mine
-            ? 'rounded-br-md bg-brand-600 text-white'
+            ? 'rounded-br-md bg-brand-600 text-on-fill'
             : 'rounded-bl-md bg-surface text-ink'
         } ${pending ? 'opacity-60' : ''}`}
       >
-        {message.kind === 'request' && message.request && (
-          <span
-            className={`mb-1.5 flex flex-wrap items-center gap-2 border-b pb-1.5 text-sm ${
-              message.mine ? 'border-white/25' : 'border-line'
-            }`}
-          >
-            <Tag tone={message.mine ? 'inverse' : 'positive'}>Rental request</Tag>
-            <span className="font-semibold">
-              Needed {formatDayRange(message.request.startDate, message.request.endDate)}
-            </span>
-          </span>
-        )}
         {message.body}
       </div>
       {showTime && (
@@ -276,7 +326,7 @@ function Composer({ onSend }: { onSend: (body: string) => void }) {
         type="submit"
         disabled={!text.trim()}
         aria-label="Send"
-        className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white transition-colors hover:bg-brand-700 disabled:bg-ink/15 disabled:text-ink/40"
+        className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-600 text-on-fill transition-colors hover:bg-brand-700 disabled:bg-ink/15 disabled:text-ink/40"
       >
         <SendIcon className="size-5" />
       </button>

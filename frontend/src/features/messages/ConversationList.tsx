@@ -43,7 +43,7 @@ export function ConversationList({
                     {c.otherParty.name}
                   </span>
                   <span
-                    className={`shrink-0 text-xs ${unread ? 'font-semibold text-brand-700' : 'text-subtle'}`}
+                    className={`shrink-0 text-xs ${unread ? 'font-semibold text-brand-strong' : 'text-subtle'}`}
                   >
                     {listTime(c.lastMessageAt)}
                   </span>
@@ -58,7 +58,7 @@ export function ConversationList({
                       : ''}
                   </span>
                   {unread && (
-                    <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-brand-600 px-1.5 text-[0.6875rem] font-bold text-white">
+                    <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-brand-600 px-1.5 text-[0.6875rem] font-bold text-on-fill">
                       {c.unread > 99 ? '99+' : c.unread}
                     </span>
                   )}

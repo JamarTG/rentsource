@@ -5,11 +5,15 @@ import { expireListings, remindExpiringListings } from '../modules/listings/list
 import { deleteExpiredSessions } from '../modules/auth/session.service.js';
 import { emailUnreadMessages } from '../modules/messages/messages.service.js';
 import { sendSavedSearchAlerts } from '../modules/saved-searches/saved-searches.service.js';
+import { syncAllListings, syncRecentListings } from '../modules/listings/search-engine.js';
+import { sendWantedDigests } from '../modules/wanted/wanted.service.js';
 
 interface JobDefinition {
   name: string;
   schedule: string;
   run: () => Promise<unknown>;
+  /** Defaults to the server's time zone. */
+  timezone?: string;
 }
 
 const jobs: JobDefinition[] = [
@@ -19,9 +23,23 @@ const jobs: JobDefinition[] = [
   { name: 'email-unread-messages', schedule: '* * * * *', run: emailUnreadMessages },
   { name: 'saved-search-alerts', schedule: '*/30 * * * *', run: sendSavedSearchAlerts },
   { name: 'cleanup-sessions', schedule: '17 3 * * *', run: deleteExpiredSessions },
+  // Search index: catch up on recent edits every minute, rebuild fully every night.
+  { name: 'search-index-sync', schedule: '* * * * *', run: () => syncRecentListings() },
+  { name: 'search-index-rebuild', schedule: '37 3 * * *', run: syncAllListings },
+  // One "people want what you rent" email per owner per day, early evening in Jamaica.
+  {
+    name: 'wanted-digests',
+    schedule: '0 18 * * *',
+    run: () => sendWantedDigests(),
+    timezone: 'America/Jamaica',
+  },
 ];
 
 export function startJobs(): ScheduledTask[] {
+  // Rebuild the search index at start-up so a new or empty search engine is filled at once.
+  syncAllListings().catch((error) =>
+    logger.error({ err: error }, 'Initial search index rebuild failed'),
+  );
   return jobs.map((job) =>
     cron.schedule(
       job.schedule,
@@ -32,7 +50,7 @@ export function startJobs(): ScheduledTask[] {
           logger.error({ err: error, job: job.name }, 'Scheduled job failed');
         }
       },
-      { name: job.name, noOverlap: true },
+      { name: job.name, noOverlap: true, timezone: job.timezone },
     ),
   );
 }

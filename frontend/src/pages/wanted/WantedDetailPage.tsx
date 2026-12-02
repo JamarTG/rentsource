@@ -4,6 +4,7 @@ import { formatDate, formatRelativeDays, MESSAGE_MAX_LENGTH } from '@rentsource/
 import { Alert } from '@/components/ui/Alert';
 import { BackLink } from '@/components/ui/BackLink';
 import { Button, ButtonLink } from '@/components/ui/Button';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Container } from '@/components/ui/Container';
 import { ChatIcon } from '@/components/ui/icons';
 import { PageSpinner } from '@/components/ui/Spinner';
@@ -69,7 +70,9 @@ export function WantedDetailPage() {
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-2xl bg-surface p-5">
-            {post.viewerIsPoster ? (
+            {user?.role === 'admin' && !post.viewerIsPoster ? (
+              <AdminRemove id={post.id} title={post.title} />
+            ) : post.viewerIsPoster ? (
               <PosterPanel
                 id={post.id}
                 replies={post.replyCount}
@@ -80,7 +83,6 @@ export function WantedDetailPage() {
               <ReplyPanel id={post.id} name={post.poster.name} />
             )}
           </div>
-          {user?.role === 'admin' && !post.viewerIsPoster && <AdminRemove id={post.id} />}
         </aside>
       </div>
     </Container>
@@ -194,17 +196,30 @@ function ReplyPanel({ id, name }: { id: number; name: string }) {
   );
 }
 
-function AdminRemove({ id }: { id: number }) {
+/** Staff view: no reply box, just the option to take the post down. */
+function AdminRemove({ id, title }: { id: number; title: string }) {
   const remove = useRemoveWanted(id);
   const navigate = useNavigate();
+  const [confirming, setConfirming] = useState(false);
   return (
-    <Button
-      variant="ghost"
-      className="mt-3 !text-danger"
-      loading={remove.isPending}
-      onClick={() => remove.mutate(undefined, { onSuccess: () => navigate('/wanted') })}
-    >
-      Remove post (admin)
-    </Button>
+    <>
+      <h2 className="font-bold">Moderation</h2>
+      <p className="mt-1 text-sm text-subtle">Take this post down if it breaks the rules.</p>
+      <Button variant="danger" className="mt-4 w-full" onClick={() => setConfirming(true)}>
+        Remove post
+      </Button>
+      <ConfirmDialog
+        open={confirming}
+        title={`Remove "${title}"?`}
+        confirmLabel="Remove post"
+        tone="danger"
+        loading={remove.isPending}
+        error={remove.error?.message}
+        onClose={() => setConfirming(false)}
+        onConfirm={() => remove.mutate(undefined, { onSuccess: () => navigate('/wanted') })}
+      >
+        It will be hidden from everyone straight away.
+      </ConfirmDialog>
+    </>
   );
 }

@@ -50,6 +50,7 @@ export function enquiryReceivedTemplate(
   return {
     subject: `New rental request: ${p.listingTitle}`,
     html: emailLayout({
+      label: 'Requests',
       preheader: `${p.renterName} wants to rent your ${p.listingTitle} (${dates}).`,
       heading: `${p.renterName} wants to rent your item`,
       bodyHtml:
@@ -89,6 +90,7 @@ export function enquirySentTemplate(
   return {
     subject: `Your request was sent: ${p.listingTitle}`,
     html: emailLayout({
+      label: 'Requests',
       preheader: `${p.ownerName} has your request and will contact you directly.`,
       heading: 'Your rental request was sent',
       bodyHtml:

@@ -62,11 +62,11 @@ export function ReportListing({ slug }: { slug: string }) {
         >
           <button
             type="button"
-            className="absolute inset-0 bg-ink/40"
+            className="absolute inset-0 bg-black/40 motion-safe:animate-fade-in"
             aria-label="Close"
             onClick={() => setOpen(false)}
           />
-          <div className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+          <div className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-xl motion-safe:animate-dialog-in">
             <h2 id="report-title" className="text-lg font-bold">
               Report this listing
             </h2>

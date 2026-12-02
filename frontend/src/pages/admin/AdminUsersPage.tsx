@@ -17,6 +17,7 @@ const FILTERS = [
   { value: '', label: 'Everyone' },
   { value: 'active', label: 'Active' },
   { value: 'suspended', label: 'Banned' },
+  { value: 'deleted', label: 'Deleted' },
 ];
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;

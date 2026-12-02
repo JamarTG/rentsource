@@ -14,7 +14,7 @@ export function BanButton({
   const [open, setOpen] = useState(false);
   const ban = useBanUser();
   const unban = useUnbanUser();
-  if (user.role === 'admin') return null;
+  if (user.role === 'admin' || user.status === 'deleted') return null;
 
   const banned = user.status === 'suspended';
   const mutation = banned ? unban : ban;

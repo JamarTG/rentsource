@@ -1,3 +1,4 @@
+import { buttonClasses } from '@/components/ui/Button';
 import { useEffect, type ReactNode } from 'react';
 
 /** Slide-in panel used for the filter sidebar on phones and tablets. */
@@ -32,11 +33,11 @@ export function FilterDrawer({
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={title}>
       <button
         type="button"
-        className="absolute inset-0 bg-ink/40"
+        className="absolute inset-0 bg-black/40 motion-safe:animate-fade-in"
         aria-label="Close filters"
         onClick={onClose}
       />
-      <div className="absolute inset-y-0 left-0 flex w-[85%] max-w-sm flex-col bg-white shadow-xl">
+      <div className="absolute inset-y-0 left-0 flex w-[85%] max-w-sm flex-col bg-white shadow-xl motion-safe:animate-drawer-in">
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <h2 className="text-lg font-bold">{title}</h2>
           <button
@@ -93,8 +94,7 @@ export function Pagination({
   onChange: (page: number) => void;
 }) {
   if (totalPages <= 1) return null;
-  const button =
-    'h-10 rounded-full border border-ink/25 bg-white px-5 text-sm font-semibold text-ink/75 hover:border-ink/40 hover:text-ink disabled:opacity-40';
+  const button = buttonClasses('secondary', 'md');
   return (
     <nav className="mt-8 flex items-center justify-center gap-3" aria-label="Pagination">
       <button

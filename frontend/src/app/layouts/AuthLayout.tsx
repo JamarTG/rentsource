@@ -1,4 +1,4 @@
-import { Outlet, ScrollRestoration } from 'react-router';
+import { Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { BRAND } from '@rentsource/shared';
 import { Container } from '@/components/ui/Container';
 import { Logo } from '@/components/layout/Logo';
@@ -8,6 +8,7 @@ import { Logo } from '@/components/layout/Logo';
  * bar or account navigation, so the form is the only thing to focus on.
  */
 export function AuthLayout() {
+  const { pathname } = useLocation();
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-b border-line">
@@ -15,7 +16,7 @@ export function AuthLayout() {
           <Logo />
         </Container>
       </header>
-      <main id="main" className="flex-1">
+      <main id="main" key={pathname} className="flex-1 motion-safe:animate-page-in">
         <Outlet />
       </main>
       <footer>

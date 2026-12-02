@@ -1,12 +1,12 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Paginated, WantedInput, WantedPost } from '@rentsource/shared';
+import type { WantedInput, WantedPost, WantedSearchResults } from '@rentsource/shared';
 import { api } from '@/lib/api';
 import { messageKeys } from '@/features/messages/hooks';
 
 export function useWantedList(query: string) {
   return useQuery({
     queryKey: ['wanted', 'list', query],
-    queryFn: () => api.get<Paginated<WantedPost>>(`/wanted${query ? `?${query}` : ''}`),
+    queryFn: () => api.get<WantedSearchResults>(`/wanted${query ? `?${query}` : ''}`),
     placeholderData: keepPreviousData,
   });
 }

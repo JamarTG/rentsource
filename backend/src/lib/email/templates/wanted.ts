@@ -1,30 +1,43 @@
 import { emailLayout, escapeHtml, paragraph, type RenderedEmail } from '../layout.js';
 
-export function wantedMatchTemplate(p: {
+/** Daily: the new wanted posts in an owner's categories (at most a handful listed). */
+export function wantedDigestTemplate(p: {
   ownerName: string;
-  posterName: string;
-  title: string;
-  parish: string;
-  budget: string | null;
-  yourListing: string;
-  url: string;
+  /** All matching posts, including any not listed. */
+  total: number;
+  posts: { title: string; details: string; url: string }[];
+  allUrl: string;
 }): RenderedEmail {
-  const details = [p.parish, p.budget ? `Budget ${p.budget}` : null].filter(Boolean).join(' · ');
+  const people = p.total === 1 ? '1 person wants' : `${p.total} people want`;
+  const more = p.total - p.posts.length;
+  const rows = p.posts
+    .map(
+      (post) =>
+        `<p style="margin:0 0 14px"><a href="${escapeHtml(post.url)}" style="font-size:16px;font-weight:700;color:#0f172a">${escapeHtml(post.title)}</a><br>` +
+        `<span style="color:#475569">${escapeHtml(post.details)}</span></p>`,
+    )
+    .join('');
   return {
-    subject: `Someone is looking for: ${p.title}`,
+    subject: `${people} something you rent out`,
     html: emailLayout({
-      preheader: `${p.posterName} in ${p.parish} wants to rent something like your "${p.yourListing}".`,
-      heading: 'Someone wants what you rent out',
+      label: 'Wanted',
+      preheader: `New on Wanted today: ${p.posts.map((x) => x.title).join(', ')}`,
+      heading: `${people} what you rent out`,
       bodyHtml:
-        paragraph(`Hi ${p.ownerName}, ${p.posterName} posted that they're looking for:`) +
-        `<p style="margin:0 0 6px;font-size:17px;font-weight:700">${escapeHtml(p.title)}</p>` +
-        `<p style="margin:0 0 16px;color:#475569">${escapeHtml(details)}</p>` +
         paragraph(
-          `You rent out "${p.yourListing}", so you might be able to help. Reply on RentSource to offer it.`,
-        ),
-      action: { label: 'See the post and reply', url: p.url },
-      footnote: 'You get these because you have a live listing in the same category.',
+          `Hi ${p.ownerName}, these were posted on Wanted in the last day, in categories you rent in:`,
+        ) +
+        rows +
+        (more > 0 ? paragraph(`And ${more} more.`) : '') +
+        paragraph('Reply on RentSource to offer yours.'),
+      action: { label: 'See what people want', url: p.allUrl },
+      footnote:
+        'You get one of these a day at most, because you have live listings in these categories.',
     }),
-    text: `Hi ${p.ownerName},\n\n${p.posterName} is looking for: ${p.title}\n${details}\n\nYou rent out "${p.yourListing}", so you might be able to help.\n\nReply: ${p.url}`,
+    text:
+      `Hi ${p.ownerName},\n\n${people} what you rent out:\n\n` +
+      p.posts.map((post) => `- ${post.title} (${post.details})\n  ${post.url}`).join('\n') +
+      (more > 0 ? `\n\nAnd ${more} more.` : '') +
+      `\n\nSee all: ${p.allUrl}`,
   };
 }

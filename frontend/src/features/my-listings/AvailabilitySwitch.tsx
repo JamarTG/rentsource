@@ -1,9 +1,9 @@
 import {
-  AVAILABILITY_LABELS,
   AVAILABILITY_STATUSES,
   type AvailabilityStatus,
   type OwnerListing,
 } from '@rentsource/shared';
+import { SelectMenu } from '@/components/ui/SelectMenu';
 import { useSetAvailability } from './hooks';
 
 const SHORT: Record<AvailabilityStatus, string> = {
@@ -12,36 +12,29 @@ const SHORT: Record<AvailabilityStatus, string> = {
   unavailable: 'Unavailable',
 };
 
+/**
+ * What renters see about availability, changed in place. A small text menu like
+ * "sort: newest first ▾", so it reads as part of the card rather than a separate control.
+ */
 export function AvailabilitySwitch({ listing }: { listing: OwnerListing }) {
   const set = useSetAvailability(listing.id);
   if (listing.status === 'suspended') return null;
   return (
-    <div className="mt-3">
-      <div
-        role="radiogroup"
-        aria-label={`Availability of ${listing.title}`}
-        className="flex rounded-full border border-ink/25 bg-white p-0.5 text-xs font-semibold lowercase"
-      >
-        {AVAILABILITY_STATUSES.map((status) => {
-          const active = listing.availabilityStatus === status;
-          return (
-            <button
-              key={status}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              title={AVAILABILITY_LABELS[status]}
-              disabled={set.isPending}
-              onClick={() => !active && set.mutate(status)}
-              className={`h-7 flex-1 whitespace-nowrap rounded-full px-2 lowercase transition-colors ${
-                active ? 'bg-ink text-white' : 'text-subtle hover:text-ink'
-              }`}
-            >
-              {SHORT[status]}
-            </button>
-          );
-        })}
-      </div>
+    <div className="mt-1 text-[0.8125rem]">
+      <SelectMenu
+        label={`Availability of ${listing.title}`}
+        value={listing.availabilityStatus}
+        onChange={(value) => {
+          if (value !== listing.availabilityStatus) set.mutate(value as AvailabilityStatus);
+        }}
+        options={AVAILABILITY_STATUSES.map((status) => ({ value: status, label: SHORT[status] }))}
+        trigger={(current) => (
+          <span className="lowercase text-subtle">
+            renters see:{' '}
+            <span className="font-semibold text-ink">{current?.label ?? 'available'}</span>
+          </span>
+        )}
+      />
       {set.error && <p className="mt-1 text-xs text-danger">{set.error.message}</p>}
     </div>
   );

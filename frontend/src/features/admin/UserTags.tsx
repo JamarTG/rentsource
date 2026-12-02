@@ -9,6 +9,7 @@ export function UserTags({
   return (
     <>
       {user.status === 'suspended' && <Tag tone="critical">Banned</Tag>}
+      {user.status === 'deleted' && <Tag>Deleted</Tag>}
       {user.role === 'admin' && <Tag>Admin</Tag>}
       {!user.emailVerified && <Tag tone="attention">Email not confirmed</Tag>}
     </>

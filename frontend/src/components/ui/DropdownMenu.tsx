@@ -74,7 +74,7 @@ export function DropdownMenu({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className={`inline-flex items-center gap-1 hover:underline ${triggerClassName}`}
+        className={`inline-flex items-center gap-1 ${triggerClassName}`}
       >
         {label}
         {chevron && <Chevron open={open} />}
@@ -82,8 +82,8 @@ export function DropdownMenu({
       {open && (
         <div
           id={panelId}
-          className={`absolute top-full z-50 mt-2 min-w-52 border border-line bg-white py-1 text-sm shadow-lg ${
-            align === 'right' ? 'right-0' : 'left-0'
+          className={`absolute top-full z-50 mt-2 min-w-52 border border-line bg-white py-1 text-sm shadow-lg motion-safe:animate-menu-in ${
+            align === 'right' ? 'right-0 origin-top-right' : 'left-0 origin-top-left'
           }`}
         >
           {children(() => setOpen(false))}
@@ -93,5 +93,9 @@ export function DropdownMenu({
   );
 }
 
+/** Top-bar menu triggers: a square highlight on hover and while open (menus are square), never an underline. */
+export const menuTriggerClass =
+  '-mx-2 px-2 py-1 transition-colors hover:bg-surface aria-expanded:bg-surface';
+
 export const menuItemClass =
-  'flex w-full items-center gap-3 px-4 py-2 text-left text-ink hover:bg-surface active:bg-line';
+  'flex w-full items-center gap-3 px-4 py-2 text-left text-ink transition-colors hover:bg-surface active:bg-line';

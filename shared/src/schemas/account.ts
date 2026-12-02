@@ -17,5 +17,11 @@ export const changePasswordSchema = z.object({
   newPassword: passwordSchema,
 });
 
+/** Deleting an account needs the password, so a borrowed session can't do it. */
+export const deleteAccountSchema = z.object({
+  password: z.string().min(1, 'Enter your password').max(128),
+});
+
 export type UpdateProfileInput = z.input<typeof updateProfileSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;

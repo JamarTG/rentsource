@@ -11,3 +11,4 @@ export * from './saved-searches.js';
 export * from './reports.js';
 export * from './wanted.js';
 export * from './favourites.js';
+export * from './verifications.js';

@@ -30,8 +30,8 @@ export function SelectMenu({
       align={align}
       triggerClassName={
         trigger
-          ? 'hover:no-underline'
-          : `h-9 gap-1.5 rounded-full border px-4 text-sm font-medium lowercase hover:no-underline ${pressable} ${
+          ? ''
+          : `h-9 gap-1.5 rounded-full border px-4 text-sm font-medium lowercase ${pressable} ${
               active
                 ? 'border-ink bg-ink text-white'
                 : 'border-ink/25 bg-white text-ink/75 hover:border-ink/40 hover:text-ink'
@@ -44,7 +44,11 @@ export function SelectMenu({
       }
     >
       {(close) => (
-        <ul role="listbox" aria-label={label} className="scrollbar-brand max-h-[26rem] overflow-y-auto">
+        <ul
+          role="listbox"
+          aria-label={label}
+          className="scrollbar-brand max-h-[26rem] overflow-y-auto"
+        >
           {options.map((option) => {
             const selected = option.value === value;
             return (

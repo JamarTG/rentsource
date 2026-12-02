@@ -48,6 +48,7 @@ describe('registration', () => {
       email: 'DUP@example.com',
       fullName: 'Someone',
       password: TEST_PASSWORD,
+      acceptTerms: true,
     });
     expect(res.status).toBe(409);
     expect(res.body.error.code).toBe('email_taken');
@@ -61,10 +62,17 @@ describe('registration', () => {
     });
     expect(res.status).toBe(400);
     expect(Object.keys(res.body.error.fieldErrors).sort()).toEqual([
+      'acceptTerms',
       'email',
       'fullName',
       'password',
     ]);
+  });
+
+  it('records when the user agreed to the terms', async () => {
+    await registerUser('consent@example.com');
+    const [row] = await db.select().from(users).where(eq(users.email, 'consent@example.com'));
+    expect(row?.termsAcceptedAt).toBeInstanceOf(Date);
   });
 });
 

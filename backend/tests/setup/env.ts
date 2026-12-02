@@ -28,3 +28,12 @@ process.env.PROMOTION_FEATURED_SLOTS = '2';
 process.env.UPLOAD_DIR = join(tmpdir(), 'rentsource-test-uploads');
 process.env.PAYMENT_PROVIDER = 'test';
 process.env.PAYMENT_TEST_WEBHOOK_SECRET = 'test-webhook-secret-for-vitest';
+
+// Search engine: tests get their own Meilisearch index when TEST_MEILI_URL is set.
+// Without it, search runs on MySQL full-text, which the rest of the suite then covers.
+if (process.env.TEST_MEILI_URL) {
+  process.env.MEILI_URL = process.env.TEST_MEILI_URL;
+  process.env.MEILI_INDEX = 'listings_test';
+} else {
+  delete process.env.MEILI_URL;
+}

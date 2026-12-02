@@ -9,7 +9,13 @@ export function LogoMark({ className = 'size-8' }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill="#0F766E" />
-      <g fill="none" stroke="#0F172A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+      <g
+        fill="none"
+        stroke="#0F172A"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <path d="M8.6 14.2A7.6 7.6 0 0 1 22.4 11.2" />
         <path d="M22.9 6.9 22.6 11.4 18.2 10.6" />
         <path d="M23.4 17.8A7.6 7.6 0 0 1 9.6 20.8" />
@@ -25,7 +31,7 @@ export function Logo() {
     <Link to="/" className="flex items-center gap-2" aria-label={`${BRAND.name} home`}>
       <LogoMark />
       <span className="text-xl font-bold tracking-tight">
-        <span className="text-brand-700">Rent</span>
+        <span className="text-brand-strong">Rent</span>
         <span className="text-ink">Source</span>
       </span>
     </Link>

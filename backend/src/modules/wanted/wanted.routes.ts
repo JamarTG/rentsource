@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { messageInputSchema, wantedInputSchema } from '@rentsource/shared';
+import { messageInputSchema, WANTED_SORTS, wantedInputSchema } from '@rentsource/shared';
 import { parseInput, routeId } from '../../lib/validation.js';
 import {
   currentUser,
@@ -18,6 +18,9 @@ const slug = z.string().regex(/^[a-z0-9-]{1,100}$/);
 const listQuery = z.object({
   category: slug.optional(),
   parish: slug.optional(),
+  q: z.string().trim().max(100).optional(),
+  sort: z.enum(WANTED_SORTS).optional(),
+  soon: z.enum(['1']).optional(),
   page: z.coerce.number().int().min(1).max(500).default(1),
 });
 

@@ -16,6 +16,7 @@ export const sentEmails: OutgoingEmail[] = [];
 setMailer({ send: async (email) => void sentEmails.push(email) });
 
 const TABLES = [
+  'business_verifications',
   'favourites',
   'payment_events',
   'payments',
@@ -82,7 +83,12 @@ export const TEST_PASSWORD = 'correct horse battery';
 
 export async function registerUser(email = 'owner@example.com', fullName = 'Test Owner') {
   const c = client();
-  const res = await c.post('/api/auth/register', { email, fullName, password: TEST_PASSWORD });
+  const res = await c.post('/api/auth/register', {
+    email,
+    fullName,
+    password: TEST_PASSWORD,
+    acceptTerms: true,
+  });
   if (res.status !== 201)
     throw new Error(`Registration failed: ${res.status} ${JSON.stringify(res.body)}`);
   return { client: c, user: res.body.user };

@@ -3,20 +3,29 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   changePasswordSchema,
+  deleteAccountSchema,
+  LEGAL,
   PASSWORD_MIN_LENGTH,
   updateProfileSchema,
   type CurrentUser,
 } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
-import { Button } from '@/components/ui/Button';
+import { Button, buttonClasses } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { TextField } from '@/components/ui/TextField';
-import { useChangePassword, useCurrentUser, useUpdateProfile } from '@/features/auth/hooks';
+import {
+  useChangePassword,
+  useCurrentUser,
+  useDeleteAccount,
+  useUpdateProfile,
+} from '@/features/auth/hooks';
 import { ContactSettingsCard } from '@/features/my-listings/ContactSettingsForm';
 import { applyServerErrors } from '@/lib/forms';
+import { Link, useNavigate } from 'react-router';
 import { Container } from '@/components/ui/Container';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { PhoneField } from '@/components/ui/SpecialFields';
+import { VerificationCard } from '@/features/verification/VerificationCard';
 
 export function AccountPage() {
   const { data: user } = useCurrentUser();
@@ -28,7 +37,9 @@ export function AccountPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <ProfileForm user={user} />
         <PasswordForm />
-        <ContactSettingsCard className="lg:col-span-2" />
+        {user.role !== 'admin' && <ContactSettingsCard className="lg:col-span-2" />}
+        {user.role !== 'admin' && <VerificationCard className="lg:col-span-2" />}
+        <YourDataCard canDelete={user.role !== 'admin'} />
       </div>
     </Container>
   );
@@ -135,6 +146,107 @@ function PasswordForm() {
           Change password
         </Button>
       </form>
+    </Card>
+  );
+}
+
+/** Data rights: download a copy of everything, or delete the account (password required). */
+function YourDataCard({ canDelete }: { canDelete: boolean }) {
+  const remove = useDeleteAccount();
+  const navigate = useNavigate();
+  const [confirming, setConfirming] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const {
+    register,
+    handleSubmit,
+    setError,
+    reset,
+    formState: { errors },
+  } = useForm({ resolver: zodResolver(deleteAccountSchema) });
+
+  const onSubmit = handleSubmit((values) => {
+    setFormError(null);
+    remove.mutate(values, {
+      onSuccess: () => navigate('/login?deleted=1', { replace: true }),
+      onError: (error) => setFormError(applyServerErrors(error, setError, ['password'])),
+    });
+  });
+
+  const cancel = () => {
+    setConfirming(false);
+    setFormError(null);
+    reset({ password: '' });
+  };
+
+  return (
+    <Card className="lg:col-span-2">
+      <h2 className="text-lg font-semibold">Your data</h2>
+      <p className="mt-1 text-sm text-subtle">
+        See what we keep and why in our{' '}
+        <Link to="/privacy" className="underline">
+          privacy policy
+        </Link>
+        .
+      </p>
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+        <div>
+          <p className="font-medium">Download your data</p>
+          <p className="text-sm text-subtle">
+            Your account, listings, messages, requests and payments, as one file.
+          </p>
+        </div>
+        <a href="/api/account/export" download className={buttonClasses('secondary', 'md')}>
+          Download
+        </a>
+      </div>
+
+      {canDelete && (
+        <div className="mt-4 border-t border-line pt-4">
+          {!confirming ? (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="font-medium">Delete your account</p>
+                <p className="text-sm text-subtle">
+                  Removes your profile, listings, saved items and messages. This can't be undone.
+                </p>
+              </div>
+              <Button variant="danger" onClick={() => setConfirming(true)}>
+                Delete account
+              </Button>
+            </div>
+          ) : (
+            <form onSubmit={onSubmit} noValidate className="max-w-md space-y-4">
+              <p className="font-medium">Delete your account?</p>
+              <ul className="list-disc space-y-1 pl-5 text-sm text-subtle">
+                <li>Your listings, photos, saved items, searches and wanted posts are deleted.</li>
+                <li>Your messages are removed from other people's chats.</li>
+                <li>
+                  Payment records are kept for {LEGAL.paymentRecordYears} years, as the law
+                  requires, without your name.
+                </li>
+              </ul>
+              {formError && <Alert tone="error">{formError}</Alert>}
+              <TextField
+                label="Enter your password to confirm"
+                type="password"
+                autoComplete="current-password"
+                autoFocus
+                error={errors.password?.message}
+                {...register('password')}
+              />
+              <div className="flex gap-2">
+                <Button type="submit" variant="danger" loading={remove.isPending}>
+                  Delete my account
+                </Button>
+                <Button variant="ghost" onClick={cancel}>
+                  Cancel
+                </Button>
+              </div>
+            </form>
+          )}
+        </div>
+      )}
     </Card>
   );
 }

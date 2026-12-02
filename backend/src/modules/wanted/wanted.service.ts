@@ -1,12 +1,32 @@
-import { and, count, desc, eq, gt, inArray, isNotNull, ne, sql, type SQL } from 'drizzle-orm';
 import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  like,
+  lte,
+  ne,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
+import {
+  addDays,
   formatJMD,
+  jamaicaToday,
   MAX_OPEN_WANTED,
   PRICE_PERIOD_LABELS,
   WANTED_DAYS,
+  WANTED_SOON_DAYS,
   wantedInputSchema,
-  type Paginated,
   type WantedPost,
+  type WantedSearchResults,
+  type WantedSort,
 } from '@rentsource/shared';
 import type { z } from 'zod';
 import { env } from '../../config/env.js';
@@ -24,7 +44,7 @@ import {
 import { badRequest, conflict, notFound } from '../../lib/errors.js';
 import { kickOutbox, queueEmail } from '../../lib/email/outbox.js';
 import { logger } from '../../lib/logger.js';
-import { wantedMatchTemplate } from '../../lib/email/templates/wanted.js';
+import { wantedDigestTemplate } from '../../lib/email/templates/wanted.js';
 import { categoryIdsForSlug, parishExists } from '../catalog/catalog.service.js';
 import { publiclyVisible } from '../listings/listings.public.js';
 import { publicDisplayName } from '../listings/listings.serializer.js';
@@ -33,7 +53,6 @@ type WantedData = z.output<typeof wantedInputSchema>;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PAGE_SIZE = 20;
-const MAX_OWNER_ALERTS = 100;
 
 const visible = () =>
   and(
@@ -82,18 +101,80 @@ function toWanted(r: PostRow, viewer: User | null): WantedPost {
   };
 }
 
+export interface WantedFilters {
+  category?: string;
+  parish?: string;
+  /** Words that must all appear in the title or description. */
+  q?: string;
+  sort?: WantedSort;
+  /** Only posts needed within the next WANTED_SOON_DAYS days. */
+  soon?: '1';
+  page: number;
+}
+
+/** Every word must appear in the title or description. Active posts are few (30-day expiry). */
+function keywordConditions(q: string | undefined): SQL[] {
+  const words = (q?.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).slice(0, 6);
+  return words.map((word) => {
+    const term = `%${word}%`;
+    return or(like(wantedPosts.title, term), like(wantedPosts.description, term))!;
+  });
+}
+
+/** Open posts per category slug for the given filters; parents include their subcategories. */
+async function countByCategory(where: SQL | undefined): Promise<Record<string, number>> {
+  const [rows, allCategories] = await Promise.all([
+    db
+      .select({ categoryId: wantedPosts.categoryId, n: count() })
+      .from(wantedPosts)
+      .innerJoin(users, eq(users.id, wantedPosts.userId))
+      .innerJoin(parishes, eq(parishes.id, wantedPosts.parishId))
+      .where(where)
+      .groupBy(wantedPosts.categoryId),
+    db
+      .select({ id: categories.id, slug: categories.slug, parentId: categories.parentId })
+      .from(categories),
+  ]);
+  const byId = new Map(allCategories.map((c) => [c.id, c]));
+  const counts: Record<string, number> = {};
+  for (const { categoryId, n } of rows) {
+    const category = byId.get(categoryId);
+    if (!category) continue;
+    counts[category.slug] = (counts[category.slug] ?? 0) + n;
+    const parent = category.parentId ? byId.get(category.parentId) : undefined;
+    if (parent) counts[parent.slug] = (counts[parent.slug] ?? 0) + n;
+  }
+  return counts;
+}
+
 export async function listWanted(
-  filters: { category?: string; parish?: string; page: number },
+  filters: WantedFilters,
   viewer: User | null,
-): Promise<Paginated<WantedPost>> {
-  const conditions: (SQL | undefined)[] = [visible()];
+): Promise<WantedSearchResults> {
+  const conditions: SQL[] = [visible()!, ...keywordConditions(filters.q)];
+  if (filters.parish) conditions.push(eq(parishes.slug, filters.parish));
+  if (filters.soon) {
+    conditions.push(
+      isNotNull(wantedPosts.neededFrom),
+      lte(wantedPosts.neededFrom, addDays(jamaicaToday(), WANTED_SOON_DAYS)),
+    );
+  }
+  // Category counts follow every filter except the category itself.
+  const categoryCounts = await countByCategory(and(...conditions));
+  const empty = {
+    items: [],
+    page: 1,
+    pageSize: PAGE_SIZE,
+    total: 0,
+    totalPages: 0,
+    categoryCounts,
+  };
+
   if (filters.category) {
     const ids = await categoryIdsForSlug(filters.category);
-    if (ids.length === 0)
-      return { items: [], page: 1, pageSize: PAGE_SIZE, total: 0, totalPages: 0 };
+    if (ids.length === 0) return empty;
     conditions.push(inArray(wantedPosts.categoryId, ids));
   }
-  if (filters.parish) conditions.push(eq(parishes.slug, filters.parish));
   const where = and(...conditions);
 
   const [totals] = await db
@@ -103,9 +184,19 @@ export async function listWanted(
     .innerJoin(parishes, eq(parishes.id, wantedPosts.parishId))
     .where(where);
   const total = totals?.n ?? 0;
+  if (total === 0) return empty;
+
+  const orderBy =
+    filters.sort === 'soonest'
+      ? [
+          sql`${wantedPosts.neededFrom} IS NULL`,
+          asc(wantedPosts.neededFrom),
+          desc(wantedPosts.createdAt),
+        ]
+      : [desc(wantedPosts.createdAt), desc(wantedPosts.id)];
   const rows = await selectPosts()
     .where(where)
-    .orderBy(desc(wantedPosts.createdAt))
+    .orderBy(...orderBy)
     .limit(PAGE_SIZE)
     .offset((filters.page - 1) * PAGE_SIZE);
   return {
@@ -114,6 +205,7 @@ export async function listWanted(
     pageSize: PAGE_SIZE,
     total,
     totalPages: Math.ceil(total / PAGE_SIZE),
+    categoryCounts,
   };
 }
 
@@ -158,6 +250,21 @@ export async function createWanted(user: User, data: WantedData): Promise<Wanted
         gt(wantedPosts.expiresAt, new Date()),
       ),
     );
+  const [duplicate] = await db
+    .select({ id: wantedPosts.id })
+    .from(wantedPosts)
+    .where(
+      and(
+        eq(wantedPosts.userId, user.id),
+        eq(wantedPosts.status, 'open'),
+        gt(wantedPosts.expiresAt, new Date()),
+        eq(wantedPosts.title, data.title),
+      ),
+    )
+    .limit(1);
+  if (duplicate) {
+    throw conflict('You already have an open post with this title.', 'duplicate_wanted');
+  }
   if ((open?.n ?? 0) >= MAX_OPEN_WANTED) {
     throw conflict(
       `You can have up to ${MAX_OPEN_WANTED} open posts. Close one you no longer need first.`,
@@ -178,67 +285,96 @@ export async function createWanted(user: User, data: WantedData): Promise<Wanted
     return created!.id;
   });
 
-  const post = await getWanted(id, user);
-  await alertMatchingOwners(post, user.id, data.categoryId).catch((error) =>
-    logger.error({ err: error, wantedId: post.id }, 'Failed to alert owners about a wanted post'),
-  );
-  return post;
+  // Owners hear about it in the daily digest (sendWantedDigests), not one email per post.
+  return getWanted(id, user);
 }
 
-async function alertMatchingOwners(post: WantedPost, posterId: number, categoryId: number) {
-  const [category] = await db
-    .select({ slug: categories.slug })
-    .from(categories)
-    .where(eq(categories.id, categoryId));
-  const categoryIds = category ? await categoryIdsForSlug(category.slug) : [categoryId];
+/** Most posts listed in one digest email; the rest are summed up with a link. */
+const DIGEST_MAX_POSTS = 5;
+/** Upper bound on owners alerted per post, so one post can't fan out without limit. */
+const MAX_OWNERS_PER_POST = 500;
 
-  const owners = await db
-    .selectDistinct({
-      id: users.id,
-      email: users.email,
-      fullName: users.fullName,
-      sameParish: sql<number>`MAX(${parishes.slug} = ${post.parish.slug})`,
-      sample: sql<string>`MIN(${listings.title})`,
-    })
-    .from(listings)
-    .innerJoin(users, eq(users.id, listings.ownerId))
-    .innerJoin(parishes, eq(parishes.id, listings.parishId))
-    .where(
-      and(
-        publiclyVisible(),
-        inArray(listings.categoryId, categoryIds),
-        ne(users.id, posterId),
-        isNotNull(users.emailVerifiedAt),
-      ),
-    )
-    .groupBy(users.id, users.email, users.fullName)
-    .orderBy(desc(sql`MAX(${parishes.slug} = ${post.parish.slug})`))
-    .limit(MAX_OWNER_ALERTS);
-  if (owners.length === 0) return;
+/**
+ * Once a day: each owner with live listings gets ONE email about the new wanted posts in
+ * their categories from the last 24 hours (same parish first). Scales to many posts without
+ * flooding inboxes, which would also hurt delivery of every other email we send.
+ */
+export async function sendWantedDigests(now = new Date()): Promise<number> {
+  const since = new Date(now.getTime() - DAY_MS);
+  const recent = await selectPosts()
+    .where(and(visible(), gte(wantedPosts.createdAt, since)))
+    .orderBy(desc(wantedPosts.createdAt));
+  if (recent.length === 0) return 0;
 
-  const budget =
-    post.budgetCents && post.budgetPeriod
-      ? `${formatJMD(post.budgetCents)} ${PRICE_PERIOD_LABELS[post.budgetPeriod]}`
-      : null;
-  await db.transaction(async (tx) => {
+  const byOwner = new Map<
+    number,
+    { email: string; fullName: string; posts: { post: WantedPost; sameParish: boolean }[] }
+  >();
+  for (const row of recent) {
+    const post = toWanted(row, null);
+    const categoryIds = await categoryIdsForSlug(row.categorySlug);
+    const owners = await db
+      .selectDistinct({
+        id: users.id,
+        email: users.email,
+        fullName: users.fullName,
+        sameParish: sql<number>`MAX(${parishes.slug} = ${row.parishSlug})`,
+      })
+      .from(listings)
+      .innerJoin(users, eq(users.id, listings.ownerId))
+      .innerJoin(parishes, eq(parishes.id, listings.parishId))
+      .where(
+        and(
+          publiclyVisible(),
+          inArray(listings.categoryId, categoryIds.length ? categoryIds : [row.post.categoryId]),
+          ne(users.id, row.post.userId),
+          isNotNull(users.emailVerifiedAt),
+        ),
+      )
+      .groupBy(users.id, users.email, users.fullName)
+      .limit(MAX_OWNERS_PER_POST);
     for (const owner of owners) {
+      const entry = byOwner.get(owner.id) ?? {
+        email: owner.email,
+        fullName: owner.fullName,
+        posts: [],
+      };
+      entry.posts.push({ post, sameParish: Number(owner.sameParish) === 1 });
+      byOwner.set(owner.id, entry);
+    }
+  }
+  if (byOwner.size === 0) return 0;
+
+  await db.transaction(async (tx) => {
+    for (const owner of byOwner.values()) {
+      const sorted = [...owner.posts].sort((a, b) => Number(b.sameParish) - Number(a.sameParish));
       await queueEmail(
         tx,
         owner.email,
-        'wanted_match',
-        wantedMatchTemplate({
+        'wanted_digest',
+        wantedDigestTemplate({
           ownerName: owner.fullName.split(' ')[0] ?? owner.fullName,
-          posterName: post.poster.name,
-          title: post.title,
-          parish: post.parish.name,
-          budget,
-          yourListing: owner.sample,
-          url: `${env.APP_URL}/wanted/${post.id}`,
+          total: sorted.length,
+          posts: sorted.slice(0, DIGEST_MAX_POSTS).map(({ post }) => ({
+            title: post.title,
+            details: [
+              post.parish.name,
+              post.budgetCents && post.budgetPeriod
+                ? `up to ${formatJMD(post.budgetCents)} ${PRICE_PERIOD_LABELS[post.budgetPeriod]}`
+                : null,
+            ]
+              .filter(Boolean)
+              .join(' · '),
+            url: `${env.APP_URL}/wanted/${post.id}`,
+          })),
+          allUrl: `${env.APP_URL}/wanted`,
         }),
       );
     }
   });
   kickOutbox();
+  logger.info({ owners: byOwner.size, posts: recent.length }, 'Wanted digests queued');
+  return byOwner.size;
 }
 
 async function ownPost(user: User, id: number): Promise<WantedPostRow> {

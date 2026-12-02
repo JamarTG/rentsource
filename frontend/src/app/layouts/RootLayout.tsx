@@ -27,6 +27,8 @@ function useFullHeight(): boolean {
 export function RootLayout() {
   useHashScroll();
   const fullHeight = useFullHeight();
+  // The matched route, not the URL: /messages/1 → /messages/2 keeps the page (and its state).
+  const routeId = useMatches().at(-1)?.id;
   return (
     <div className={`flex min-h-dvh flex-col ${fullHeight ? 'lg:h-dvh lg:overflow-hidden' : ''}`}>
       <a
@@ -36,7 +38,11 @@ export function RootLayout() {
         Skip to content
       </a>
       <Header />
-      <main id="main" className={`flex-1 ${fullHeight ? 'lg:min-h-0' : ''}`}>
+      <main
+        id="main"
+        key={routeId}
+        className={`flex-1 motion-safe:animate-page-in ${fullHeight ? 'lg:min-h-0' : ''}`}
+      >
         <Outlet />
       </main>
       <Footer />

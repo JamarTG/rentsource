@@ -4,6 +4,7 @@ import { emailLayout, paragraph, type RenderedEmail } from '../layout.js';
 export function verifyEmailTemplate(p: { name: string; url: string }): RenderedEmail {
   const subject = `Confirm your email for ${BRAND.name}`;
   const html = emailLayout({
+    label: 'Account',
     preheader: 'Confirm your email address to finish setting up your account.',
     heading: `Welcome to ${BRAND.name}, ${p.name}`,
     bodyHtml: paragraph(
@@ -25,6 +26,7 @@ This link expires in 48 hours. If you didn't create an account, you can ignore t
 export function resetPasswordTemplate(p: { name: string; url: string }): RenderedEmail {
   const subject = `Reset your ${BRAND.name} password`;
   const html = emailLayout({
+    label: 'Account',
     preheader: 'Use this link to choose a new password.',
     heading: 'Reset your password',
     bodyHtml: paragraph(`Hi ${p.name}, we received a request to reset your password.`),
@@ -44,6 +46,7 @@ This link expires in 1 hour and can be used once. If you didn't ask for this, ig
 export function passwordChangedTemplate(p: { name: string; supportUrl: string }): RenderedEmail {
   const subject = `Your ${BRAND.name} password was changed`;
   const html = emailLayout({
+    label: 'Account',
     preheader: 'Your password was just changed.',
     heading: 'Your password was changed',
     bodyHtml:

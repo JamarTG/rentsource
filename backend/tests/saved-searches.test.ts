@@ -5,6 +5,7 @@ import { seedReferenceData } from '../src/db/seed/index.js';
 import { processOutbox } from '../src/lib/email/outbox.js';
 import { sendSavedSearchAlerts } from '../src/modules/saved-searches/saved-searches.service.js';
 import {
+  categoryId,
   client,
   createLiveListing,
   registerAdmin,
@@ -67,6 +68,7 @@ describe('saved searches', () => {
     await createLiveListing(owner, admin, {
       title: 'Garden hose',
       description: 'A long garden hose for watering.',
+      categoryId: await categoryId('garden-yard'),
     });
     await processOutbox();
     sentEmails.length = 0;

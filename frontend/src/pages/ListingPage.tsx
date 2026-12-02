@@ -11,9 +11,11 @@ import {
 import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
+import { CheckCircleIcon } from '@/components/ui/icons';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { ContactPanel } from '@/features/listings/ContactPanel';
-import { useCurrentUser } from '@/features/auth/hooks';
+import { useCurrentUser, useIsAdmin } from '@/features/auth/hooks';
+import { AdminListingPanel } from '@/features/admin/AdminListingPanel';
 import { EnquiryForm } from '@/features/enquiries/EnquiryForm';
 import { MessageOwner } from '@/features/messages/MessageOwner';
 import { ReportListing } from '@/features/reports/ReportListing';
@@ -27,6 +29,7 @@ import { FavouriteButton } from '@/features/favourites/FavouriteButton';
 export function ListingPage() {
   const { slug = '' } = useParams();
   const { data, isPending, error } = useListing(slug);
+  const isAdmin = useIsAdmin();
 
   if (isPending) return <PageSpinner />;
   if (error) {
@@ -107,27 +110,48 @@ export function ListingPage() {
             </p>
             <p className="mt-3 text-sm">{listing.parish.name}</p>
             {listing.deliveryAvailable && (
-              <p className="mt-1 text-sm">
-                {deliveryLabel(listing.deliveryFeeCents)}
-              </p>
+              <p className="mt-1 text-sm">{deliveryLabel(listing.deliveryFeeCents)}</p>
             )}
-            {!listing.viewerIsOwner && !listing.isPreview && (
-              <MessageOwner slug={listing.slug} ownerName={listing.owner.displayName} />
+            {isAdmin ? (
+              <div className="mt-5 border-t border-line pt-5">
+                <AdminListingPanel listingId={listing.id} />
+              </div>
+            ) : (
+              <>
+                {!listing.viewerIsOwner && !listing.isPreview && (
+                  <MessageOwner slug={listing.slug} ownerName={listing.owner.displayName} />
+                )}
+                <div className="mt-5 border-t border-line pt-5">
+                  <ContactPanel
+                    slug={listing.slug}
+                    title={listing.title}
+                    methods={listing.contactMethods}
+                  />
+                </div>
+              </>
             )}
-            <div className="mt-5 border-t border-line pt-5">
-              <ContactPanel
-                slug={listing.slug}
-                title={listing.title}
-                methods={listing.contactMethods}
-              />
-            </div>
           </div>
-          <RequestToRent listing={listing} />
+          {!isAdmin && <RequestToRent listing={listing} />}
           <div className="mt-4 rounded-2xl bg-surface p-5 text-sm">
-            <p className="font-semibold">{listing.owner.displayName}</p>
-            <p className="text-subtle">Member since {formatDate(listing.owner.memberSince)}</p>
+            {listing.owner.verifiedBusiness ? (
+              <>
+                <p className="font-semibold">{listing.owner.verifiedBusiness}</p>
+                <p className="mt-0.5 flex items-center gap-1 font-semibold text-brand-strong">
+                  <CheckCircleIcon className="size-4 shrink-0" />
+                  Verified business
+                </p>
+                <p className="mt-1 text-subtle">
+                  {listing.owner.displayName} · member since {formatDate(listing.owner.memberSince)}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="font-semibold">{listing.owner.displayName}</p>
+                <p className="text-subtle">Member since {formatDate(listing.owner.memberSince)}</p>
+              </>
+            )}
           </div>
-          {!listing.viewerIsOwner && !listing.isPreview && (
+          {!isAdmin && !listing.viewerIsOwner && !listing.isPreview && (
             <div className="mt-3 px-1">
               <ReportListing slug={listing.slug} />
             </div>

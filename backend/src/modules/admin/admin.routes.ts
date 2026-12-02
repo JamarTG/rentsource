@@ -8,6 +8,9 @@ import {
   moderationReasonSchema,
   packageInputSchema,
   packageUpdateSchema,
+  approveVerificationSchema,
+  verificationDecisionSchema,
+  VERIFICATION_STATUSES,
 } from '@rentsource/shared';
 import { parseInput, routeId } from '../../lib/validation.js';
 import { currentUser, requireAdmin } from '../../middleware/auth.js';
@@ -17,6 +20,7 @@ import * as packages from '../payments/packages.service.js';
 import * as adminUsers from './users.service.js';
 import { getOverview } from './overview.service.js';
 import * as reports from '../reports/reports.service.js';
+import * as verification from '../verification/verification.service.js';
 
 /** Admin-only API. Every route below requires an admin session. */
 export const adminRouter = Router();
@@ -133,5 +137,26 @@ adminRouter.post('/listings/:id/reports/dismiss', async (req, res) => {
 adminRouter.post('/listings/:id/reports/remove', async (req, res) => {
   const { reason } = parseInput(moderationReasonSchema, req.body);
   await reports.removeReportedListing(currentUser(req), routeId(req.params.id), reason);
+  res.status(204).end();
+});
+
+// Business verification: staff confirm details by phone, take payment offline, then approve.
+const verificationQuery = z.object({ status: z.enum(VERIFICATION_STATUSES).default('pending') });
+
+adminRouter.get('/verifications', async (req, res) => {
+  const { status } = parseInput(verificationQuery, req.query);
+  res.json({ items: await verification.listVerifications(status) });
+});
+
+adminRouter.post('/verifications/:id/approve', async (req, res) => {
+  const { paymentNote } = parseInput(approveVerificationSchema, req.body);
+  await verification.approveVerification(currentUser(req), routeId(req.params.id), paymentNote);
+  res.status(204).end();
+});
+
+/** Rejects a pending request or revokes an approved one. */
+adminRouter.post('/verifications/:id/decline', async (req, res) => {
+  const { reason } = parseInput(verificationDecisionSchema, req.body);
+  await verification.declineVerification(currentUser(req), routeId(req.params.id), reason);
   res.status(204).end();
 });

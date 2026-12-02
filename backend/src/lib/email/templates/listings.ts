@@ -12,6 +12,7 @@ export function listingLiveTemplate(p: ListingRef & { expiresAt: Date }): Render
   return {
     subject: `Your listing is live: ${p.title}`,
     html: emailLayout({
+      label: 'Your listings',
       preheader: `"${p.title}" is now live on ${BRAND.name}.`,
       heading: 'Your listing is live',
       bodyHtml:
@@ -28,6 +29,7 @@ export function listingApprovedAwaitingPaymentTemplate(p: ListingRef): RenderedE
   return {
     subject: `Approved: ${p.title}`,
     html: emailLayout({
+      label: 'Your listings',
       preheader: 'Your listing was approved. Choose a listing period to publish it.',
       heading: 'Your listing was approved',
       bodyHtml:
@@ -43,6 +45,7 @@ export function listingRejectedTemplate(p: ListingRef & { reason: string }): Ren
   return {
     subject: `Changes needed: ${p.title}`,
     html: emailLayout({
+      label: 'Your listings',
       preheader: 'Your listing needs some changes before it can go live.',
       heading: 'Your listing needs changes',
       bodyHtml:
@@ -61,6 +64,7 @@ export function listingSuspendedTemplate(p: ListingRef & { reason: string }): Re
   return {
     subject: `Listing suspended: ${p.title}`,
     html: emailLayout({
+      label: 'Your listings',
       preheader: 'Your listing has been taken down.',
       heading: 'Your listing has been suspended',
       bodyHtml:
@@ -80,6 +84,7 @@ export function listingExpiringTemplate(p: ListingRef & { expiresAt: Date }): Re
   return {
     subject: `Ending soon: ${p.title}`,
     html: emailLayout({
+      label: 'Your listings',
       preheader: `"${p.title}" stops showing on ${until}. Renew to keep it live.`,
       heading: 'Your listing ends soon',
       bodyHtml:

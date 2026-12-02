@@ -1,10 +1,13 @@
-export const PACKAGE_KINDS = ['listing', 'featured', 'boost'] as const;
+export const PACKAGE_KINDS = ['listing', 'featured', 'boost', 'verification'] as const;
+/** Kinds bought for a listing at checkout. `verification` is for the account, arranged by staff. */
+export const LISTING_PACKAGE_KINDS = ['listing', 'featured', 'boost'] as const;
 export type PackageKind = (typeof PACKAGE_KINDS)[number];
 
 export const PACKAGE_KIND_LABELS: Record<PackageKind, string> = {
   listing: 'Listing period',
   featured: 'Featured',
   boost: 'Boosted in search',
+  verification: 'Business verification',
 };
 
 export const ORDER_STATUSES = ['pending', 'paid', 'failed', 'cancelled'] as const;

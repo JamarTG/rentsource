@@ -5,6 +5,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { BRAND, PASSWORD_MIN_LENGTH, registerSchema } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
+import { Checkbox } from '@/components/ui/fields';
+import { FieldError } from '@/components/ui/FieldError';
 import { TextField } from '@/components/ui/TextField';
 import { AuthCard } from '@/features/auth/AuthCard';
 import { useRegister } from '@/features/auth/hooks';
@@ -27,7 +29,9 @@ export function RegisterPage() {
     registerUser.mutate(values, {
       onSuccess: () => navigate(safeRedirect(params.get('next')), { replace: true }),
       onError: (error) =>
-        setFormError(applyServerErrors(error, setError, ['fullName', 'email', 'password'])),
+        setFormError(
+          applyServerErrors(error, setError, ['fullName', 'email', 'password', 'acceptTerms']),
+        ),
     });
   });
 
@@ -40,7 +44,7 @@ export function RegisterPage() {
           Already have an account?{' '}
           <Link
             to={withNext('/login', params.get('next'))}
-            className="font-semibold text-brand-700"
+            className="font-semibold text-brand-strong"
           >
             Sign in
           </Link>
@@ -70,6 +74,27 @@ export function RegisterPage() {
           error={errors.password?.message}
           {...register('password')}
         />
+        <div>
+          <Checkbox
+            label={
+              <>
+                I agree to the{' '}
+                <Link to="/terms" target="_blank" className="underline">
+                  terms
+                </Link>{' '}
+                and{' '}
+                <Link to="/privacy" target="_blank" className="underline">
+                  privacy policy
+                </Link>
+              </>
+            }
+            aria-invalid={Boolean(errors.acceptTerms)}
+            {...register('acceptTerms')}
+          />
+          {errors.acceptTerms?.message && (
+            <FieldError className="mt-1.5">{errors.acceptTerms.message}</FieldError>
+          )}
+        </div>
         <Button type="submit" size="lg" className="w-full" loading={registerUser.isPending}>
           Create account
         </Button>

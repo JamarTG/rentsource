@@ -24,7 +24,11 @@ export function toPhoto(row: ListingPhotoRow): ListingPhoto {
 }
 
 /** "Jamari McFarlane" -> "Jamari M." Public pages never show full names. */
+/** Name left on an account after its owner deleted it. Shown as is, never shortened. */
+export const DELETED_USER_NAME = 'Deleted user';
+
 export function publicDisplayName(fullName: string): string {
+  if (fullName === DELETED_USER_NAME) return fullName;
   const parts = fullName.trim().split(/\s+/);
   const first = parts[0] ?? '';
   const lastInitial = parts.length > 1 ? `${parts.at(-1)!.charAt(0).toUpperCase()}.` : '';

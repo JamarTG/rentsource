@@ -41,11 +41,12 @@ export function PhotoGallery({
         }}
       >
         <img
+          key={current.id}
           src={current.url}
           alt={`${title}, photo ${index + 1} of ${photos.length}`}
           width={current.width}
           height={current.height}
-          className="mx-auto aspect-[4/3] max-h-[min(34rem,65vh)] w-full object-contain"
+          className="mx-auto aspect-[4/3] max-h-[min(34rem,65vh)] w-full object-contain motion-safe:animate-fade-in"
         />
         {overlay}
         <GalleryArrow direction="previous" onClick={() => go(-1)} disabled={index === 0} />
@@ -65,7 +66,7 @@ export function PhotoGallery({
                 onClick={() => setIndex(i)}
                 aria-label={`Show photo ${i + 1}`}
                 aria-current={i === index}
-                className={`block overflow-hidden rounded-lg border-2 ${i === index ? 'border-ink' : 'border-transparent opacity-80 hover:opacity-100'}`}
+                className={`block overflow-hidden rounded-lg border-2 transition-[border-color,opacity] ${i === index ? 'border-ink' : 'border-transparent opacity-80 hover:opacity-100'}`}
               >
                 <img
                   src={photo.thumbUrl}

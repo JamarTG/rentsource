@@ -67,19 +67,8 @@ export function useSearchFilters() {
   }, [setParams]);
 
   const activeCount = (
-    [
-      'parish',
-      'minPrice',
-      'maxPrice',
-      'period',
-      'available',
-      'delivery',
-      'pickup',
-      'new',
-    ] as const
-  ).filter(
-    (k) => filters[k],
-  ).length;
+    ['parish', 'minPrice', 'maxPrice', 'period', 'available', 'delivery', 'pickup', 'new'] as const
+  ).filter((k) => filters[k]).length;
 
   useEffect(() => {
     if (params.toString()) return;

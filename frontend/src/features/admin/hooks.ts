@@ -32,10 +32,35 @@ export function useModerate() {
         'reason' in decision ? { reason: decision.reason } : {},
       ),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['admin', 'listings'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin'] });
       void queryClient.invalidateQueries({ queryKey: listingKeys.all });
     },
   });
+}
+
+/** One listing as moderators see it (owner, status, promotions), for the listing page. */
+export function useAdminListing(id: number, enabled: boolean) {
+  return useQuery({
+    queryKey: ['admin', 'listing', id],
+    queryFn: async () =>
+      (await api.get<{ listing: AdminListing }>(`/admin/listings/${id}`)).listing,
+    enabled,
+  });
+}
+
+/** What's waiting for staff, for the count bubbles in the top bar. */
+export function useAdminQueue(enabled: boolean) {
+  const { data } = useQuery({
+    queryKey: ['admin', 'overview'],
+    queryFn: () => api.get<AdminOverview>('/admin/overview'),
+    refetchInterval: 60_000,
+    enabled,
+  });
+  return {
+    pendingListings: data?.listings.pending_review ?? 0,
+    openReports: data?.openReports ?? 0,
+    pendingVerifications: data?.pendingVerifications ?? 0,
+  };
 }
 
 function useAdminMutation<TVars>(request: (vars: TVars) => Promise<unknown>) {
@@ -43,7 +68,7 @@ function useAdminMutation<TVars>(request: (vars: TVars) => Promise<unknown>) {
   return useMutation({
     mutationFn: request,
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['admin', 'listings'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin'] });
       void queryClient.invalidateQueries({ queryKey: listingKeys.all });
     },
   });

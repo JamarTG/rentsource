@@ -25,7 +25,14 @@ export function LoginPage() {
   const onSubmit = handleSubmit((values) => {
     setFormError(null);
     login.mutate(values, {
-      onSuccess: () => navigate(safeRedirect(params.get('next')), { replace: true }),
+      // Staff land on their overview unless they were sent here from a specific page.
+      onSuccess: ({ user }) =>
+        navigate(
+          user.role === 'admin' && !params.get('next')
+            ? '/admin'
+            : safeRedirect(params.get('next')),
+          { replace: true },
+        ),
       onError: (error) => setFormError(applyServerErrors(error, setError, ['email', 'password'])),
     });
   });
@@ -39,7 +46,7 @@ export function LoginPage() {
           New here?{' '}
           <Link
             to={withNext('/register', params.get('next'))}
-            className="font-semibold text-brand-700"
+            className="font-semibold text-brand-strong"
           >
             Create an account
           </Link>
@@ -47,6 +54,9 @@ export function LoginPage() {
       }
     >
       <form onSubmit={onSubmit} noValidate className="space-y-4">
+        {params.get('deleted') === '1' && (
+          <Alert tone="success">Your account and personal data have been deleted.</Alert>
+        )}
         {params.get('reset') === '1' && (
           <Alert tone="success">Your password was reset. Sign in with your new password.</Alert>
         )}
@@ -66,7 +76,7 @@ export function LoginPage() {
           {...register('password')}
         />
         <div className="text-right text-sm">
-          <Link to="/forgot-password" className="font-medium text-brand-700">
+          <Link to="/forgot-password" className="font-medium text-brand-strong">
             Forgot your password?
           </Link>
         </div>

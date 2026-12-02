@@ -10,7 +10,7 @@ export const banUserSchema = z.object({
 
 export const adminUsersQuerySchema = z.object({
   q: z.string().trim().max(120).optional(),
-  status: z.enum(['active', 'suspended']).optional(),
+  status: z.enum(['active', 'suspended', 'deleted']).optional(),
   page: z.coerce.number().int().min(1).max(1000).default(1),
 });
 

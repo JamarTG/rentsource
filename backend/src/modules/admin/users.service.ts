@@ -1,9 +1,10 @@
-import { and, count, desc, eq, inArray, like, max, or, sql, type SQL } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, like, max, ne, or, sql, type SQL } from 'drizzle-orm';
 import type {
   AdminUserDetail,
   AdminUserRequest,
   AdminUserSummary,
   Paginated,
+  UserStatus,
 } from '@rentsource/shared';
 import { db } from '../../db/client.js';
 import {
@@ -89,7 +90,7 @@ function toSummary(
 
 export async function listUsers(query: {
   q?: string;
-  status?: 'active' | 'suspended';
+  status?: UserStatus;
   page: number;
 }): Promise<Paginated<AdminUserSummary>> {
   const filters: (SQL | undefined)[] = [];
@@ -97,7 +98,8 @@ export async function listUsers(query: {
     const term = `%${query.q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
     filters.push(or(like(users.fullName, term), like(users.email, term), like(users.phone, term)));
   }
-  if (query.status) filters.push(eq(users.status, query.status));
+  // Deleted accounts only show when asked for: they're kept for payment records, not people.
+  filters.push(query.status ? eq(users.status, query.status) : ne(users.status, 'deleted'));
   const where = and(...filters);
 
   const [totals] = await db.select({ total: count() }).from(users).where(where);

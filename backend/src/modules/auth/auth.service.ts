@@ -97,7 +97,12 @@ export async function register(input: RegisterInput): Promise<User> {
     const userId = await db.transaction(async (tx) => {
       const [created] = await tx
         .insert(users)
-        .values({ email: input.email, fullName: input.fullName, passwordHash })
+        .values({
+          email: input.email,
+          fullName: input.fullName,
+          passwordHash,
+          termsAcceptedAt: new Date(),
+        })
         .$returningId();
       if (!created) throw new Error('User insert returned no id');
       await queueVerificationEmail(tx, {

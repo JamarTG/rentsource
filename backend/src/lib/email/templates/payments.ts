@@ -32,6 +32,7 @@ export function paymentReceiptTemplate(p: {
   return {
     subject: `Payment received: ${order.listing.title}`,
     html: emailLayout({
+      label: 'Payments',
       preheader: `We received ${formatJMD(order.totalCents)} for ${order.listing.title}.`,
       heading: 'Payment received',
       bodyHtml:

@@ -283,6 +283,7 @@ describe('public browsing', () => {
     expect(res.body.listing.owner).toEqual({
       displayName: 'Jamari M.',
       memberSince: expect.any(String),
+      verifiedBusiness: null,
     });
     expect(JSON.stringify(res.body)).not.toContain('owner@example.com');
   });

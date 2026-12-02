@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   ChangePasswordInput,
+  DeleteAccountInput,
   CurrentUser,
   ForgotPasswordInput,
   LoginInput,
@@ -21,6 +22,12 @@ export function useCurrentUser() {
     queryFn: async () => (await api.get<{ user: CurrentUser | null }>('/auth/me')).user,
     staleTime: 5 * 60 * 1000,
   });
+}
+
+/** True for staff accounts. Admins get the staff view: no renting, listing or saving. */
+export function useIsAdmin() {
+  const { data: user } = useCurrentUser();
+  return user?.role === 'admin';
 }
 
 /** Stores the user returned by a mutation as the current user. */
@@ -89,6 +96,19 @@ export function useUpdateProfile() {
   return useMutation({
     mutationFn: (input: UpdateProfileInput) => api.patch<UserResponse>('/account', input),
     onSuccess: ({ user }) => setUser(user),
+  });
+}
+
+/** Erases the account, then drops everything cached for it, as signing out does. */
+export function useDeleteAccount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: DeleteAccountInput) => api.post('/account/delete', input),
+    onSuccess: () => {
+      queryClient.clear();
+      void clearAllDrafts();
+      queryClient.setQueryData(currentUserKey, null);
+    },
   });
 }
 

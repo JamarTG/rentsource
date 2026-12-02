@@ -59,6 +59,16 @@ npm run dev
 
 In development, emails are printed to the API terminal (`EMAIL_TRANSPORT=console`). To view them in a real inbox UI, run Mailpit from `docker-compose.yml` and switch to SMTP (see `backend/.env.example`).
 
+### Search
+
+Listing search uses [Meilisearch](https://www.meilisearch.com/) when `MEILI_URL` is set: typo-tolerant, matches as you type, and searches the category name too, so "car" finds anything in Vehicles › Cars. Synonyms (car/vehicle, speaker/sound system, ...) live in `backend/src/modules/listings/search-engine.ts`. MySQL still decides what's shown, so the index can never surface a listing that isn't public. Without `MEILI_URL`, or if Meilisearch is down, search falls back to MySQL full-text.
+
+```bash
+docker compose up -d meilisearch   # then set MEILI_URL and MEILI_API_KEY in backend/.env
+```
+
+The API fills the index at start-up, catches up on edits every minute and rebuilds it nightly.
+
 ### Making yourself an admin
 
 Register on the website, then:

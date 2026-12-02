@@ -14,7 +14,7 @@ import { id, ref, timestamps, utcDatetime } from './_columns.js';
 import { listings } from './listings.js';
 import { users } from './users.js';
 
-const cents = (name: string) => bigint(name, { mode: 'number', unsigned: true });
+export const cents = (name: string) => bigint(name, { mode: 'number', unsigned: true });
 
 export const listingPackages = mysqlTable(
   'listing_packages',

@@ -15,13 +15,16 @@ import {
 } from '@/components/ui/icons';
 import { useCurrentUser } from '@/features/auth/hooks';
 import { useListingContact } from './hooks';
-import { Tag } from '@/components/ui/Tag';
 
-const METHOD_INFO: Record<ContactMethod, { label: string; icon: ReactNode }> = {
-  whatsapp: { label: 'WhatsApp', icon: <WhatsAppIcon className="size-3" /> },
-  phone: { label: 'Phone', icon: <PhoneSolidIcon className="size-3" /> },
-  email: { label: 'Email', icon: <MailSolidIcon className="size-3" /> },
+const METHOD_LABELS: Record<ContactMethod, string> = {
+  whatsapp: 'WhatsApp',
+  phone: 'phone',
+  email: 'email',
 };
+
+/** "WhatsApp", "WhatsApp or phone", "WhatsApp, phone or email". */
+const joinMethods = (labels: string[]) =>
+  labels.length <= 1 ? (labels[0] ?? '') : `${labels.slice(0, -1).join(', ')} or ${labels.at(-1)}`;
 
 interface ContactPanelProps {
   slug: string;
@@ -50,7 +53,7 @@ export function ContactPanel({ slug, title, methods }: ContactPanelProps) {
         <Spinner className="mt-3 size-5 text-ink" />
       ) : !user ? (
         <div className="mt-3 space-y-4">
-          <MethodChips methods={methods} />
+          <MethodLine methods={methods} />
           <ButtonLink to={`/login?next=${next}`} size="lg" className="w-full">
             <LockIcon />
             Sign in to message the owner
@@ -86,19 +89,12 @@ export function ContactPanel({ slug, title, methods }: ContactPanelProps) {
 const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`;
 
 /** Which methods exist, shown to signed-out visitors without revealing any details. */
-function MethodChips({ methods }: { methods: ContactMethod[] }) {
+function MethodLine({ methods }: { methods: ContactMethod[] }) {
   if (methods.length === 0) return null;
   return (
-    <div>
-      <p className="text-sm text-subtle">Available by:</p>
-      <ul className="mt-2 flex flex-wrap gap-2">
-        {methods.map((method) => (
-          <li key={method}>
-            <Tag icon={METHOD_INFO[method].icon}>{METHOD_INFO[method].label}</Tag>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <p className="text-sm text-subtle">
+      Reachable by {joinMethods(methods.map((method) => METHOD_LABELS[method]))}.
+    </p>
   );
 }
 
@@ -188,13 +184,13 @@ function ContactRow({
         {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
         className="flex min-w-0 flex-1 items-center gap-2.5 px-2 py-1.5"
       >
-        <span className={`shrink-0 ${external ? 'text-brand-600' : 'text-subtle'}`}>{icon}</span>
+        <span className={`shrink-0 ${external ? 'text-brand-strong' : 'text-subtle'}`}>{icon}</span>
         <span className="min-w-0 flex-1 truncate font-medium">
           <span className="sr-only">{label} </span>
           {value}
         </span>
         {external && (
-          <span className={buttonClasses('primary', 'xs', 'shrink-0 gap-1 lowercase')}>
+          <span className={rowAction}>
             Chat
             <ChevronRightIcon className="size-3.5" />
           </span>
@@ -204,6 +200,12 @@ function ContactRow({
     </li>
   );
 }
+
+/**
+ * The one action at the end of every contact row ("chat ›", "copy"): the same raised
+ * secondary pill and width on every row, so the rows line up and read as a set.
+ */
+const rowAction = buttonClasses('secondary', 'xs', 'w-[5.25rem] shrink-0 gap-1 lowercase');
 
 function CopyButton({ value, label }: { value: string; label: string }) {
   const [copied, setCopied] = useState(false);
@@ -228,9 +230,19 @@ function CopyButton({ value, label }: { value: string; label: string }) {
       onClick={copy}
       aria-label={copied ? 'Copied' : label}
       title={copied ? 'Copied' : 'Copy'}
-      className={buttonClasses('secondary', 'icon', 'mr-1')}
+      className={`${rowAction} mr-2`}
     >
-      {copied ? <CheckIcon className="size-4 text-brand-600" /> : <CopyIcon className="size-4" />}
+      {copied ? (
+        <>
+          Copied
+          <CheckIcon className="size-3.5 text-brand-strong motion-safe:animate-pop" />
+        </>
+      ) : (
+        <>
+          Copy
+          <CopyIcon className="size-3.5" />
+        </>
+      )}
       <span className="sr-only" aria-live="polite">
         {copied ? 'Copied to clipboard' : ''}
       </span>

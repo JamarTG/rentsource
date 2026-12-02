@@ -8,6 +8,9 @@ import type { ReportReason } from './constants/reports.js';
 
 export type UserRole = 'user' | 'admin';
 
+/** `deleted` accounts were erased by their owner: personal details are gone. */
+export type UserStatus = 'active' | 'suspended' | 'deleted';
+
 /** The signed-in user's own account. Never returned for other users. */
 export interface CurrentUser {
   id: number;
@@ -75,6 +78,45 @@ export interface ListingSummary {
 export interface PublicOwner {
   displayName: string;
   memberSince: string;
+  /** Set while the owner is a verified business: shown as "✓ Verified business". */
+  verifiedBusiness: string | null;
+}
+
+/** A business verification as its applicant sees it. */
+export interface MyVerification {
+  status: 'pending' | 'approved' | 'rejected' | 'revoked';
+  businessName: string;
+  /** Approved and still within its period. */
+  active: boolean;
+  verifiedUntil: string | null;
+  decisionReason: string | null;
+  createdAt: string;
+}
+
+/** The current price, from the admin-managed "Business verification" package. */
+export interface VerificationOffer {
+  priceCents: number;
+  durationDays: number;
+}
+
+/** A verification application as staff see it. */
+export interface AdminVerification {
+  id: number;
+  status: 'pending' | 'approved' | 'rejected' | 'revoked';
+  user: { id: number; fullName: string; email: string };
+  businessName: string;
+  registrationNumber: string;
+  phone: string;
+  address: string;
+  website: string | null;
+  feeCents: number;
+  durationDays: number;
+  paymentNote: string | null;
+  decisionReason: string | null;
+  reviewedBy: string | null;
+  reviewedAt: string | null;
+  verifiedUntil: string | null;
+  createdAt: string;
 }
 
 export interface ListingDetail extends ListingSummary {
@@ -128,7 +170,7 @@ export interface OwnerListing {
 }
 
 export interface AdminListing extends OwnerListing {
-  owner: { id: number; fullName: string; email: string; status: 'active' | 'suspended' };
+  owner: { id: number; fullName: string; email: string; status: UserStatus };
   categoryName: string;
   parishName: string;
 }
@@ -270,7 +312,7 @@ export interface AdminUserSummary {
   email: string;
   phone: string | null;
   role: UserRole;
-  status: 'active' | 'suspended';
+  status: UserStatus;
   emailVerified: boolean;
   createdAt: string;
   lastSignInAt: string | null;
@@ -309,7 +351,13 @@ export interface AdminUserDetail extends AdminUserSummary {
   }[];
   requestsSentList: AdminUserRequest[];
   requestsReceivedList: AdminUserRequest[];
-  orders: { id: number; status: OrderStatus; totalCents: number; listingTitle: string; createdAt: string }[];
+  orders: {
+    id: number;
+    status: OrderStatus;
+    totalCents: number;
+    listingTitle: string;
+    createdAt: string;
+  }[];
   history: AdminUserActivity[];
 }
 
@@ -336,6 +384,7 @@ export interface AdminOverview {
   requestsThisWeek: number;
   revenueThisMonthCents: number;
   openReports: number;
+  pendingVerifications: number;
   activity: ActivityItem[];
 }
 
@@ -390,7 +439,7 @@ export interface ListingReportGroup {
     thumbUrl: string | null;
     hiddenByReports: boolean;
   };
-  owner: { id: number; fullName: string; email: string; status: 'active' | 'suspended'; role: UserRole };
+  owner: { id: number; fullName: string; email: string; status: UserStatus; role: UserRole };
   reports: {
     id: number;
     reason: ReportReason;
@@ -401,6 +450,11 @@ export interface ListingReportGroup {
   openCount: number;
   lastReportedAt: string;
   resolution: 'dismissed' | 'removed' | null;
+}
+
+/** Wanted search results, with live post counts per category for the category filter. */
+export interface WantedSearchResults extends Paginated<WantedPost> {
+  categoryCounts: Record<string, number>;
 }
 
 export interface WantedPost {

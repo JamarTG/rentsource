@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { addDays, jamaicaToday } from '@rentsource/shared';
 import { seedReferenceData } from '../src/db/seed/index.js';
 import { processOutbox } from '../src/lib/email/outbox.js';
+import { sendWantedDigests } from '../src/modules/wanted/wanted.service.js';
 import {
   categoryId,
   client,
@@ -64,22 +65,86 @@ describe('wanted posts', () => {
     expect((await client().get('/api/wanted?parish=st-ann')).body.total).toBe(0);
   });
 
-  it('emails owners who rent out that kind of item, but not the poster', async () => {
+  it('sends owners one daily digest of matching posts, never the poster', async () => {
     const { renter } = await setup();
     await renter.post('/api/my/wanted', await postInput());
-    await processOutbox();
-    const toOwner = sentEmails.find((e) => e.to === 'owner@example.com');
-    expect(toOwner?.subject).toBe('Someone is looking for: Need a generator for a wedding');
-    expect(toOwner?.text).toContain('Honda 6500W Generator');
-    expect(sentEmails.some((e) => e.to === 'renter@example.com')).toBe(false);
-
-    sentEmails.length = 0;
+    await renter.post(
+      '/api/my/wanted',
+      await postInput({ title: 'Generator for a nine night', parishId: await parishId('st-ann') }),
+    );
     await renter.post(
       '/api/my/wanted',
       await postInput({ title: 'Need a camera', categoryId: await categoryId('cameras') }),
     );
     await processOutbox();
-    expect(sentEmails.some((e) => e.to === 'owner@example.com')).toBe(false);
+    expect(sentEmails).toHaveLength(0); // nothing goes out per post
+
+    expect(await sendWantedDigests()).toBe(1);
+    await processOutbox();
+    const digests = sentEmails.filter((e) => e.to === 'owner@example.com');
+    expect(digests).toHaveLength(1);
+    expect(digests[0]?.subject).toBe('2 people want something you rent out');
+    expect(digests[0]?.text).toContain('Need a generator for a wedding');
+    expect(digests[0]?.text).toContain('Generator for a nine night');
+    expect(digests[0]?.text).not.toContain('Need a camera');
+    // Same parish as the owner's listing comes first.
+    expect(digests[0]!.text.indexOf('wedding')).toBeLessThan(
+      digests[0]!.text.indexOf('nine night'),
+    );
+    expect(sentEmails.some((e) => e.to === 'renter@example.com')).toBe(false);
+  });
+
+  it('only includes posts from the last day', async () => {
+    const { renter } = await setup();
+    await renter.post('/api/my/wanted', await postInput());
+    const tomorrow = new Date(Date.now() + 25 * 60 * 60 * 1000);
+    expect(await sendWantedDigests(tomorrow)).toBe(0);
+  });
+
+  it('searches by keyword, filters by when it is needed, sorts and counts by category', async () => {
+    const { renter } = await setup();
+    const { client: other } = await registerVerifiedUser('other@example.com', 'Other Person');
+    const today = jamaicaToday();
+    await renter.post('/api/my/wanted', await postInput({ neededFrom: addDays(today, 20) }));
+    await renter.post(
+      '/api/my/wanted',
+      await postInput({
+        title: 'Tent for a birthday party',
+        categoryId: await categoryId('tents-canopies'),
+        neededFrom: addDays(today, 2),
+      }),
+    );
+    await other.post(
+      '/api/my/wanted',
+      await postInput({
+        title: 'Any camera for a weekend',
+        categoryId: await categoryId('cameras'),
+        neededFrom: null,
+      }),
+    );
+    const titles = async (query: string) =>
+      (await client().get(`/api/wanted?${query}`)).body.items.map(
+        (p: { title: string }) => p.title,
+      );
+
+    expect(await titles('q=generator wedding')).toEqual(['Need a generator for a wedding']);
+    expect(await titles('q=birthday')).toEqual(['Tent for a birthday party']);
+    expect(await titles('soon=1')).toEqual(['Tent for a birthday party']);
+    expect(await titles('sort=soonest')).toEqual([
+      'Tent for a birthday party',
+      'Need a generator for a wedding',
+      'Any camera for a weekend',
+    ]);
+    const { categoryCounts } = (await client().get('/api/wanted?category=cameras')).body;
+    expect(categoryCounts).toMatchObject({ generators: 1, cameras: 1 });
+  });
+
+  it('refuses a second open post with the same title', async () => {
+    const { renter } = await setup();
+    await renter.post('/api/my/wanted', await postInput());
+    const again = await renter.post('/api/my/wanted', await postInput());
+    expect(again.status).toBe(409);
+    expect(again.body.error.code).toBe('duplicate_wanted');
   });
 
   it('owners reply into a private chat with the poster', async () => {

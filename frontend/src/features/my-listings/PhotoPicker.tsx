@@ -95,7 +95,7 @@ export function PhotoPicker({
               <img
                 src={previews[index]}
                 alt={`Photo ${index + 1}`}
-                className="aspect-[4/3] w-full object-cover"
+                className="aspect-[4/3] w-full object-cover motion-safe:animate-fade-in"
               />
               {index === 0 && (
                 <Tag tone="inverse" className="absolute left-2 top-2">

@@ -10,10 +10,14 @@ export const users = mysqlTable(
     fullName: varchar('full_name', { length: 120 }).notNull(),
     phone: varchar('phone', { length: 32 }),
     role: mysqlEnum('role', ['user', 'admin']).notNull().default('user'),
-    status: mysqlEnum('status', ['active', 'suspended']).notNull().default('active'),
+    status: mysqlEnum('status', ['active', 'suspended', 'deleted']).notNull().default('active'),
     emailVerifiedAt: utcDatetime('email_verified_at'),
     suspendedAt: utcDatetime('suspended_at'),
     suspensionReason: varchar('suspension_reason', { length: 500 }),
+    /** When they ticked "I agree" to the terms and privacy policy at sign-up. */
+    termsAcceptedAt: utcDatetime('terms_accepted_at'),
+    /** Set when the owner deleted their account and its personal details were erased. */
+    deletedAt: utcDatetime('deleted_at'),
     ...timestamps,
   },
   (t) => [uniqueIndex('users_email_uq').on(t.email)],

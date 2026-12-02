@@ -220,10 +220,7 @@ function PriceOptions({ filters, onChange, onDone }: FilterProps & { onDone?: ()
           onDone?.();
         }}
       />
-      <form
-        onSubmit={applyCustom}
-        className="mt-2 space-y-3 border-t border-line px-2 pt-3"
-      >
+      <form onSubmit={applyCustom} className="mt-2 space-y-3 border-t border-line px-2 pt-3">
         <div className="space-y-2">
           <label className="block text-xs font-medium text-subtle">
             Min

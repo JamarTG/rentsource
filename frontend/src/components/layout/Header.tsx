@@ -1,11 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
-import { ButtonLink } from '@/components/ui/Button';
+import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { ButtonLink, primaryFill } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
-import { DropdownMenu, menuItemClass } from '@/components/ui/DropdownMenu';
-import { useCurrentUser, useLogout } from '@/features/auth/hooks';
-import { useNewRequestCount } from '@/features/enquiries/hooks';
-import { NotificationBell } from '@/features/enquiries/NotificationBell';
+import { DropdownMenu, menuItemClass, menuTriggerClass } from '@/components/ui/DropdownMenu';
+import { useAdminQueue } from '@/features/admin/hooks';
+import { useCurrentUser, useIsAdmin, useLogout } from '@/features/auth/hooks';
 import { MessagesIndicator } from '@/features/messages/MessagesIndicator';
 import { useUnreadMessages } from '@/features/messages/hooks';
 import { SavedSearchesMenu, SaveSearchToggle } from '@/features/saved-searches/SearchBarSaved';
@@ -20,6 +19,7 @@ import {
   FlagIcon,
   HeartIcon,
   CheckIcon,
+  CheckCircleIcon,
   ShieldIcon,
   SignOutIcon,
   TagIcon,
@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/icons';
 import { ParishPicker } from '@/features/catalog/ParishPicker';
 import { Logo } from './Logo';
+import { ThemeToggle } from './ThemeToggle';
 
 const topLink = 'inline-flex items-center gap-1.5 lowercase hover:underline';
 
@@ -35,19 +36,59 @@ const mobileLink = 'flex items-center gap-3 py-3 font-medium lowercase';
 
 const mobileIcon = 'size-[1.125rem] shrink-0 text-subtle';
 
-const menuTrigger =
-  '-mx-2 rounded-full px-2 py-1 transition-colors hover:bg-surface hover:no-underline aria-expanded:bg-surface';
+/** Round icon buttons at the right of the top bar (saved, messages, theme). */
+const topIconClass =
+  'relative flex size-7 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface';
 
 const navIcon = 'size-4 shrink-0 text-subtle';
 
-const adminIcon = 'size-[1.125rem] shrink-0 text-subtle';
+const menuIcon = 'size-[1.125rem] shrink-0 text-subtle';
 
-function AdminMenu() {
+/** Staff work areas, shown straight on the top bar for admins. */
+const ADMIN_LINKS = [
+  { to: '/admin', label: 'Overview', icon: ChartIcon, end: true },
+  { to: '/admin/listings', label: 'Review listings', icon: CheckIcon, count: 'pendingListings' },
+  { to: '/admin/reports', label: 'Reports', icon: FlagIcon, count: 'openReports' },
+  { to: '/admin/users', label: 'Users', icon: UsersIcon },
+  {
+    to: '/admin/verifications',
+    label: 'Verification',
+    icon: CheckCircleIcon,
+    count: 'pendingVerifications',
+  },
+  { to: '/admin/packages', label: 'Packages and prices', icon: TagIcon },
+] as const;
+
+/** Selected state = ink: the current admin area is bold. */
+const activeBold = ({ isActive }: { isActive: boolean }) => (isActive ? 'font-semibold' : '');
+
+function AdminLinks() {
+  const queue = useAdminQueue(true);
+  return (
+    <nav className="flex items-center gap-6" aria-label="Admin">
+      {ADMIN_LINKS.map((link) => (
+        <NavLink
+          key={link.to}
+          to={link.to}
+          end={'end' in link}
+          className={(state) => `${topLink} ${activeBold(state)}`}
+        >
+          <link.icon className={navIcon} />
+          {link.label}
+          {'count' in link && <CountBubble count={queue[link.count]} />}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
+/** The admin's own menu: just their settings and sign out. */
+function AdminAccountMenu({ onSignOut }: { onSignOut: () => void }) {
   return (
     <DropdownMenu
       openOnHover
       align="right"
-      triggerClassName={menuTrigger}
+      triggerClassName={menuTriggerClass}
       label={
         <span className="inline-flex items-center gap-1.5 lowercase">
           <ShieldIcon className={navIcon} />
@@ -55,37 +96,26 @@ function AdminMenu() {
         </span>
       }
     >
-      {() => (
+      {(close) => (
         <ul className="lowercase">
           <li>
-            <Link to="/admin" className={menuItemClass}>
-              <ChartIcon className={adminIcon} />
-              Overview
+            <Link to="/account" className={menuItemClass}>
+              <UserIcon className={menuIcon} />
+              Account settings
             </Link>
           </li>
-          <li>
-            <Link to="/admin/listings" className={menuItemClass}>
-              <CheckIcon className={adminIcon} />
-              Review listings
-            </Link>
-          </li>
-          <li>
-            <Link to="/admin/reports" className={menuItemClass}>
-              <FlagIcon className={adminIcon} />
-              Reports
-            </Link>
-          </li>
-          <li>
-            <Link to="/admin/users" className={menuItemClass}>
-              <UsersIcon className={adminIcon} />
-              Users
-            </Link>
-          </li>
-          <li>
-            <Link to="/admin/packages" className={menuItemClass}>
-              <TagIcon className={adminIcon} />
-              Packages and prices
-            </Link>
+          <li className="mt-1 border-t border-line pt-1">
+            <button
+              type="button"
+              className={`${menuItemClass} lowercase`}
+              onClick={() => {
+                close();
+                onSignOut();
+              }}
+            >
+              <SignOutIcon className={menuIcon} />
+              Sign out
+            </button>
           </li>
         </ul>
       )}
@@ -93,10 +123,46 @@ function AdminMenu() {
   );
 }
 
+function AdminMobileLinks() {
+  const queue = useAdminQueue(true);
+  return (
+    <>
+      {ADMIN_LINKS.map((link) => (
+        <NavLink
+          key={link.to}
+          to={link.to}
+          end={'end' in link}
+          className={(state) => `${mobileLink} ${activeBold(state)}`}
+        >
+          <link.icon className={mobileIcon} />
+          {link.label}
+          {'count' in link && <CountBubble count={queue[link.count]} />}
+        </NavLink>
+      ))}
+    </>
+  );
+}
+
+function SignOutRow({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`mt-1 border-t border-line text-left text-subtle ${mobileLink}`}
+    >
+      <SignOutIcon className={mobileIcon} />
+      Sign out
+    </button>
+  );
+}
+
 function CountBubble({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
-    <span className="ml-1 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-accent-400 px-1 text-[0.6875rem] font-bold text-ink">
+    <span
+      key={count}
+      className="motion-safe:animate-pop ml-1 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-accent-400 px-1 text-[0.6875rem] font-bold text-on-accent"
+    >
       {count > 99 ? '99+' : count}
       <span className="sr-only"> new</span>
     </span>
@@ -111,12 +177,14 @@ function HeaderSearch({ className = '' }: { className?: string }) {
   const currentQ = onBrowse ? (params.get('q') ?? '') : '';
   const [text, setText] = useState(currentQ);
   const [focused, setFocused] = useState(false);
+  const isAdmin = useIsAdmin();
   useEffect(() => setText(currentQ), [currentQ]);
-  const savable = onBrowse
-    ? Object.fromEntries(
-        [...params.entries()].filter(([key, value]) => value && key !== 'sort' && key !== 'page'),
-      )
-    : {};
+  const savable =
+    onBrowse && !isAdmin
+      ? Object.fromEntries(
+          [...params.entries()].filter(([key, value]) => value && key !== 'sort' && key !== 'page'),
+        )
+      : {};
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -169,23 +237,24 @@ function HeaderSearch({ className = '' }: { className?: string }) {
         <SaveSearchToggle query={savable} />
         <button
           type="submit"
-          className="-my-px -mr-px shrink-0 rounded-r-full bg-brand-600 px-5 font-semibold text-white hover:bg-brand-700 sm:px-8"
+          className={`-my-px -mr-px shrink-0 rounded-r-full px-5 font-semibold transition-[filter] duration-100 sm:px-8 ${primaryFill}`}
         >
           Search
         </button>
       </form>
-      {focused && <SavedSearchesMenu onPick={() => setFocused(false)} />}
+      {focused && !isAdmin && <SavedSearchesMenu onPick={() => setFocused(false)} />}
     </div>
   );
 }
 
 export function Header() {
   const { data: user } = useCurrentUser();
+  const isAdmin = user?.role === 'admin';
   const logout = useLogout();
   const navigate = useNavigate();
   const location = useLocation();
-  const newRequests = useNewRequestCount();
   const { count: unreadMessages } = useUnreadMessages();
+
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => setMenuOpen(false), [location.pathname]);
@@ -195,122 +264,137 @@ export function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-white">
       <div className="hidden border-b border-line md:block">
-        <Container size="wide" className="flex h-8 items-center justify-between text-[0.8125rem]">
-          <div className="flex items-center gap-5">
-            <ParishPicker />
-            <p>
-              {!user && (
+        {isAdmin ? (
+          <Container
+            size="wide"
+            className="flex h-8 items-center justify-between gap-6 text-[0.8125rem]"
+          >
+            <AdminLinks />
+            <nav className="flex items-center gap-6" aria-label="Site">
+              <Link to="/" className={topLink}>
+                <SearchIcon className={navIcon} />
+                Browse listings
+              </Link>
+              <Link to="/wanted" className={topLink}>
+                <MegaphoneIcon className={navIcon} />
+                Wanted
+              </Link>
+              <AdminAccountMenu onSignOut={handleLogout} />
+              <ThemeToggle className={`-mx-1 ${topIconClass}`} />
+            </nav>
+          </Container>
+        ) : (
+          <Container size="wide" className="flex h-8 items-center justify-between text-[0.8125rem]">
+            <div className="flex items-center gap-5">
+              <ParishPicker />
+              <p>
+                {!user && (
+                  <>
+                    Hi!{' '}
+                    <Link to="/login" className="text-brand-strong underline">
+                      Sign in
+                    </Link>{' '}
+                    or{' '}
+                    <Link to="/register" className="text-brand-strong underline">
+                      register
+                    </Link>
+                  </>
+                )}
+              </p>
+            </div>
+            <nav className="flex items-center gap-6" aria-label="Account">
+              <Link to="/" className={topLink}>
+                <SearchIcon className={navIcon} />
+                Browse listings
+              </Link>
+              <Link to="/wanted" className={topLink}>
+                <MegaphoneIcon className={navIcon} />
+                Wanted
+              </Link>
+              <Link to="/my/listings/new" className={topLink}>
+                <PlusCircleIcon className={navIcon} />
+                List an item
+              </Link>
+              {user && (
                 <>
-                  Hi!{' '}
-                  <Link to="/login" className="text-brand-700 underline">
-                    Sign in
-                  </Link>{' '}
-                  or{' '}
-                  <Link to="/register" className="text-brand-700 underline">
-                    register
-                  </Link>
+                  <DropdownMenu
+                    openOnHover
+                    align="right"
+                    triggerClassName={menuTriggerClass}
+                    label={
+                      <span className="inline-flex items-center gap-1.5 lowercase">
+                        <UserIcon className={navIcon} />
+                        My account
+                      </span>
+                    }
+                  >
+                    {(close) => (
+                      <ul className="lowercase">
+                        <li>
+                          <Link to="/my/listings" className={menuItemClass}>
+                            <ListingsIcon className="size-[1.125rem] shrink-0 text-subtle" />
+                            My listings
+                          </Link>
+                        </li>
+                        <li>
+                          <Link to="/my/enquiries" className={menuItemClass}>
+                            <InboxIcon className="size-[1.125rem] shrink-0 text-subtle" />
+                            Requests
+                          </Link>
+                        </li>
+                        <li>
+                          <Link to="/account" className={menuItemClass}>
+                            <UserIcon className="size-[1.125rem] shrink-0 text-subtle" />
+                            Account settings
+                          </Link>
+                        </li>
+                        <li className="mt-1 border-t border-line pt-1">
+                          <button
+                            type="button"
+                            className={`${menuItemClass} lowercase`}
+                            onClick={() => {
+                              close();
+                              handleLogout();
+                            }}
+                          >
+                            <SignOutIcon className="size-[1.125rem] shrink-0 text-subtle" />
+                            Sign out
+                          </button>
+                        </li>
+                      </ul>
+                    )}
+                  </DropdownMenu>
                 </>
               )}
-            </p>
-          </div>
-          <nav className="flex items-center gap-6" aria-label="Account">
-            <Link to="/" className={topLink}>
-              <SearchIcon className={navIcon} />
-              Browse listings
-            </Link>
-            <Link to="/wanted" className={topLink}>
-              <MegaphoneIcon className={navIcon} />
-              Wanted
-            </Link>
-            <Link to="/my/listings/new" className={topLink}>
-              <PlusCircleIcon className={navIcon} />
-              List an item
-            </Link>
-            {user?.role === 'admin' && <AdminMenu />}
-            {user && (
-              <>
-                <DropdownMenu
-                  openOnHover
-                  align="right"
-                  triggerClassName={menuTrigger}
-                  label={
-                    <span className="inline-flex items-center gap-1.5 lowercase">
-                      <UserIcon className={navIcon} />
-                      My account
-                      <CountBubble count={newRequests} />
-                    </span>
-                  }
-                >
-                  {(close) => (
-                    <ul className="lowercase">
-                      <li>
-                        <Link to="/my/listings" className={menuItemClass}>
-                          <ListingsIcon className="size-[1.125rem] shrink-0 text-subtle" />
-                          My listings
-                        </Link>
-                      </li>
-                      <li>
-                        <Link to="/messages" className={menuItemClass}>
-                          <ChatIcon className="size-[1.125rem] shrink-0 text-subtle" />
-                          <span className="flex-1">Messages</span>
-                          <CountBubble count={unreadMessages} />
-                        </Link>
-                      </li>
-                      <li>
-                        <Link to="/my/saved" className={menuItemClass}>
-                          <HeartIcon className="size-[1.125rem] shrink-0 text-subtle" />
-                          Saved
-                        </Link>
-                      </li>
-                      <li>
-                        <Link to="/my/enquiries" className={menuItemClass}>
-                          <InboxIcon className="size-[1.125rem] shrink-0 text-subtle" />
-                          <span className="flex-1">Requests</span>
-                          <CountBubble count={newRequests} />
-                        </Link>
-                      </li>
-                      <li>
-                        <Link to="/my/listings/new" className={menuItemClass}>
-                          <PlusCircleIcon className="size-[1.125rem] shrink-0 text-subtle" />
-                          List an item
-                        </Link>
-                      </li>
-                      <li>
-                        <Link to="/account" className={menuItemClass}>
-                          <UserIcon className="size-[1.125rem] shrink-0 text-subtle" />
-                          Account settings
-                        </Link>
-                      </li>
-                      <li className="mt-1 border-t border-line pt-1">
-                        <button
-                          type="button"
-                          className={`${menuItemClass} lowercase`}
-                          onClick={() => {
-                            close();
-                            handleLogout();
-                          }}
-                        >
-                          <SignOutIcon className="size-[1.125rem] shrink-0 text-subtle" />
-                          Sign out
-                        </button>
-                      </li>
-                    </ul>
-                  )}
-                </DropdownMenu>
-                <MessagesIndicator />
-                <NotificationBell />
-              </>
-            )}
-          </nav>
-        </Container>
+              {/* Glance-and-go icons: things with counts or a one-tap action. */}
+              <div className="-mx-1 flex items-center gap-1">
+                {user && (
+                  <>
+                    <Link
+                      to="/my/saved"
+                      className={topIconClass}
+                      aria-label="Saved listings"
+                      title="Saved"
+                    >
+                      <HeartIcon className="size-[1.125rem]" />
+                    </Link>
+                    <MessagesIndicator className={topIconClass} />
+                  </>
+                )}
+                <ThemeToggle className={topIconClass} />
+              </div>
+            </nav>
+          </Container>
+        )}
       </div>
 
       <Container size="wide" className="flex h-16 items-center gap-4 md:h-[4.5rem] md:gap-6">
         <Logo />
         <HeaderSearch className="hidden flex-1 md:flex" />
+        <ThemeToggle className="ml-auto size-10 md:hidden" />
         <button
           type="button"
-          className="-mr-2 ml-auto rounded-full p-2 md:hidden"
+          className="-mr-2 rounded-full p-2 md:hidden"
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
@@ -334,87 +418,80 @@ export function Header() {
       </Container>
 
       {menuOpen && (
-        <nav id="mobile-menu" className="border-t border-line md:hidden" aria-label="Mobile">
+        <nav
+          id="mobile-menu"
+          className="border-t border-line motion-safe:animate-slide-down md:hidden"
+          aria-label="Mobile"
+        >
           <Container size="wide" className="flex flex-col py-2">
-            <ButtonLink to="/my/listings/new" className="my-2">
-              <PlusCircleIcon className="size-4" />
-              List an item
-            </ButtonLink>
-            <Link to="/" className={mobileLink}>
-              <SearchIcon className={mobileIcon} />
-              Browse listings
-            </Link>
-            <Link to="/wanted" className={mobileLink}>
-              <MegaphoneIcon className={mobileIcon} />
-              Wanted
-            </Link>
-            {user ? (
+            {isAdmin ? (
               <>
-                <Link to="/my/listings" className={mobileLink}>
-                  <ListingsIcon className={mobileIcon} />
-                  My listings
+                <AdminMobileLinks />
+                <Link to="/" className={`mt-1 border-t border-line ${mobileLink}`}>
+                  <SearchIcon className={mobileIcon} />
+                  Browse listings
                 </Link>
-                <Link to="/messages" className={mobileLink}>
-                  <ChatIcon className={mobileIcon} />
-                  Messages
-                  <CountBubble count={unreadMessages} />
-                </Link>
-                <Link to="/my/saved" className={mobileLink}>
-                  <HeartIcon className={mobileIcon} />
-                  Saved
-                </Link>
-                <Link to="/my/enquiries" className={mobileLink}>
-                  <InboxIcon className={mobileIcon} />
-                  Requests
-                  <CountBubble count={newRequests} />
+                <Link to="/wanted" className={mobileLink}>
+                  <MegaphoneIcon className={mobileIcon} />
+                  Wanted
                 </Link>
                 <Link to="/account" className={mobileLink}>
                   <UserIcon className={mobileIcon} />
                   Account settings
                 </Link>
-                {user.role === 'admin' && (
-                  <>
-                    <Link to="/admin" className={mobileLink}>
-                      <ChartIcon className={mobileIcon} />
-                      Overview
-                    </Link>
-                    <Link to="/admin/listings" className={mobileLink}>
-                      <CheckIcon className={mobileIcon} />
-                      Review listings
-                    </Link>
-                    <Link to="/admin/reports" className={mobileLink}>
-                      <FlagIcon className={mobileIcon} />
-                      Reports
-                    </Link>
-                    <Link to="/admin/users" className={mobileLink}>
-                      <UsersIcon className={mobileIcon} />
-                      Users
-                    </Link>
-                    <Link to="/admin/packages" className={mobileLink}>
-                      <TagIcon className={mobileIcon} />
-                      Packages and prices
-                    </Link>
-                  </>
-                )}
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className={`mt-1 border-t border-line text-left text-subtle ${mobileLink}`}
-                >
-                  <SignOutIcon className={mobileIcon} />
-                  Sign out
-                </button>
+                <SignOutRow onClick={handleLogout} />
               </>
             ) : (
               <>
-                <Link to="/login" className={mobileLink}>
-                  <UserIcon className={mobileIcon} />
-                  Sign in
+                <ButtonLink to="/my/listings/new" className="my-2">
+                  <PlusCircleIcon className="size-4" />
+                  List an item
+                </ButtonLink>
+                <Link to="/" className={mobileLink}>
+                  <SearchIcon className={mobileIcon} />
+                  Browse listings
                 </Link>
-                <Link to="/register" className={mobileLink}>
-                  <PlusCircleIcon className={mobileIcon} />
-                  Register
+                <Link to="/wanted" className={mobileLink}>
+                  <MegaphoneIcon className={mobileIcon} />
+                  Wanted
                 </Link>
+                {user ? (
+                  <>
+                    <Link to="/my/listings" className={mobileLink}>
+                      <ListingsIcon className={mobileIcon} />
+                      My listings
+                    </Link>
+                    <Link to="/messages" className={mobileLink}>
+                      <ChatIcon className={mobileIcon} />
+                      Messages
+                      <CountBubble count={unreadMessages} />
+                    </Link>
+                    <Link to="/my/saved" className={mobileLink}>
+                      <HeartIcon className={mobileIcon} />
+                      Saved
+                    </Link>
+                    <Link to="/my/enquiries" className={mobileLink}>
+                      <InboxIcon className={mobileIcon} />
+                      Requests
+                    </Link>
+                    <Link to="/account" className={mobileLink}>
+                      <UserIcon className={mobileIcon} />
+                      Account settings
+                    </Link>
+                    <SignOutRow onClick={handleLogout} />
+                  </>
+                ) : (
+                  <>
+                    <Link to="/login" className={mobileLink}>
+                      <UserIcon className={mobileIcon} />
+                      Sign in
+                    </Link>
+                    <Link to="/register" className={mobileLink}>
+                      <PlusCircleIcon className={mobileIcon} />
+                      Register
+                    </Link>
+                  </>
+                )}
               </>
             )}
           </Container>

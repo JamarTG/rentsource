@@ -4,6 +4,10 @@ import { addDays, jamaicaToday } from '../dates.js';
 
 export const WANTED_DAYS = 30;
 export const MAX_OPEN_WANTED = 5;
+/** "Needed soon" means needed within this many days. */
+export const WANTED_SOON_DAYS = 7;
+export const WANTED_SORTS = ['newest', 'soonest'] as const;
+export type WantedSort = (typeof WANTED_SORTS)[number];
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a date');
 const optionalDay = z
@@ -27,7 +31,11 @@ export const wantedInputSchema = z
     parishId: z.number({ error: 'Choose a parish' }).int().positive('Choose a parish'),
     budgetCents: z
       .union([
-        z.number().int().positive('Must be more than J$0').max(MAX_PRICE_CENTS, 'That amount is too large'),
+        z
+          .number()
+          .int()
+          .positive('Must be more than J$0')
+          .max(MAX_PRICE_CENTS, 'That amount is too large'),
         z.null(),
       ])
       .optional()
@@ -42,16 +50,32 @@ export const wantedInputSchema = z
   .superRefine((v, ctx) => {
     const today = jamaicaToday();
     if (v.neededFrom && v.neededFrom < today) {
-      ctx.addIssue({ code: 'custom', path: ['neededFrom'], message: "The date can't be in the past" });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['neededFrom'],
+        message: "The date can't be in the past",
+      });
     }
     if (v.neededFrom && v.neededFrom > addDays(today, 365)) {
-      ctx.addIssue({ code: 'custom', path: ['neededFrom'], message: 'Choose a date within the next year' });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['neededFrom'],
+        message: 'Choose a date within the next year',
+      });
     }
     if (v.neededUntil && v.neededFrom && v.neededUntil < v.neededFrom) {
-      ctx.addIssue({ code: 'custom', path: ['neededUntil'], message: 'Must be on or after the start date' });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['neededUntil'],
+        message: 'Must be on or after the start date',
+      });
     }
     if (v.budgetCents && !v.budgetPeriod) {
-      ctx.addIssue({ code: 'custom', path: ['budgetPeriod'], message: 'Choose per day, week, etc.' });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['budgetPeriod'],
+        message: 'Choose per day, week, etc.',
+      });
     }
   });
 

@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import type { IncomingHttpHeaders } from 'node:http';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import {
+  LISTING_PACKAGE_KINDS,
   BRAND,
   type CheckoutResult,
   type ListingStatus,
@@ -69,6 +70,9 @@ export async function createCheckout(
       'One of those packages is no longer available. Refresh and try again.',
       'package_unavailable',
     );
+  }
+  if (chosen.some((p) => !(LISTING_PACKAGE_KINDS as readonly string[]).includes(p.kind))) {
+    throw badRequest('That package isn’t for listings.', 'package_unavailable');
   }
   const kinds = new Set<PackageKind>(chosen.map((p) => p.kind));
   if (kinds.size !== chosen.length) {
@@ -356,7 +360,8 @@ async function fulfilOrder(tx: DbOrTx, orderId: number, now: Date): Promise<void
   }
 
   for (const item of items) {
-    if (item.kind === 'listing') continue;
+    // Listing orders only ever hold listing kinds (checked at checkout); skip anything else.
+    if (item.kind !== 'featured' && item.kind !== 'boost') continue;
     await schedulePromotion(tx, listing.id, item.kind, item.durationDays, {
       source: 'purchase',
       grantedBy: null,

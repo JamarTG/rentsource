@@ -10,6 +10,7 @@ export function ConfirmDialog({
   confirmLabel,
   tone = 'primary',
   reasonLabel,
+  minReasonLength = 3,
   loading = false,
   error,
   onConfirm,
@@ -21,6 +22,8 @@ export function ConfirmDialog({
   confirmLabel: string;
   tone?: 'primary' | 'danger';
   reasonLabel?: string;
+  /** Shortest reason accepted; match the API's rule so the button never enables too early. */
+  minReasonLength?: number;
   loading?: boolean;
   error?: string | null;
   onConfirm: (reason: string) => void;
@@ -39,7 +42,7 @@ export function ConfirmDialog({
 
   if (!open) return null;
   const needsReason = Boolean(reasonLabel);
-  const canConfirm = !needsReason || reason.trim().length >= 3;
+  const canConfirm = !needsReason || reason.trim().length >= minReasonLength;
 
   return (
     <div
@@ -50,11 +53,11 @@ export function ConfirmDialog({
     >
       <button
         type="button"
-        className="absolute inset-0 bg-ink/40"
+        className="absolute inset-0 bg-black/40 motion-safe:animate-fade-in"
         aria-label="Cancel"
         onClick={onClose}
       />
-      <div className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+      <div className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-xl motion-safe:animate-dialog-in">
         <h2 id={titleId} className="text-lg font-bold">
           {title}
         </h2>

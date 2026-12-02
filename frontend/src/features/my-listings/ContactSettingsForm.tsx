@@ -21,7 +21,7 @@ export function ContactSettingsCard({ className = '' }: { className?: string }) 
         Shown on your listings to signed-in users only. Choose what you're comfortable sharing.
       </p>
       {isPending || !data ? (
-        <Spinner className="mt-4 size-5 text-brand-600" />
+        <Spinner className="mt-4 size-5 text-brand-strong" />
       ) : (
         <ContactSettingsForm settings={data} />
       )}

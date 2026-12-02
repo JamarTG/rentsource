@@ -44,7 +44,7 @@ export type ListingStatus = (typeof LISTING_STATUSES)[number];
 export const LISTING_STATUS_LABELS: Record<ListingStatus, string> = {
   draft: 'Draft',
   pending_review: 'In review',
-  pending_payment: 'Awaiting payment',
+  pending_payment: 'Ready to publish',
   active: 'Live',
   paused: 'Paused',
   expired: 'Expired',

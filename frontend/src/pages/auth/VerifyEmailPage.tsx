@@ -38,7 +38,7 @@ export function VerifyEmailPage() {
           {verify.error?.message ?? 'This confirmation link is incomplete.'} You can request a new
           link from your account page.
         </p>
-        <Link to="/account" className="mt-6 inline-block font-semibold text-brand-700">
+        <Link to="/account" className="mt-6 inline-block font-semibold text-brand-strong">
           Go to your account
         </Link>
       </AuthCard>

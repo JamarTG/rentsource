@@ -23,5 +23,17 @@ services:
       - '1025:1025'
       - '8025:8025'
 
+  # Listing search (typo-tolerant, synonyms). Set MEILI_URL and MEILI_API_KEY in backend/.env.
+  meilisearch:
+    image: getmeili/meilisearch:v1.59.0
+    environment:
+      MEILI_MASTER_KEY: dev_master_key_change_me_123
+      MEILI_ENV: development
+    ports:
+      - '127.0.0.1:7700:7700'
+    volumes:
+      - meili-data:/meili_data
+
 volumes:
   mysql-data:
+  meili-data:

@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, isNotNull, sum } from 'drizzle-orm';
+import { and, count, desc, eq, gte, isNotNull, ne, sum } from 'drizzle-orm';
 import {
   formatJMD,
   LISTING_STATUSES,
@@ -19,6 +19,7 @@ import {
 } from '../../db/schema/index.js';
 import { alias } from 'drizzle-orm/mysql-core';
 import { countOpenReports } from '../reports/reports.service.js';
+import { pendingVerificationCount } from '../verification/verification.service.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const FEED_SIZE = 20;
@@ -197,9 +198,13 @@ export async function getOverview(): Promise<AdminOverview> {
     [revenue],
     activity,
     openReports,
+    pendingVerifications,
   ] = await Promise.all([
-    db.select({ n: count() }).from(users),
-    db.select({ n: count() }).from(users).where(gte(users.createdAt, weekAgo)),
+    db.select({ n: count() }).from(users).where(ne(users.status, 'deleted')),
+    db
+      .select({ n: count() })
+      .from(users)
+      .where(and(gte(users.createdAt, weekAgo), ne(users.status, 'deleted'))),
     db.select({ n: count() }).from(users).where(eq(users.status, 'suspended')),
     db.select({ status: listings.status, n: count() }).from(listings).groupBy(listings.status),
     db.select({ n: count() }).from(enquiries).where(gte(enquiries.createdAt, weekAgo)),
@@ -209,6 +214,7 @@ export async function getOverview(): Promise<AdminOverview> {
       .where(and(eq(orders.status, 'paid'), gte(orders.paidAt, monthAgo))),
     activityFeed(),
     countOpenReports(),
+    pendingVerificationCount(),
   ]);
 
   const byStatus = Object.fromEntries(LISTING_STATUSES.map((s) => [s, 0])) as Record<
@@ -223,6 +229,7 @@ export async function getOverview(): Promise<AdminOverview> {
     requestsThisWeek: requests?.n ?? 0,
     revenueThisMonthCents: Number(revenue?.total ?? 0),
     openReports,
+    pendingVerifications,
     activity,
   };
 }

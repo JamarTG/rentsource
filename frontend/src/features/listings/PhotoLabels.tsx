@@ -33,7 +33,9 @@ export function PhotoLabels({
 
 function PhotoLabel({ children, gold = false }: { children: ReactNode; gold?: boolean }) {
   return (
-    <span className={`inline-flex h-6 items-center gap-1 text-xs font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.18)] ${gold ? 'px-2 bg-linear-to-b from-gold-100/85 via-gold-300/80 to-gold-500/80 text-gold-800 backdrop-blur-md' : 'rounded-full px-2.5 bg-white text-ink'}`}>
+    <span
+      className={`inline-flex h-6 items-center gap-1 text-xs font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.18)] ${gold ? 'px-2 bg-linear-to-b from-gold-100/85 via-gold-300/80 to-gold-500/80 text-gold-800 backdrop-blur-md' : 'rounded-full px-2.5 bg-white text-ink'}`}
+    >
       {children}
     </span>
   );

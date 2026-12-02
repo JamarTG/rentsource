@@ -30,6 +30,8 @@ import {
   promotionsByListing,
 } from '../promotions/promotions.service.js';
 import { publicDisplayName, toPhoto, toSummary, type SummaryRow } from './listings.serializer.js';
+import { matchListingIds } from './search-engine.js';
+import { verifiedBusinessNames } from '../verification/verification.service.js';
 
 /**
  * The single definition of "publicly visible". Every public query uses it, so nothing
@@ -150,14 +152,48 @@ async function countByCategory(where: SQL | undefined): Promise<Record<string, n
   return counts;
 }
 
-function filterConditions(params: ListingSearchParams): { conditions: SQL[]; relevance: SQL | null } {
+/**
+ * Turns the search words into a SQL condition plus a best-match-first ordering.
+ * Meilisearch when it's set up (typos, synonyms, category names); otherwise MySQL full-text.
+ */
+async function textMatch(
+  q: string | undefined,
+): Promise<{ condition: SQL; bestFirst: SQL } | null> {
+  const text = q?.trim();
+  // Symbols alone ("++*") aren't a search: show everything, as if no words were typed.
+  if (!text || !/[\p{L}\p{N}]/u.test(text)) return null;
+
+  const ids = await matchListingIds(text);
+  if (ids) {
+    if (ids.length === 0) return { condition: sql`FALSE`, bestFirst: sql`0` };
+    return {
+      condition: inArray(listings.id, ids),
+      // FIELD() gives each id its position in the engine's ranking (1 = best).
+      bestFirst: sql`FIELD(${listings.id}, ${sql.join(
+        ids.map((id) => sql`${id}`),
+        sql`, `,
+      )})`,
+    };
+  }
+
+  const booleanQuery = toBooleanQuery(text);
+  if (!booleanQuery) return null;
+  const matchAll = sql`MATCH(${listings.title}, ${listings.description}) AGAINST (${booleanQuery} IN BOOLEAN MODE)`;
+  return {
+    condition: matchAll,
+    bestFirst: sql`-(MATCH(${listings.title}) AGAINST (${booleanQuery} IN BOOLEAN MODE) * 2 + ${matchAll})`,
+  };
+}
+
+async function filterConditions(
+  params: ListingSearchParams,
+): Promise<{ conditions: SQL[]; relevance: SQL | null }> {
   const conditions: SQL[] = [publiclyVisible()];
   let relevance: SQL | null = null;
-  const booleanQuery = toBooleanQuery(params.q);
-  if (booleanQuery) {
-    const matchAll = sql`MATCH(${listings.title}, ${listings.description}) AGAINST (${booleanQuery} IN BOOLEAN MODE)`;
-    conditions.push(matchAll);
-    relevance = sql`(MATCH(${listings.title}) AGAINST (${booleanQuery} IN BOOLEAN MODE) * 2 + ${matchAll})`;
+  const match = await textMatch(params.q);
+  if (match) {
+    conditions.push(match.condition);
+    relevance = match.bestFirst;
   }
   if (params.parish) conditions.push(eq(parishes.slug, params.parish));
   if (params.minPrice !== undefined)
@@ -179,7 +215,7 @@ export async function newMatchingListings(
   since: Date,
   limit = 6,
 ): Promise<{ items: ListingSummary[]; total: number }> {
-  const { conditions } = filterConditions(params);
+  const { conditions } = await filterConditions(params);
   conditions.push(gt(listings.activatedAt, since));
   if (params.category) {
     const ids = await categoryIdsForSlug(params.category);
@@ -195,13 +231,16 @@ export async function newMatchingListings(
     .where(where);
   const total = totals?.total ?? 0;
   if (total === 0) return { items: [], total: 0 };
-  const rows = await selectSummaries().where(where).orderBy(desc(listings.activatedAt)).limit(limit);
+  const rows = await selectSummaries()
+    .where(where)
+    .orderBy(desc(listings.activatedAt))
+    .limit(limit);
   return { items: await withCoverPhotos(rows), total };
 }
 
 export async function searchListings(params: ListingSearchParams): Promise<ListingSearchResults> {
   const page = params.page ?? 1;
-  const { conditions, relevance } = filterConditions(params);
+  const { conditions, relevance } = await filterConditions(params);
 
   const categoryCounts = await countByCategory(and(...conditions));
   const empty = {
@@ -249,7 +288,7 @@ export async function searchListings(params: ListingSearchParams): Promise<Listi
   // "cheapest first" is always honest.
   const boostedFirst = sql`CASE WHEN ${hasActivePromotion('boost')} THEN 0 ELSE 1 END`;
   const orderBy: SQL[] = {
-    relevance: [boostedFirst, sql`${relevance} DESC`, desc(listings.activatedAt)],
+    relevance: relevance ? [boostedFirst, sql`${relevance} ASC`, desc(listings.activatedAt)] : [],
     newest: [boostedFirst, desc(listings.activatedAt), desc(listings.id)],
     price_asc: [asc(listings.priceCents), desc(listings.id)],
     price_desc: [desc(listings.priceCents), desc(listings.id)],
@@ -355,6 +394,7 @@ export async function getListingDetail(
       owner: {
         displayName: publicDisplayName(owner.fullName),
         memberSince: owner.createdAt.toISOString(),
+        verifiedBusiness: (await verifiedBusinessNames([owner.id])).get(owner.id) ?? null,
       },
       isPreview: !isPublic,
       viewerIsOwner: viewer?.id === listing.ownerId,

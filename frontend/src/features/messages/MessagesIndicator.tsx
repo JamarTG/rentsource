@@ -12,7 +12,7 @@ interface Toast {
   preview: string;
 }
 
-export function MessagesIndicator() {
+export function MessagesIndicator({ className = '' }: { className?: string }) {
   const { pathname } = useLocation();
   const onMessages = pathname.startsWith('/messages');
   const { count, loaded } = useUnreadMessages(onMessages);
@@ -57,13 +57,16 @@ export function MessagesIndicator() {
     <>
       <Link
         to="/messages"
-        className="flex items-center gap-1 hover:text-ink"
+        className={className}
         aria-label={`Messages${count ? `, ${count} unread` : ''}`}
         title="Messages"
       >
-        <ChatIcon className="size-4" />
+        <ChatIcon className="size-[1.125rem]" />
         {count > 0 && (
-          <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-accent-400 px-1 text-[0.6875rem] font-bold leading-none text-ink">
+          <span
+            key={count}
+            className="absolute -right-1.5 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-accent-400 px-1 text-[0.625rem] font-bold leading-none text-on-accent motion-safe:animate-pop"
+          >
             {count > 99 ? '99+' : count}
           </span>
         )}
@@ -72,9 +75,9 @@ export function MessagesIndicator() {
       {toast && (
         <div
           role="status"
-          className="fixed bottom-4 right-4 z-50 flex w-[min(24rem,calc(100vw-2rem))] items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 text-sm shadow-lg"
+          className="fixed bottom-4 right-4 z-50 flex w-[min(24rem,calc(100vw-2rem))] items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 text-sm shadow-lg motion-safe:animate-toast-in"
         >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-strong">
             <ChatIcon className="size-5" />
           </span>
           <Link

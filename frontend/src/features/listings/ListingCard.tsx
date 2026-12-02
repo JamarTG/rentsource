@@ -17,7 +17,7 @@ function isNewListing(listing: ListingSummary): boolean {
 function NewLabel({ listing }: { listing: ListingSummary }) {
   if (!isNewListing(listing)) return null;
   return (
-    <span className="mb-0.5 text-[0.6875rem] font-bold uppercase tracking-wide text-brand-700">
+    <span className="mb-0.5 text-[0.6875rem] font-bold uppercase tracking-wide text-brand-strong">
       New
     </span>
   );
@@ -65,9 +65,7 @@ export function ListingCard({ listing }: { listing: ListingSummary }) {
           {price.amount} <span className="text-sm font-medium text-subtle">{price.period}</span>
         </p>
         <DeliveryLine listing={listing} />
-        <p className="mt-0.5 text-[0.8125rem] text-subtle">
-          {listing.parish.name}
-        </p>
+        <p className="mt-0.5 text-[0.8125rem] text-subtle">{listing.parish.name}</p>
       </Link>
     </div>
   );
@@ -122,9 +120,7 @@ export function ListingList({ listings }: { listings: ListingSummary[] }) {
                 <h3 className="line-clamp-2 text-base font-medium group-hover:underline sm:text-lg">
                   {listing.title}
                 </h3>
-                <p className="mt-0.5 text-sm text-subtle">
-                  {listing.parish.name}
-                </p>
+                <p className="mt-0.5 text-sm text-subtle">{listing.parish.name}</p>
                 <p className="mt-2 text-xl font-bold sm:text-2xl">
                   {price.amount}{' '}
                   <span className="text-sm font-normal text-subtle">{price.period}</span>

@@ -9,7 +9,7 @@ export type TagTone = 'neutral' | 'positive' | 'attention' | 'critical' | 'inver
 
 const tones: Record<Exclude<TagTone, 'inverse'>, string> = {
   neutral: 'border-ink/40 text-ink',
-  positive: 'border-brand-700 text-brand-700',
+  positive: 'border-brand-strong text-brand-strong',
   // Coral outline with dark text: "needs a look" without reading as an error.
   attention: 'border-accent-400 text-ink',
   critical: 'border-danger text-danger',

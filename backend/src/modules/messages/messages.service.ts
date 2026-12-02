@@ -1,9 +1,16 @@
 import { and, asc, desc, eq, gt, inArray, isNull, lte, or, sql } from 'drizzle-orm';
-import type { ChatMessage, ConversationSummary, ConversationThread } from '@rentsource/shared';
+import {
+  formatJMD,
+  PRICE_PERIOD_LABELS,
+  type ChatMessage,
+  type ConversationSummary,
+  type ConversationThread,
+} from '@rentsource/shared';
 import { env } from '../../config/env.js';
 import { db, isDuplicateKeyError, type DbOrTx } from '../../db/client.js';
 import {
   conversations,
+  parishes,
   enquiries,
   listings,
   messages,
@@ -16,10 +23,12 @@ import {
 import { badRequest, conflict, notFound } from '../../lib/errors.js';
 import { kickOutbox, queueEmail } from '../../lib/email/outbox.js';
 import { newMessageTemplate } from '../../lib/email/templates/messages.js';
+import type { EmailListing } from '../../lib/email/layout.js';
+import { storage } from '../../lib/storage.js';
 import { logger } from '../../lib/logger.js';
 import { isPubliclyVisible, publiclyVisible } from '../listings/listings.public.js';
 import { photosByListing } from '../listings/photos.queries.js';
-import { publicDisplayName, toPhoto } from '../listings/listings.serializer.js';
+import { photoKeys, publicDisplayName, toPhoto } from '../listings/listings.serializer.js';
 
 const THREAD_LIMIT = 300;
 const EMAIL_DELAY_MS = 5 * 60 * 1000;
@@ -411,8 +420,14 @@ export async function emailUnreadMessages(): Promise<number> {
           tx.select().from(users).where(eq(users.id, latest.senderId)),
           conversation.listingId
             ? tx
-                .select({ title: listings.title })
+                .select({
+                  title: listings.title,
+                  priceCents: listings.priceCents,
+                  pricePeriod: listings.pricePeriod,
+                  parish: parishes.name,
+                })
                 .from(listings)
+                .innerJoin(parishes, eq(parishes.id, listings.parishId))
                 .where(eq(listings.id, conversation.listingId))
             : tx
                 .select({ title: wantedPosts.title })
@@ -420,6 +435,21 @@ export async function emailUnreadMessages(): Promise<number> {
                 .where(eq(wantedPosts.id, conversation.wantedId ?? 0)),
         ]);
         if (!recipient || recipient.status !== 'active' || !sender || !subject) return;
+        // Chats about a listing show it (photo, price, parish) at the top of the email.
+        let listing: EmailListing | undefined;
+        if (conversation.listingId && 'priceCents' in subject) {
+          const cover = (await photosByListing([conversation.listingId])).get(
+            conversation.listingId,
+          )?.[0];
+          listing = {
+            title: subject.title,
+            price: formatJMD(subject.priceCents),
+            details: `${PRICE_PERIOD_LABELS[subject.pricePeriod]} · ${subject.parish}`,
+            imageUrl: cover
+              ? `${env.APP_URL}${storage.publicUrl(photoKeys(cover.storageKey).full)}`
+              : null,
+          };
+        }
         await queueEmail(
           tx,
           recipient.email,
@@ -428,6 +458,7 @@ export async function emailUnreadMessages(): Promise<number> {
             recipientName: recipient.fullName.split(' ')[0] ?? recipient.fullName,
             senderName: publicDisplayName(sender.fullName),
             listingTitle: subject.title,
+            listing,
             count: unread.length,
             latest: latest.body,
             url: `${env.APP_URL}/messages/${conversation.id}`,

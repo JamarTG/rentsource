@@ -10,7 +10,7 @@ import {
 } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
 import { PillRow, PillToggle } from '@/components/ui/PillToggle';
-import { Button, ButtonLink } from '@/components/ui/Button';
+import { Button } from '@/components/ui/Button';
 import { PageSpinner, Spinner } from '@/components/ui/Spinner';
 import { CheckIcon, XIcon } from '@/components/ui/icons';
 import { useAdminListings, useModerate } from '@/features/admin/hooks';
@@ -42,11 +42,6 @@ export function AdminListingsPage() {
       <PageHeader
         title="Review listings"
         description="Approve or reject new listings, and take down anything inappropriate."
-        action={
-          <ButtonLink to="/admin/packages" variant="secondary">
-            Packages and prices
-          </ButtonLink>
-        }
       />
 
       <div>
@@ -251,7 +246,7 @@ function DecisionButton({
       <span
         className={`flex size-12 items-center justify-center rounded-full transition-colors ${
           tone === 'approve'
-            ? 'bg-brand-600 text-white group-hover:bg-brand-700'
+            ? 'bg-brand-600 text-on-fill group-hover:bg-brand-700'
             : 'border-2 border-danger bg-white text-danger group-hover:bg-danger-50'
         }`}
       >
