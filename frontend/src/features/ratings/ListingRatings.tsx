@@ -29,14 +29,14 @@ export function RatingSummary({ ratings }: { ratings: Ratings }) {
 /** The Ratings section under a listing's description. */
 export function ListingRatings({ ratings }: { ratings: Ratings }) {
   const [showAll, setShowAll] = useState(false);
+  // Nothing until the first rating: a page of "No ratings yet" makes a new site look empty.
+  if (!ratings.count || ratings.average === null) return null;
   const shown = showAll ? ratings.items : ratings.items.slice(0, FIRST_SHOWN);
 
   return (
     <section id="ratings" className="scroll-mt-24">
       <h2 className="text-lg font-bold">Ratings</h2>
-      {!ratings.count || ratings.average === null ? (
-        <p className="mt-2 text-sm text-subtle">No ratings yet.</p>
-      ) : (
+      {
         <>
           <div className="mt-2 flex items-center gap-3">
             <span className="text-3xl font-bold">{ratings.average.toFixed(1)}</span>
@@ -62,7 +62,7 @@ export function ListingRatings({ ratings }: { ratings: Ratings }) {
             </button>
           )}
         </>
-      )}
+      }
     </section>
   );
 }
