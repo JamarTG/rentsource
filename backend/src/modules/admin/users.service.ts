@@ -11,6 +11,7 @@ import {
   enquiries,
   listings,
   orders,
+  ratings,
   sessions,
   userModerationActions,
   users,
@@ -19,6 +20,9 @@ import {
 import { conflict, notFound } from '../../lib/errors.js';
 import { photosByListing } from '../listings/photos.queries.js';
 import { toPhoto } from '../listings/listings.serializer.js';
+import { ownerResponse } from '../enquiries/response.js';
+import { ratingsGivenBy, ratingsReceivedBy } from '../ratings/ratings.service.js';
+import { reportsForUser } from './user-reports.js';
 
 const PAGE_SIZE = 25;
 
@@ -145,17 +149,24 @@ export async function getUserDetail(userId: number): Promise<AdminUserDetail> {
       .orderBy(desc(listings.createdAt))
       .limit(100),
     db
-      .select({ enquiry: enquiries, slug: listings.slug, ownerName: users.fullName })
+      .select({
+        enquiry: enquiries,
+        slug: listings.slug,
+        ownerName: users.fullName,
+        ratingStars: ratings.stars,
+      })
       .from(enquiries)
       .innerJoin(listings, eq(listings.id, enquiries.listingId))
       .innerJoin(users, eq(users.id, enquiries.ownerId))
+      .leftJoin(ratings, eq(ratings.enquiryId, enquiries.id))
       .where(eq(enquiries.renterId, user.id))
       .orderBy(desc(enquiries.createdAt))
       .limit(50),
     db
-      .select({ enquiry: enquiries, slug: listings.slug })
+      .select({ enquiry: enquiries, slug: listings.slug, ratingStars: ratings.stars })
       .from(enquiries)
       .innerJoin(listings, eq(listings.id, enquiries.listingId))
+      .leftJoin(ratings, eq(ratings.enquiryId, enquiries.id))
       .where(eq(enquiries.ownerId, user.id))
       .orderBy(desc(enquiries.createdAt))
       .limit(50),
@@ -175,15 +186,27 @@ export async function getUserDetail(userId: number): Promise<AdminUserDetail> {
       .limit(50),
   ]);
 
-  const photos = await photosByListing(listingRows.map((l) => l.id));
+  const [photos, response, ratingsGiven, ratingsReceived, reports] = await Promise.all([
+    photosByListing(listingRows.map((l) => l.id)),
+    ownerResponse(user.id),
+    ratingsGivenBy(user.id),
+    ratingsReceivedBy(user.id),
+    reportsForUser(user.id),
+  ]);
   const request = (
     e: typeof enquiries.$inferSelect,
     slug: string,
+    otherPartyId: number,
     otherPartyName: string,
+    ratingStars: number | null,
   ): AdminUserRequest => ({
     id: e.id,
     listing: { slug, title: e.listingTitle },
+    otherParty: { id: otherPartyId, name: otherPartyName },
     otherPartyName,
+    status: e.status,
+    ownerRespondedAt: e.ownerRespondedAt?.toISOString() ?? null,
+    ratingStars,
     startDate: e.startDate,
     endDate: e.endDate,
     createdAt: e.createdAt.toISOString(),
@@ -199,8 +222,12 @@ export async function getUserDetail(userId: number): Promise<AdminUserDetail> {
         createdAt: l.createdAt.toISOString(),
       };
     }),
-    requestsSentList: sent.map((r) => request(r.enquiry, r.slug, r.ownerName)),
-    requestsReceivedList: received.map((r) => request(r.enquiry, r.slug, r.enquiry.renterName)),
+    requestsSentList: sent.map((r) =>
+      request(r.enquiry, r.slug, r.enquiry.ownerId, r.ownerName, r.ratingStars),
+    ),
+    requestsReceivedList: received.map((r) =>
+      request(r.enquiry, r.slug, r.enquiry.renterId, r.enquiry.renterName, r.ratingStars),
+    ),
     orders: orderRows.map((r) => ({
       id: r.order.id,
       status: r.order.status,
@@ -214,6 +241,11 @@ export async function getUserDetail(userId: number): Promise<AdminUserDetail> {
       adminName: h.adminName,
       createdAt: h.action.createdAt.toISOString(),
     })),
+    response,
+    ratingsGiven,
+    ratingsReceived,
+    reportsFiled: reports.filed,
+    reportsAgainst: reports.against,
   };
 }
 

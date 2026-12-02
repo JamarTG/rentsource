@@ -22,8 +22,7 @@ export function chatSubject(c: ConversationSummary): ChatSubject {
         linkLabel: '',
         thumbUrl: null,
         detail: 'Official message from RentSource staff',
-        notice:
-          "Official message from RentSource staff. We'll never ask for your password or payment details here.",
+        notice: 'Official message from RentSource staff.',
         official: true,
       };
     }

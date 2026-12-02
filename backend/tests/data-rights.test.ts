@@ -32,29 +32,6 @@ async function ownerRenterAndChat() {
   return { owner, admin, renter, renterUser, listing };
 }
 
-describe('data export', () => {
-  it('downloads everything held about the user as a JSON file', async () => {
-    const { renter, listing } = await ownerRenterAndChat();
-
-    const res = await renter.get('/api/account/export');
-    expect(res.status).toBe(200);
-    expect(res.headers['content-disposition']).toMatch(/attachment; filename="?rentsource-data-/);
-    const data = JSON.parse(res.text);
-    expect(data.account).toMatchObject({ email: 'renter@example.com', fullName: 'Rita Renter' });
-    expect(data.account.termsAcceptedAt).toBeTruthy();
-    expect(data.savedListings.map((s: { listingId: number }) => s.listingId)).toEqual([listing.id]);
-    expect(data.conversations[0].messages[0]).toMatchObject({
-      from: 'you',
-      body: 'Is it free on Saturday?',
-    });
-    expect(data.account).not.toHaveProperty('passwordHash');
-  });
-
-  it('needs a signed-in user', async () => {
-    expect((await client().get('/api/account/export')).status).toBe(401);
-  });
-});
-
 describe('account deletion', () => {
   it('refuses the wrong password and changes nothing', async () => {
     const { client: c } = await registerVerifiedUser();

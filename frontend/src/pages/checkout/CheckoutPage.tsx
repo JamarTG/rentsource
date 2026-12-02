@@ -154,7 +154,7 @@ export function CheckoutPage() {
               <ul className="mt-3 space-y-1.5 text-sm">
                 {items.map((p) => (
                   <li key={p.id} className="flex justify-between gap-4">
-                    <span>
+                    <span className="min-w-0 truncate" title={p.name}>
                       {PACKAGE_KIND_LABELS[p.kind]}: {p.name}
                     </span>
                     <span className="font-semibold">{formatJMD(p.priceCents)}</span>

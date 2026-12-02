@@ -32,6 +32,11 @@ export const enquiries = mysqlTable(
     message: text('message').notNull(),
     status: mysqlEnum('status', ENQUIRY_STATUSES).notNull().default('new'),
     ownerSeenAt: utcDatetime('owner_seen_at'),
+    /**
+     * First time the owner visibly acted on the request: a chat message in its conversation
+     * or a status change. Feeds the public response rate and typical reply time.
+     */
+    ownerRespondedAt: utcDatetime('owner_responded_at'),
     ...timestamps,
   },
   (t) => [
@@ -39,6 +44,7 @@ export const enquiries = mysqlTable(
     index('enquiries_renter_idx').on(t.renterId, t.createdAt),
     index('enquiries_renter_listing_idx').on(t.renterId, t.listingId, t.createdAt),
     index('enquiries_listing_idx').on(t.listingId),
+    index('enquiries_owner_response_idx').on(t.ownerId, t.createdAt, t.ownerRespondedAt),
   ],
 );
 

@@ -10,7 +10,7 @@ export function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy policy"
-      intro={`This explains what ${BRAND.name} collects about you, why, who sees it, and how to download or delete it.`}
+      intro={`This explains what ${BRAND.name} collects about you, why, who sees it, and how to get a copy or delete it.`}
     >
       <LegalSection title="Who we are">
         <p>
@@ -43,7 +43,7 @@ export function PrivacyPage() {
             and wanted posts.
           </li>
           <li>
-            <strong>Reports</strong> you make about listings.
+            <strong>Reports</strong> you make about listings and conversations.
           </li>
           <li>
             <strong>Payments:</strong> what you bought, the amount and when. Card details go
@@ -93,7 +93,8 @@ export function PrivacyPage() {
             including the details you put in them.
           </li>
           <li>
-            <strong>Our staff:</strong> to review listings, handle reports and support you.
+            <strong>Our staff:</strong> to review listings, handle reports and support you. If
+            someone reports a conversation, our staff read the messages in it.
           </li>
           <li>
             <strong>Service providers</strong> who work for us: website hosting, email delivery and
@@ -114,6 +115,10 @@ export function PrivacyPage() {
             Payment records: {LEGAL.paymentRecordYears} years, for tax and accounting, even after
             you delete your account. They're kept under the name "Deleted user".
           </li>
+          <li>
+            Reported conversations: a copy of the messages is kept with the report as a safety
+            record, even if the chat or an account is deleted later.
+          </li>
           <li>Backups: copies roll off within a few weeks.</li>
         </LegalList>
       </LegalSection>
@@ -122,11 +127,11 @@ export function PrivacyPage() {
         <p>Under the Data Protection Act, 2020 you can:</p>
         <LegalList>
           <li>
-            <strong>Get a copy of your data.</strong> Download it any time from{' '}
-            <Link to="/account" className="underline">
-              your account
-            </Link>
-            .
+            <strong>Get a copy of your data.</strong> Email{' '}
+            <a href={`mailto:${LEGAL.contactEmail}`} className="underline">
+              {LEGAL.contactEmail}
+            </a>{' '}
+            from the address on your account and we'll send it within 30 days.
           </li>
           <li>
             <strong>Correct it.</strong> Edit your profile, listings and contact settings yourself.

@@ -24,6 +24,7 @@ import {
 } from '../../db/schema/index.js';
 import { alias } from 'drizzle-orm/mysql-core';
 import { countOpenReports } from '../reports/reports.service.js';
+import { countOpenConversationReports } from '../reports/conversation-reports.service.js';
 import { pendingVerificationCount } from '../verification/verification.service.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -388,7 +389,7 @@ export async function getOverview(): Promise<AdminOverview> {
       .from(orders)
       .where(and(eq(orders.status, 'paid'), gte(orders.paidAt, monthAgo))),
     activityFeed(),
-    countOpenReports(),
+    Promise.all([countOpenReports(), countOpenConversationReports()]).then(([l, c]) => l + c),
     pendingVerificationCount(),
   ]);
 

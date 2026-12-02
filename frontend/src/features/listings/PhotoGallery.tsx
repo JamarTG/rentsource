@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react';
 import type { ListingPhoto } from '@rentsource/shared';
-import { buttonClasses } from '@/components/ui/Button';
 import { Tag } from '@/components/ui/Tag';
 
 export function PhotoGallery({
@@ -40,13 +39,22 @@ export function PhotoGallery({
           if (e.key === 'ArrowRight') go(1);
         }}
       >
+        {/* Fills the space beside photos of a different shape with a blur of the photo itself.
+            Uses the thumbnail: already loaded for the strip below, and the blur hides its size. */}
+        <img
+          key={`backdrop-${current.id}`}
+          src={current.thumbUrl}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 size-full scale-125 object-cover opacity-70 blur-2xl motion-safe:animate-fade-in"
+        />
         <img
           key={current.id}
           src={current.url}
           alt={`${title}, photo ${index + 1} of ${photos.length}`}
           width={current.width}
           height={current.height}
-          className="mx-auto aspect-[4/3] max-h-[min(34rem,65vh)] w-full object-contain motion-safe:animate-fade-in"
+          className="relative mx-auto aspect-[4/3] max-h-[min(34rem,65vh)] w-full object-contain motion-safe:animate-fade-in"
         />
         {overlay}
         <GalleryArrow direction="previous" onClick={() => go(-1)} disabled={index === 0} />
@@ -83,6 +91,20 @@ export function PhotoGallery({
   );
 }
 
+/**
+ * Raised green photo arrows: a deeper version of the primary button so they stand out on any
+ * photo. They stay green when there's no photo that way, just faded.
+ */
+const arrowClasses = [
+  'inline-flex size-11 items-center justify-center rounded-full text-on-fill',
+  'border border-brand-800/50 bg-linear-to-b from-brand-400 via-brand-500 to-brand-700',
+  'shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-2px_0_rgba(0,0,0,0.2)]',
+  'transition-[transform,filter,box-shadow] duration-100 hover:brightness-110',
+  'active:translate-y-px active:scale-[0.97] active:shadow-[inset_0_2px_3px_rgba(0,0,0,0.25)]',
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
+  'disabled:pointer-events-none disabled:opacity-45',
+].join(' ');
+
 function GalleryArrow({
   direction,
   onClick,
@@ -101,17 +123,19 @@ function GalleryArrow({
         onClick={onClick}
         disabled={disabled}
         aria-label={`${direction === 'next' ? 'Next' : 'Previous'} photo`}
-        className={buttonClasses('secondary', 'iconLg')}
+        className={arrowClasses}
       >
         <svg
-          className="size-5"
+          className="size-5 drop-shadow-[0_1px_0_rgba(0,0,0,0.3)]"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2"
+          strokeWidth="2.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
           aria-hidden="true"
         >
-          <path d={direction === 'next' ? 'm9 6 6 6-6 6' : 'm15 6-6 6 6 6'} />
+          <path d={direction === 'next' ? 'm10 6.5 5.5 5.5-5.5 5.5' : 'm14 6.5-5.5 5.5 5.5 5.5'} />
         </svg>
       </button>
     </span>

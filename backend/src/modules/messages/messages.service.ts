@@ -30,6 +30,8 @@ import {
 import type { EmailListing } from '../../lib/email/layout.js';
 import { storage } from '../../lib/storage.js';
 import { logger } from '../../lib/logger.js';
+import { markOwnerResponded } from '../enquiries/response.js';
+import { verifiedBusinessNames } from '../verification/verification.service.js';
 import { isPubliclyVisible, publiclyVisible } from '../listings/listings.public.js';
 import { photosByListing } from '../listings/photos.queries.js';
 import { photoKeys, publicDisplayName, toPhoto } from '../listings/listings.serializer.js';
@@ -266,8 +268,10 @@ async function summaries(
       conversation: conversations,
       listing: listings,
       wanted: { id: wantedPosts.id, title: wantedPosts.title, status: wantedPosts.status },
+      otherId: users.id,
       otherName: users.fullName,
       otherStatus: users.status,
+      otherSince: users.createdAt,
       unread: unreadFor(user.id),
       lastMessageId,
     })
@@ -283,7 +287,7 @@ async function summaries(
   const lastIds = rows.map((r) => r.lastMessageId).filter((id): id is number => id !== null);
   const listingRows = rows.map((r) => r.listing).filter((l): l is Listing => l !== null);
   const ownerIds = [...new Set(listingRows.map((l) => l.ownerId))];
-  const [lastMessages, photos, ownerStatuses] = await Promise.all([
+  const [lastMessages, photos, ownerStatuses, businesses] = await Promise.all([
     lastIds.length
       ? db.select().from(messages).where(inArray(messages.id, lastIds))
       : Promise.resolve([]),
@@ -294,6 +298,7 @@ async function summaries(
           .from(users)
           .where(inArray(users.id, ownerIds))
       : Promise.resolve([]),
+    verifiedBusinessNames([...new Set(rows.map((r) => r.otherId))]),
   ]);
 
   return rows.map((r) => {
@@ -305,13 +310,16 @@ async function summaries(
       : 'suspended';
     const staffChat = r.conversation.isStaff;
     const viewerIsStaff = staffChat && r.conversation.ownerId === user.id;
+    const hideIdentity = staffChat && !viewerIsStaff;
     return {
       id: r.conversation.id,
       role: roleIn(r.conversation, user.id),
       otherParty: {
         // Users never see a staff member's own name, only the team.
-        name: staffChat && !viewerIsStaff ? STAFF_NAME : publicDisplayName(r.otherName),
+        name: hideIdentity ? STAFF_NAME : publicDisplayName(r.otherName),
         available: r.otherStatus === 'active',
+        memberSince: hideIdentity ? null : r.otherSince.toISOString(),
+        verifiedBusiness: hideIdentity ? null : (businesses.get(r.otherId) ?? null),
       },
       listing: listing
         ? {
@@ -348,7 +356,7 @@ export function listConversations(user: User): Promise<ConversationSummary[]> {
   return summaries(user, and(mine(user.id)));
 }
 
-async function ownConversation(user: User, conversationId: number): Promise<Conversation> {
+export async function ownConversation(user: User, conversationId: number): Promise<Conversation> {
   const [conversation] = await db
     .select()
     .from(conversations)
@@ -426,7 +434,17 @@ export async function sendMessage(
     throw conflict('This person is no longer available on RentSource.', 'recipient_unavailable');
   }
   const now = new Date();
-  const id = await db.transaction((tx) => appendMessage(tx, conversation, user.id, body, now));
+  const id = await db.transaction(async (tx) => {
+    const messageId = await appendMessage(tx, conversation, user.id, body, now);
+    if (conversation.listingId && !conversation.isStaff && user.id === conversation.ownerId) {
+      await markOwnerResponded(
+        tx,
+        { ownerId: user.id, listingId: conversation.listingId, renterId: conversation.renterId },
+        now,
+      );
+    }
+    return messageId;
+  });
   return { id, kind: 'text', body, mine: true, createdAt: now.toISOString(), request: null };
 }
 

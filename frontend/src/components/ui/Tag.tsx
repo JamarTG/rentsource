@@ -39,10 +39,10 @@ export function Tag({
   }
   return (
     <span
-      className={`inline-flex h-5 shrink-0 items-center gap-1 rounded-full border bg-white px-2 text-[0.6875rem] leading-none ${casing} ${tones[tone]} ${className}`}
+      className={`inline-flex h-5 max-w-[14rem] shrink-0 items-center gap-1 rounded-full border bg-white px-2 text-[0.6875rem] leading-none ${casing} ${tones[tone]} ${className}`}
     >
       {icon}
-      {children}
+      <span className="truncate">{children}</span>
     </span>
   );
 }

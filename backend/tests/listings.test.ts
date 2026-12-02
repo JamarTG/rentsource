@@ -284,6 +284,7 @@ describe('public browsing', () => {
       displayName: 'Jamari M.',
       memberSince: expect.any(String),
       verifiedBusiness: null,
+      response: null,
     });
     expect(JSON.stringify(res.body)).not.toContain('owner@example.com');
   });

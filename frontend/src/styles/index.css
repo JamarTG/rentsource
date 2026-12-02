@@ -225,6 +225,8 @@
   }
   body {
     @apply bg-white text-ink font-sans text-base antialiased;
+    /* Long unbroken text (links, emails, "aaaa…") wraps instead of widening the page. */
+    overflow-wrap: break-word;
   }
   /*
    * The right pointer: Tailwind leaves buttons on the arrow cursor, so make anything

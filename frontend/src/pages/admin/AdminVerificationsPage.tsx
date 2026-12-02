@@ -101,7 +101,9 @@ function VerificationCard({ v }: { v: AdminVerification }) {
     <li className="rounded-2xl bg-surface p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-lg font-bold">{v.businessName}</p>
+          <p className="line-clamp-2 text-lg font-bold" title={v.businessName}>
+            {v.businessName}
+          </p>
           <p className="text-sm text-subtle">
             Requested {formatRelativeDays(v.createdAt)} by{' '}
             <Link

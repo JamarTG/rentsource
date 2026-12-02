@@ -23,8 +23,8 @@ export function MessageOwner({ slug, ownerName }: { slug: string; ownerName: str
     return (
       <div className="mt-5 border-t border-line pt-5">
         <ButtonLink to={`/messages/${existing.data}`} size="lg" className="w-full">
-          <ChatIcon className="size-5" />
-          Open your chat with {ownerName}
+          <ChatIcon className="size-5 shrink-0" />
+          <span className="min-w-0 truncate">Open your chat with {ownerName}</span>
         </ButtonLink>
       </div>
     );
@@ -47,7 +47,9 @@ export function MessageOwner({ slug, ownerName }: { slug: string; ownerName: str
 
   return (
     <form onSubmit={submit} className="mt-5 border-t border-line pt-5">
-      <h2 className="text-base font-bold">Message {ownerName}</h2>
+      <h2 className="truncate text-base font-bold" title={`Message ${ownerName}`}>
+        Message {ownerName}
+      </h2>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {SUGGESTIONS.map((s) => (
           <button

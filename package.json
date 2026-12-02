@@ -1,7 +1,7 @@
 {
   "name": "rentsource",
   "private": true,
-  "description": "RentSource — Jamaica's marketplace for things worth renting.",
+  "description": "RentSource — Jamaica's peer-to-peer rental marketplace.",
   "type": "module",
   "workspaces": [
     "shared",

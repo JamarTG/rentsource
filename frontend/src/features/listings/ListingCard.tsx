@@ -58,7 +58,10 @@ export function ListingCard({ listing }: { listing: ListingSummary }) {
       />
       <Link to={href} className="flex flex-1 flex-col pt-2.5">
         <NewLabel listing={listing} />
-        <h3 className="line-clamp-2 text-[0.9375rem] leading-snug text-ink group-hover:underline">
+        <h3
+          className="line-clamp-2 text-[0.9375rem] leading-snug text-ink group-hover:underline"
+          title={listing.title}
+        >
           {listing.title}
         </h3>
         <p className="mt-1 text-lg font-bold leading-tight">
@@ -117,7 +120,10 @@ export function ListingList({ listings }: { listings: ListingSummary[] }) {
               />
               <Link to={`/listings/${listing.slug}`} className="min-w-0 flex-1">
                 <NewLabel listing={listing} />
-                <h3 className="line-clamp-2 text-base font-medium group-hover:underline sm:text-lg">
+                <h3
+                  className="line-clamp-2 text-base font-medium group-hover:underline sm:text-lg"
+                  title={listing.title}
+                >
                   {listing.title}
                 </h3>
                 <p className="mt-0.5 text-sm text-subtle">{listing.parish.name}</p>

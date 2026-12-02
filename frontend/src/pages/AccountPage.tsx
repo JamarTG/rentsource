@@ -10,7 +10,7 @@ import {
   type CurrentUser,
 } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
-import { Button, buttonClasses } from '@/components/ui/Button';
+import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { TextField } from '@/components/ui/TextField';
 import {
@@ -39,7 +39,7 @@ export function AccountPage() {
         <PasswordForm />
         {user.role !== 'admin' && <ContactSettingsCard className="lg:col-span-2" />}
         {user.role !== 'admin' && <VerificationCard className="lg:col-span-2" />}
-        <YourDataCard canDelete={user.role !== 'admin'} />
+        {user.role !== 'admin' && <YourDataCard />}
       </div>
     </Container>
   );
@@ -150,8 +150,8 @@ function PasswordForm() {
   );
 }
 
-/** Data rights: download a copy of everything, or delete the account (password required). */
-function YourDataCard({ canDelete }: { canDelete: boolean }) {
+/** Data rights: delete the account (password required). */
+function YourDataCard() {
   const remove = useDeleteAccount();
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
@@ -189,64 +189,50 @@ function YourDataCard({ canDelete }: { canDelete: boolean }) {
         .
       </p>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-        <div>
-          <p className="font-medium">Download your data</p>
-          <p className="text-sm text-subtle">
-            Your account, listings, messages, requests and payments, as one file.
-          </p>
-        </div>
-        <a href="/api/account/export" download className={buttonClasses('secondary', 'md')}>
-          Download
-        </a>
-      </div>
-
-      {canDelete && (
-        <div className="mt-4 border-t border-line pt-4">
-          {!confirming ? (
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="font-medium">Delete your account</p>
-                <p className="text-sm text-subtle">
-                  Removes your profile, listings, saved items and messages. This can't be undone.
-                </p>
-              </div>
-              <Button variant="danger" onClick={() => setConfirming(true)}>
-                Delete account
+      <div className="mt-4 border-t border-line pt-4">
+        {!confirming ? (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="font-medium">Delete your account</p>
+              <p className="text-sm text-subtle">
+                Removes your profile, listings, saved items and messages. This can't be undone.
+              </p>
+            </div>
+            <Button variant="danger" onClick={() => setConfirming(true)}>
+              Delete account
+            </Button>
+          </div>
+        ) : (
+          <form onSubmit={onSubmit} noValidate className="max-w-md space-y-4">
+            <p className="font-medium">Delete your account?</p>
+            <ul className="list-disc space-y-1 pl-5 text-sm text-subtle">
+              <li>Your listings, photos, saved items, searches and wanted posts are deleted.</li>
+              <li>Your messages are removed from other people's chats.</li>
+              <li>
+                Payment records are kept for {LEGAL.paymentRecordYears} years, as the law requires,
+                without your name.
+              </li>
+            </ul>
+            {formError && <Alert tone="error">{formError}</Alert>}
+            <TextField
+              label="Enter your password to confirm"
+              type="password"
+              autoComplete="current-password"
+              autoFocus
+              error={errors.password?.message}
+              {...register('password')}
+            />
+            <div className="flex gap-2">
+              <Button type="submit" variant="danger" loading={remove.isPending}>
+                Delete my account
+              </Button>
+              <Button variant="ghost" onClick={cancel}>
+                Cancel
               </Button>
             </div>
-          ) : (
-            <form onSubmit={onSubmit} noValidate className="max-w-md space-y-4">
-              <p className="font-medium">Delete your account?</p>
-              <ul className="list-disc space-y-1 pl-5 text-sm text-subtle">
-                <li>Your listings, photos, saved items, searches and wanted posts are deleted.</li>
-                <li>Your messages are removed from other people's chats.</li>
-                <li>
-                  Payment records are kept for {LEGAL.paymentRecordYears} years, as the law
-                  requires, without your name.
-                </li>
-              </ul>
-              {formError && <Alert tone="error">{formError}</Alert>}
-              <TextField
-                label="Enter your password to confirm"
-                type="password"
-                autoComplete="current-password"
-                autoFocus
-                error={errors.password?.message}
-                {...register('password')}
-              />
-              <div className="flex gap-2">
-                <Button type="submit" variant="danger" loading={remove.isPending}>
-                  Delete my account
-                </Button>
-                <Button variant="ghost" onClick={cancel}>
-                  Cancel
-                </Button>
-              </div>
-            </form>
-          )}
-        </div>
-      )}
+          </form>
+        )}
+      </div>
     </Card>
   );
 }

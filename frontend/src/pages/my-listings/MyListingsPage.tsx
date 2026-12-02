@@ -69,7 +69,10 @@ function MyListingCard({ listing }: { listing: OwnerListing }) {
         overlay={<PhotoLabels status={listing.availabilityStatus} />}
       />
       <Link to={href} className="flex flex-1 flex-col pt-2.5">
-        <h3 className="line-clamp-2 text-[0.9375rem] leading-snug text-ink group-hover:underline">
+        <h3
+          className="line-clamp-2 text-[0.9375rem] leading-snug text-ink group-hover:underline"
+          title={listing.title}
+        >
           {listing.title}
         </h3>
         <p className="mt-1 text-lg font-bold leading-tight">

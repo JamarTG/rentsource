@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import {
   BRAND,
+  formatDate,
   formatDayRange,
   formatRelativeDays,
   type ReceivedEnquiry,
@@ -9,6 +10,7 @@ import {
 } from '@rentsource/shared';
 import { ButtonLink, buttonClasses } from '@/components/ui/Button';
 import { ChatIcon, MailSolidIcon, PhoneSolidIcon } from '@/components/ui/icons';
+import { RateItem } from '@/features/ratings/RateItem';
 
 const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`;
 
@@ -18,12 +20,15 @@ function RequestRow({
   when,
   createdAt,
   actions,
+  footer,
 }: {
   listing: { slug: string; title: string; thumbUrl: string | null };
   who: string;
   when: string;
   createdAt: string;
   actions: ReactNode;
+  /** Full-width extra row under the request (e.g. rating the item). */
+  footer?: ReactNode;
 }) {
   return (
     <li className="flex flex-wrap items-center gap-4 rounded-2xl bg-surface p-4">
@@ -47,6 +52,7 @@ function RequestRow({
         </p>
       </div>
       <div className="flex w-full gap-2 sm:w-auto">{actions}</div>
+      {footer}
     </li>
   );
 }
@@ -57,7 +63,7 @@ export function ReceivedRow({ enquiry }: { enquiry: ReceivedEnquiry }) {
   return (
     <RequestRow
       listing={enquiry.listing}
-      who={`From ${renter.name}`}
+      who={`From ${renter.name} · member since ${formatDate(renter.memberSince)}`}
       when={formatDayRange(enquiry.startDate, enquiry.endDate)}
       createdAt={enquiry.createdAt}
       actions={
@@ -101,6 +107,7 @@ export function SentRow({ enquiry }: { enquiry: SentEnquiry }) {
       who={`To ${enquiry.ownerName}`}
       when={formatDayRange(enquiry.startDate, enquiry.endDate)}
       createdAt={enquiry.createdAt}
+      footer={<RateItem enquiry={enquiry} />}
       actions={
         <ButtonLink
           to={

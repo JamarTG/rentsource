@@ -108,7 +108,11 @@ function UserRow({ user }: { user: AdminUserSummary }) {
     <li className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl bg-surface p-4">
       <div className="min-w-0 flex-1 basis-64">
         <div className="flex flex-wrap items-center gap-2">
-          <Link to={`/admin/users/${user.id}`} className="font-semibold hover:underline">
+          <Link
+            to={`/admin/users/${user.id}`}
+            title={user.fullName}
+            className="min-w-0 max-w-full truncate font-semibold hover:underline"
+          >
             {user.fullName}
           </Link>
           <UserTags user={user} />

@@ -1,8 +1,9 @@
 import type { AvailabilityStatus, ListingStatus, PricePeriod } from './constants/listings.js';
-import type { EnquiryStatus, Fulfilment } from './constants/enquiries.js';
+import type { EnquiryStatus, Fulfilment, ReplyTime } from './constants/enquiries.js';
 import type { PromotionType } from './constants/promotions.js';
 import type { OrderStatus, PackageKind, PaymentStatus } from './constants/payments.js';
-import type { ReportReason } from './constants/reports.js';
+import type { ConversationReportReason, ReportReason } from './constants/reports.js';
+import type { RatingReportReason } from './constants/ratings.js';
 
 /** Shapes returned by the API. Kept here so the frontend and backend agree. */
 
@@ -80,6 +81,16 @@ export interface PublicOwner {
   memberSince: string;
   /** Set while the owner is a verified business: shown as "✓ Verified business". */
   verifiedBusiness: string | null;
+  /** How the owner answers rental requests. Null until they've had enough requests to judge. */
+  response: OwnerResponse | null;
+}
+
+/** An owner's record of answering rental requests (last 180 days). */
+export interface OwnerResponse {
+  /** Percentage of requests answered, 0–100. */
+  rate: number;
+  /** Typical (median) time to first reply; null if they haven't answered any. */
+  replyTime: ReplyTime | null;
 }
 
 /** A business verification as its applicant sees it. */
@@ -137,6 +148,24 @@ export interface ListingDetail extends ListingSummary {
   /** True when the signed-in viewer owns this listing. */
   viewerIsOwner: boolean;
   status?: ListingStatus;
+  ratings: ListingRatings;
+}
+
+/** A renter's star rating of an item, as everyone sees it. */
+export interface PublicRating {
+  id: number;
+  stars: number;
+  comment: string | null;
+  renterName: string;
+  createdAt: string;
+}
+
+export interface ListingRatings {
+  /** Average stars to one decimal; null with no ratings. */
+  average: number | null;
+  count: number;
+  /** Newest first, up to 20. */
+  items: PublicRating[];
 }
 
 /** The owner's own view of a listing, including status and editable ids. */
@@ -228,7 +257,7 @@ export interface ReceivedEnquiry {
   endDate: string | null;
   fulfilment: Fulfilment;
   message: string;
-  renter: { name: string; email: string; phone: string | null };
+  renter: { name: string; email: string; phone: string | null; memberSince: string };
   listing: { id: number; slug: string; title: string; thumbUrl: string | null };
 }
 
@@ -244,6 +273,10 @@ export interface SentEnquiry {
   message: string;
   ownerName: string;
   listing: { slug: string; title: string; thumbUrl: string | null };
+  /** The renter's rating of this item, if they've left one (from this or an earlier request). */
+  rating: { stars: number; comment: string | null } | null;
+  /** The owner responded and the start date has passed, so the item can be rated. */
+  canRate: boolean;
 }
 
 // ---------------------------------------------------------------- Promotions
@@ -334,7 +367,13 @@ export interface AdminUserActivity {
 export interface AdminUserRequest {
   id: number;
   listing: { slug: string; title: string };
+  otherParty: { id: number; name: string };
   otherPartyName: string;
+  status: EnquiryStatus;
+  /** When the owner first replied or acted on it; null if they never did. */
+  ownerRespondedAt: string | null;
+  /** Stars the renter gave the item for this request, if any. */
+  ratingStars: number | null;
   startDate: string;
   endDate: string | null;
   createdAt: string;
@@ -359,6 +398,48 @@ export interface AdminUserDetail extends AdminUserSummary {
     createdAt: string;
   }[];
   history: AdminUserActivity[];
+  /** Owner response record, as renters see it on listings. */
+  response: OwnerResponse | null;
+  ratingsGiven: AdminRating[];
+  ratingsReceived: AdminRating[];
+  reportsFiled: AdminUserReport[];
+  reportsAgainst: AdminUserReport[];
+}
+
+/** A rating as staff see it, with everything needed to trace where it came from. */
+export interface AdminRating {
+  id: number;
+  stars: number;
+  comment: string | null;
+  createdAt: string;
+  hidden: boolean;
+  listing: { id: number; slug: string; title: string };
+  renter: { id: number; fullName: string };
+  owner: { id: number; fullName: string };
+  /** The request that allowed the rating (null if that request was later deleted). */
+  request: { id: number; startDate: string; endDate: string | null } | null;
+  report: {
+    reason: RatingReportReason;
+    details: string | null;
+    by: { id: number; fullName: string };
+    at: string;
+  } | null;
+  reviewedAt: string | null;
+}
+
+/** One report on a user's admin page: about a listing, a chat or a rating. */
+export interface AdminUserReport {
+  kind: 'listing' | 'conversation' | 'rating';
+  reason: string;
+  details: string | null;
+  createdAt: string;
+  /** Who filed it (on "against") or who it's about (on "filed"). */
+  otherParty: { id: number; fullName: string } | null;
+  /** What was reported, e.g. a listing title. */
+  subject: string | null;
+  status: 'open' | 'dismissed' | 'actioned';
+  /** Where staff handle it. */
+  link: string;
 }
 
 export type ActivityKind =
@@ -376,7 +457,10 @@ export type ActivityKind =
   | 'verification_decided'
   | 'promotion_granted'
   | 'account_deleted'
-  | 'staff_action';
+  | 'staff_action'
+  | 'conversation_reported'
+  | 'rating_posted'
+  | 'rating_reported';
 
 export interface ActivityItem {
   kind: ActivityKind;
@@ -408,7 +492,14 @@ export interface ChatMessage {
 export interface ConversationSummary {
   id: number;
   role: 'owner' | 'renter';
-  otherParty: { name: string; available: boolean };
+  otherParty: {
+    name: string;
+    available: boolean;
+    /** Null when the other side is the RentSource team. */
+    memberSince: string | null;
+    /** Their business name while they're a verified business. */
+    verifiedBusiness: string | null;
+  };
   listing: {
     id: number;
     slug: string;
@@ -463,6 +554,32 @@ export interface ListingReportGroup {
   openCount: number;
   lastReportedAt: string;
   resolution: 'dismissed' | 'removed' | null;
+}
+
+/** A message as it was when the conversation was reported (kept even if the chat is deleted). */
+export interface ReportedMessage {
+  /** True when the reporter sent it. */
+  fromReporter: boolean;
+  kind: 'text' | 'request';
+  body: string;
+  createdAt: string;
+}
+
+/** A reported conversation, as staff review it. */
+export interface ConversationReport {
+  id: number;
+  reason: ConversationReportReason;
+  details: string | null;
+  createdAt: string;
+  /** Null once the conversation itself is gone; the transcript stays. */
+  conversationId: number | null;
+  /** What the chat was about, copied at report time. */
+  subject: string | null;
+  reporter: { id: number; fullName: string };
+  reported: { id: number; fullName: string; email: string; status: UserStatus; role: UserRole };
+  transcript: ReportedMessage[];
+  resolution: 'dismissed' | 'actioned' | null;
+  resolvedAt: string | null;
 }
 
 /** Wanted search results, with live post counts per category for the category filter. */

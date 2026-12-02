@@ -211,7 +211,12 @@ function WantedRow({ post }: { post: WantedPost }) {
         className="group -mx-3 flex gap-4 rounded-xl px-3 py-4 hover:bg-surface sm:items-center"
       >
         <div className="min-w-0 flex-1">
-          <h2 className="font-semibold leading-snug group-hover:underline">{post.title}</h2>
+          <h2
+            className="line-clamp-2 font-semibold leading-snug group-hover:underline"
+            title={post.title}
+          >
+            {post.title}
+          </h2>
           <p className="mt-1 text-sm text-subtle">
             {post.category.name} · {post.parish.name}
             {soon ? (

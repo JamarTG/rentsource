@@ -30,3 +30,14 @@ export const ENQUIRY_MESSAGE_MIN = 10;
 export const ENQUIRY_MESSAGE_MAX = 2000;
 /** Requests can be made up to a year ahead, for at most a year. */
 export const ENQUIRY_MAX_DAYS_AHEAD = 365;
+
+export const REPLY_TIMES = ['hour', 'hours', 'day', 'days'] as const;
+export type ReplyTime = (typeof REPLY_TIMES)[number];
+
+/** Completes "Usually replies …". */
+export const REPLY_TIME_LABELS: Record<ReplyTime, string> = {
+  hour: 'within an hour',
+  hours: 'within a few hours',
+  day: 'within a day',
+  days: 'within a few days',
+};

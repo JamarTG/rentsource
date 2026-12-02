@@ -32,6 +32,8 @@ import {
 import { publicDisplayName, toPhoto, toSummary, type SummaryRow } from './listings.serializer.js';
 import { matchListingIds } from './search-engine.js';
 import { verifiedBusinessNames } from '../verification/verification.service.js';
+import { ownerResponse } from '../enquiries/response.js';
+import { listingRatings } from '../ratings/ratings.service.js';
 
 /**
  * The single definition of "publicly visible". Every public query uses it, so nothing
@@ -395,9 +397,11 @@ export async function getListingDetail(
         displayName: publicDisplayName(owner.fullName),
         memberSince: owner.createdAt.toISOString(),
         verifiedBusiness: (await verifiedBusinessNames([owner.id])).get(owner.id) ?? null,
+        response: await ownerResponse(owner.id),
       },
       isPreview: !isPublic,
       viewerIsOwner: viewer?.id === listing.ownerId,
+      ratings: await listingRatings(listing.id),
       ...(isPublic ? {} : { status: listing.status }),
     },
   };

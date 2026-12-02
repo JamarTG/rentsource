@@ -85,7 +85,7 @@ export function MessagesIndicator({ className = '' }: { className?: string }) {
             onClick={() => setToast(null)}
             className="min-w-0 flex-1"
           >
-            <span className="block font-semibold">{toast.name}</span>
+            <span className="block truncate font-semibold">{toast.name}</span>
             <span className="block truncate text-subtle">{toast.preview}</span>
           </Link>
           <button

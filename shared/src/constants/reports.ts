@@ -18,3 +18,23 @@ export const REPORT_REASON_LABELS: Record<ReportReason, string> = {
 };
 
 export const REPORTS_TO_HIDE = 3;
+
+export const CONVERSATION_REPORT_REASONS = [
+  'scam',
+  'harassment',
+  'offensive',
+  'spam',
+  'other',
+] as const;
+export type ConversationReportReason = (typeof CONVERSATION_REPORT_REASONS)[number];
+
+export const CONVERSATION_REPORT_REASON_LABELS: Record<ConversationReportReason, string> = {
+  scam: 'Scam or asking for money up front',
+  harassment: 'Harassing or threatening me',
+  offensive: 'Offensive or inappropriate messages',
+  spam: 'Spam or advertising',
+  other: 'Something else',
+};
+
+/** How many of the latest messages are copied into a conversation report as evidence. */
+export const CONVERSATION_REPORT_TRANSCRIPT_LIMIT = 100;

@@ -14,6 +14,7 @@ import { Container } from '@/components/ui/Container';
 import { CheckCircleIcon } from '@/components/ui/icons';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { ContactPanel } from '@/features/listings/ContactPanel';
+import { OwnerResponse } from '@/features/listings/OwnerResponse';
 import { useCurrentUser, useIsAdmin } from '@/features/auth/hooks';
 import { AdminListingPanel } from '@/features/admin/AdminListingPanel';
 import { EnquiryForm } from '@/features/enquiries/EnquiryForm';
@@ -21,6 +22,7 @@ import { MessageOwner } from '@/features/messages/MessageOwner';
 import { ReportListing } from '@/features/reports/ReportListing';
 import { useListing } from '@/features/listings/hooks';
 import { ListingGrid } from '@/features/listings/ListingCard';
+import { ListingRatings, RatingSummary } from '@/features/ratings/ListingRatings';
 import { PhotoGallery } from '@/features/listings/PhotoGallery';
 import { ApiError } from '@/lib/api';
 import { PhotoLabels } from '@/features/listings/PhotoLabels';
@@ -108,6 +110,7 @@ export function ListingPage() {
                 {PRICE_PERIOD_LABELS[listing.pricePeriod]}
               </span>
             </p>
+            <RatingSummary ratings={listing.ratings} />
             <p className="mt-3 text-sm">{listing.parish.name}</p>
             {listing.deliveryAvailable && (
               <p className="mt-1 text-sm">{deliveryLabel(listing.deliveryFeeCents)}</p>
@@ -135,7 +138,9 @@ export function ListingPage() {
           <div className="mt-4 rounded-2xl bg-surface p-5 text-sm">
             {listing.owner.verifiedBusiness ? (
               <>
-                <p className="font-semibold">{listing.owner.verifiedBusiness}</p>
+                <p className="truncate font-semibold" title={listing.owner.verifiedBusiness}>
+                  {listing.owner.verifiedBusiness}
+                </p>
                 <p className="mt-0.5 flex items-center gap-1 font-semibold text-brand-strong">
                   <CheckCircleIcon className="size-4 shrink-0" />
                   Verified business
@@ -146,10 +151,11 @@ export function ListingPage() {
               </>
             ) : (
               <>
-                <p className="font-semibold">{listing.owner.displayName}</p>
+                <p className="truncate font-semibold">{listing.owner.displayName}</p>
                 <p className="text-subtle">Member since {formatDate(listing.owner.memberSince)}</p>
               </>
             )}
+            <OwnerResponse response={listing.owner.response} />
           </div>
           {!isAdmin && !listing.viewerIsOwner && !listing.isPreview && (
             <div className="mt-3 px-1">
@@ -200,6 +206,8 @@ function ListingInfo({ listing }: { listing: ListingDetail }) {
           <p className="mt-2 whitespace-pre-line text-ink">{listing.conditions}</p>
         </section>
       )}
+
+      <ListingRatings ratings={listing.ratings} />
     </div>
   );
 }

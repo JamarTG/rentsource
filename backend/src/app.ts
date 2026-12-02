@@ -21,6 +21,7 @@ import { packagesRouter } from './modules/payments/packages.routes.js';
 import { checkoutRouter, webhooksRouter } from './modules/payments/payments.routes.js';
 import { messagesRouter } from './modules/messages/messages.routes.js';
 import { reportsRouter } from './modules/reports/reports.routes.js';
+import { ratingsRouter } from './modules/ratings/ratings.routes.js';
 import { wantedRouter } from './modules/wanted/wanted.routes.js';
 import { savedSearchesRouter } from './modules/saved-searches/saved-searches.routes.js';
 import { favouritesRouter } from './modules/favourites/favourites.routes.js';
@@ -58,6 +59,7 @@ export function createApp() {
   api.use('/', checkoutRouter);
   api.use('/', messagesRouter);
   api.use('/', reportsRouter);
+  api.use('/', ratingsRouter);
   api.use('/', wantedRouter);
   api.use('/', enquiriesRouter);
   api.use('/', catalogRouter);

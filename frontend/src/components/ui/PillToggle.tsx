@@ -18,7 +18,7 @@ export function PillToggle({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium lowercase ${pressable} ${
+      className={`inline-flex h-9 max-w-[16rem] shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium lowercase ${pressable} ${
         active
           ? 'border-ink bg-ink text-white'
           : 'border-ink/25 bg-white text-ink/75 hover:border-ink/40 hover:text-ink'
@@ -30,7 +30,7 @@ export function PillToggle({
         ) : (
           <PlusIcon className="-ml-1 size-3.5" />
         ))}
-      {children}
+      <span className="truncate">{children}</span>
     </button>
   );
 }

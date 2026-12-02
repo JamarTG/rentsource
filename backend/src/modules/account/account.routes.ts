@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import { eq } from 'drizzle-orm';
 import {
-  BRAND,
   changePasswordSchema,
   contactSettingsSchema,
   deleteAccountSchema,
@@ -15,7 +14,7 @@ import { authLimiter } from '../../middleware/rateLimit.js';
 import { parseInput } from '../../lib/validation.js';
 import { changePassword } from '../auth/auth.service.js';
 import { clearSessionCookie } from '../auth/session.service.js';
-import { deleteAccount, exportUserData } from './data-rights.service.js';
+import { deleteAccount } from './data-rights.service.js';
 import { applyForVerification, getMyVerification } from '../verification/verification.service.js';
 import { getContactSettings, saveContactSettings } from '../listings/contact.service.js';
 import { toCurrentUser } from './account.serializer.js';
@@ -46,14 +45,6 @@ accountRouter.get('/contact', async (req, res) => {
 accountRouter.put('/contact', async (req, res) => {
   const input = parseInput(contactSettingsSchema, req.body);
   res.json({ contact: await saveContactSettings(currentUser(req).id, input) });
-});
-
-/** Downloads everything we hold about the signed-in user as a JSON file. */
-accountRouter.get('/export', async (req, res) => {
-  const data = await exportUserData(currentUser(req));
-  const day = new Date().toISOString().slice(0, 10);
-  res.attachment(`${BRAND.name.toLowerCase()}-data-${day}.json`);
-  res.type('application/json').send(JSON.stringify(data, null, 2));
 });
 
 /** Erases the account. Needs the password; signs the user out everywhere. */

@@ -29,7 +29,7 @@ export function OptionCard({
         className="size-[1.125rem] shrink-0 accent-ink"
       />
       <span className="min-w-0 flex-1">
-        <span className="block font-semibold">{title}</span>
+        <span className="block truncate font-semibold">{title}</span>
         {description && <span className="block text-sm text-subtle">{description}</span>}
       </span>
       {aside && <span className="shrink-0 font-bold">{aside}</span>}

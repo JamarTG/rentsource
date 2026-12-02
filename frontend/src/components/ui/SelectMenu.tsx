@@ -38,7 +38,11 @@ export function SelectMenu({
             }`
       }
       label={
-        <span aria-label={`${label}: ${current?.label ?? ''}`}>
+        <span
+          aria-label={`${label}: ${current?.label ?? ''}`}
+          title={current?.label}
+          className={trigger ? '' : 'block max-w-[14rem] truncate'}
+        >
           {trigger ? trigger(current) : (current?.label ?? label)}
         </span>
       }
@@ -61,7 +65,9 @@ export function SelectMenu({
                     close();
                   }}
                 >
-                  <span className="flex-1">{option.label}</span>
+                  <span className="min-w-0 flex-1 truncate" title={option.label}>
+                    {option.label}
+                  </span>
                   {selected && <CheckIcon className="size-4" />}
                 </button>
               </li>

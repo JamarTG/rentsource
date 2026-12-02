@@ -55,8 +55,12 @@ export function AdminListingPanel({ listingId }: { listingId: number }) {
       <dl className="mt-3 space-y-2 text-sm">
         <div>
           <dt className="text-subtle">Owner</dt>
-          <dd>
-            <Link to={`/admin/users/${owner.id}`} className="font-semibold hover:underline">
+          <dd className="truncate">
+            <Link
+              to={`/admin/users/${owner.id}`}
+              title={owner.fullName}
+              className="font-semibold hover:underline"
+            >
               {owner.fullName}
             </Link>
             {owner.status === 'suspended' && <span className="text-danger"> · banned</span>}

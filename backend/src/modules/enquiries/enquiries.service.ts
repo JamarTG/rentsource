@@ -23,6 +23,8 @@ import { publiclyVisible } from '../listings/listings.public.js';
 import { photoKeys, publicDisplayName } from '../listings/listings.serializer.js';
 import { storage } from '../../lib/storage.js';
 import { postRequestMessage } from '../messages/messages.service.js';
+import { markOwnerResponded } from './response.js';
+import { rateable, renterRatings } from '../ratings/ratings.service.js';
 
 type EnquiryData = z.output<typeof enquiryInputSchema>;
 
@@ -162,9 +164,15 @@ export async function listReceived(
   status?: EnquiryStatus,
 ): Promise<ReceivedEnquiry[]> {
   const rows = await db
-    .select({ enquiry: enquiries, slug: listings.slug, conversationId: conversations.id })
+    .select({
+      enquiry: enquiries,
+      slug: listings.slug,
+      conversationId: conversations.id,
+      renterSince: users.createdAt,
+    })
     .from(enquiries)
     .innerJoin(listings, eq(listings.id, enquiries.listingId))
+    .innerJoin(users, eq(users.id, enquiries.renterId))
     .leftJoin(
       conversations,
       and(
@@ -180,7 +188,7 @@ export async function listReceived(
     .orderBy(desc(enquiries.createdAt))
     .limit(200);
   const thumbs = await thumbnails(rows.map((r) => r.enquiry.listingId));
-  return rows.map(({ enquiry: e, slug, conversationId }) => ({
+  return rows.map(({ enquiry: e, slug, conversationId, renterSince }) => ({
     id: e.id,
     conversationId,
     status: e.status,
@@ -189,7 +197,12 @@ export async function listReceived(
     endDate: e.endDate,
     fulfilment: e.fulfilment,
     message: e.message,
-    renter: { name: e.renterName, email: e.renterEmail, phone: e.renterPhone },
+    renter: {
+      name: e.renterName,
+      email: e.renterEmail,
+      phone: e.renterPhone,
+      memberSince: renterSince.toISOString(),
+    },
     listing: {
       id: e.listingId,
       slug,
@@ -220,7 +233,11 @@ export async function listSent(renterId: number): Promise<SentEnquiry[]> {
     .where(eq(enquiries.renterId, renterId))
     .orderBy(desc(enquiries.createdAt))
     .limit(200);
-  const thumbs = await thumbnails(rows.map((r) => r.enquiry.listingId));
+  const listingIds = rows.map((r) => r.enquiry.listingId);
+  const [thumbs, rated] = await Promise.all([
+    thumbnails(listingIds),
+    renterRatings(renterId, [...new Set(listingIds)]),
+  ]);
   return rows.map(({ enquiry: e, slug, ownerName, conversationId }) => ({
     id: e.id,
     conversationId,
@@ -232,6 +249,8 @@ export async function listSent(renterId: number): Promise<SentEnquiry[]> {
     message: e.message,
     ownerName: publicDisplayName(ownerName),
     listing: { slug, title: e.listingTitle, thumbUrl: thumbs.get(e.listingId) ?? null },
+    rating: rated.get(e.listingId) ?? null,
+    canRate: rateable(e),
   }));
 }
 
@@ -248,10 +267,13 @@ export async function updateStatus(
     .limit(1);
   // Someone else's request looks exactly like a missing one.
   if (!enquiry || enquiry.ownerId !== owner.id) throw notFound('Request not found.');
-  await db
-    .update(enquiries)
-    .set({ status })
-    .where(and(eq(enquiries.id, enquiryId), eq(enquiries.ownerId, owner.id)));
+  await db.transaction(async (tx) => {
+    await tx
+      .update(enquiries)
+      .set({ status })
+      .where(and(eq(enquiries.id, enquiryId), eq(enquiries.ownerId, owner.id)));
+    if (status !== 'new') await markOwnerResponded(tx, { ownerId: owner.id, enquiryId });
+  });
 }
 
 export async function countNewReceived(ownerId: number): Promise<number> {

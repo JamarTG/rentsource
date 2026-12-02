@@ -110,8 +110,8 @@ export function TermsPage() {
           <li>scrape the site, break its security, or interfere with how it works.</li>
         </LegalList>
         <p>
-          Use the report button on a listing if something looks wrong. We may remove content, limit
-          features or close accounts that break these terms.
+          Use the report button on a listing or in a chat if something looks wrong. We may remove
+          content, limit features or close accounts that break these terms.
         </p>
       </LegalSection>
 

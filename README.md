@@ -1,6 +1,6 @@
 # RentSource
 
-**Jamaica's marketplace for things worth renting.** People list items they own (tools, generators, sound systems, event gear and more) and others rent them.
+**Jamaica's peer-to-peer rental marketplace.** People list items they own (tools, generators, sound systems, event gear and more) and others rent them.
 
 ## Tech stack
 

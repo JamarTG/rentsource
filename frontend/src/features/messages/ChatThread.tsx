@@ -8,22 +8,28 @@ import {
 } from 'react';
 import { Link } from 'react-router';
 import {
+  formatDate,
   formatJMD,
   MESSAGE_MAX_LENGTH,
   type ChatMessage,
+  type ConversationSummary,
   type ConversationThread,
 } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/Button';
 import {
   CalendarIcon,
+  CheckCircleIcon,
   ChevronLeftIcon,
+  ChevronRightIcon,
   SearchIcon,
   SendIcon,
   ShieldIcon,
 } from '@/components/ui/icons';
 import { LogoMark } from '@/components/layout/Logo';
 import { Spinner } from '@/components/ui/Spinner';
+import { ReportConversation } from '@/features/reports/ReportConversation';
+import { priceParts } from '@/features/listings/format';
 import { chatSubject } from './subject';
 import { useSendMessage, useThread } from './hooks';
 import { dayLabel, sameDay, timeOfDay } from './time';
@@ -120,15 +126,7 @@ function Thread({
             <ShieldIcon className="size-5" />
           </span>
         ) : (
-          <Link to={subject.href ?? '/messages'} className="shrink-0">
-            {subject.thumbUrl ? (
-              <img src={subject.thumbUrl} alt="" className="size-11 rounded-lg object-cover" />
-            ) : (
-              <span className="flex size-11 items-center justify-center rounded-lg bg-surface text-subtle">
-                <SearchIcon className="size-5" />
-              </span>
-            )}
-          </Link>
+          <Initials name={conversation.otherParty.name} />
         )}
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1.5 font-semibold">
@@ -139,15 +137,32 @@ function Thread({
                 official
               </span>
             )}
+            {conversation.otherParty.verifiedBusiness && (
+              <span
+                className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-brand-strong"
+                title={conversation.otherParty.verifiedBusiness}
+              >
+                <CheckCircleIcon className="size-4" />
+                Verified business
+              </span>
+            )}
           </p>
-          <p className="truncate text-sm text-subtle">{subject.detail}</p>
+          <p className="truncate text-sm text-subtle">
+            {conversation.staff ? subject.detail : personDetail(conversation)}
+          </p>
         </div>
-        {subject.href && (
+        {conversation.staff && subject.href && (
           <span className="hidden shrink-0 sm:block">
             <ButtonLink to={subject.href} variant="secondary" size="sm">
               {subject.linkLabel}
             </ButtonLink>
           </span>
+        )}
+        {!conversation.staff && (
+          <ReportConversation
+            conversationId={conversation.id}
+            otherName={conversation.otherParty.name}
+          />
         )}
       </header>
 
@@ -185,6 +200,9 @@ function Thread({
                 )}
                 {message.kind === 'request' && message.request && (
                   <RequestEvent message={message} conversation={conversation} />
+                )}
+                {index === 0 && !conversation.staff && (
+                  <Attachment conversation={conversation} mine={message.mine} />
                 )}
                 <Bubble
                   message={message}
@@ -230,6 +248,65 @@ function Thread({
           This person is no longer available on RentSource.
         </p>
       )}
+    </div>
+  );
+}
+
+/** Who the other person is in this chat: "Owner · member since 3 Mar 2025". */
+function personDetail(conversation: ConversationSummary): string {
+  const role = conversation.role === 'owner' ? 'Renter' : 'Owner';
+  const since = conversation.otherParty.memberSince;
+  return since ? `${role} · member since ${formatDate(since)}` : role;
+}
+
+function Initials({ name }: { name: string }) {
+  const letters = name
+    .replace(/\./g, '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join('');
+  return (
+    <span
+      aria-hidden="true"
+      className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-sm font-bold text-brand-strong"
+    >
+      {letters || '?'}
+    </span>
+  );
+}
+
+/**
+ * The listing or Wanted post the chat was started from, attached above the first message on
+ * the sender's side.
+ */
+function Attachment({ conversation, mine }: { conversation: ConversationSummary; mine: boolean }) {
+  const subject = chatSubject(conversation);
+  if (!subject.href) return null;
+  const listing = conversation.listing;
+  const price = listing ? priceParts(listing.priceCents, listing.pricePeriod) : null;
+  return (
+    <div className={`mb-1 flex ${mine ? 'justify-end' : 'justify-start'}`}>
+      <Link
+        to={subject.href}
+        className="flex max-w-[85%] items-center gap-2.5 rounded-2xl bg-surface p-1.5 pr-2 hover:bg-line/60 sm:max-w-[70%]"
+      >
+        {subject.thumbUrl ? (
+          <img src={subject.thumbUrl} alt="" className="size-11 shrink-0 rounded-xl object-cover" />
+        ) : (
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white text-subtle">
+            <SearchIcon className="size-5" />
+          </span>
+        )}
+        <span className="min-w-0 text-sm">
+          <span className="block truncate font-semibold">{subject.title}</span>
+          <span className="block truncate text-subtle">
+            {price ? `${price.amount} ${price.period}` : subject.linkLabel}
+          </span>
+        </span>
+        <ChevronRightIcon className="size-4 shrink-0 text-subtle" />
+      </Link>
     </div>
   );
 }

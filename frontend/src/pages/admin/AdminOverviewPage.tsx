@@ -13,6 +13,7 @@ import { Container } from '@/components/ui/Container';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { PageSpinner } from '@/components/ui/Spinner';
 import {
+  ChatIcon,
   CheckCircleIcon,
   CheckIcon,
   FlagIcon,
@@ -44,6 +45,9 @@ const KIND_ICONS: Record<ActivityKind, ReactNode> = {
   promotion_granted: <StarIcon className="size-4" />,
   account_deleted: <XIcon className="size-4" />,
   staff_action: <ShieldIcon className="size-4" />,
+  conversation_reported: <ChatIcon className="size-4" />,
+  rating_posted: <StarIcon className="size-4" />,
+  rating_reported: <FlagIcon className="size-4" />,
 };
 
 function Stat({
@@ -181,7 +185,9 @@ function ActivityRow({
       <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface text-subtle">
         {icon}
       </span>
-      <span className="min-w-0 flex-1 text-sm">{text}</span>
+      <span className="line-clamp-2 min-w-0 flex-1 text-sm" title={text}>
+        {text}
+      </span>
       <span className="shrink-0 text-xs text-subtle">{when}</span>
     </>
   );

@@ -82,7 +82,7 @@ export function DropdownMenu({
       {open && (
         <div
           id={panelId}
-          className={`absolute top-full z-50 mt-2 min-w-52 border border-line bg-white py-1 text-sm shadow-lg motion-safe:animate-menu-in ${
+          className={`absolute top-full z-50 mt-2 min-w-52 max-w-[min(20rem,calc(100vw-2rem))] border border-line bg-white py-1 text-sm shadow-lg motion-safe:animate-menu-in ${
             align === 'right' ? 'right-0 origin-top-right' : 'left-0 origin-top-left'
           }`}
         >
