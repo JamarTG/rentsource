@@ -1,4 +1,4 @@
-import { index, mysqlEnum, mysqlTable, text, uniqueIndex } from 'drizzle-orm/mysql-core';
+import { boolean, index, mysqlEnum, mysqlTable, text, uniqueIndex } from 'drizzle-orm/mysql-core';
 import { id, ref, timestamps, utcDatetime } from './_columns.js';
 import { enquiries } from './enquiries.js';
 import { listings } from './listings.js';
@@ -17,6 +17,11 @@ export const conversations = mysqlTable(
     renterId: ref('renter_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
+    /**
+     * A chat a staff member started with a user (no listing or Wanted post). The admin is in
+     * `ownerId`, the user in `renterId`; the user sees it as "RentSource team".
+     */
+    isStaff: boolean('is_staff').notNull().default(false),
     lastMessageAt: utcDatetime('last_message_at').notNull(),
     ownerLastReadAt: utcDatetime('owner_last_read_at'),
     renterLastReadAt: utcDatetime('renter_last_read_at'),

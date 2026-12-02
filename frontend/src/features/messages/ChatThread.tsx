@@ -15,7 +15,14 @@ import {
 } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/Button';
-import { CalendarIcon, ChevronLeftIcon, SearchIcon, SendIcon } from '@/components/ui/icons';
+import {
+  CalendarIcon,
+  ChevronLeftIcon,
+  SearchIcon,
+  SendIcon,
+  ShieldIcon,
+} from '@/components/ui/icons';
+import { LogoMark } from '@/components/layout/Logo';
 import { Spinner } from '@/components/ui/Spinner';
 import { chatSubject } from './subject';
 import { useSendMessage, useThread } from './hooks';
@@ -90,7 +97,8 @@ function Thread({
   const seen =
     lastMine && otherLastReadAt && new Date(otherLastReadAt) >= new Date(lastMine.createdAt);
   const subject = chatSubject(conversation);
-  const showQuickReplies = messages.filter((m) => m.mine).length < 2;
+  // Quick replies are about renting; staff chats don't get them.
+  const showQuickReplies = !conversation.staff && messages.filter((m) => m.mine).length < 2;
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -105,24 +113,42 @@ function Thread({
             <ChevronLeftIcon className="size-5" />
           </button>
         )}
-        <Link to={subject.href} className="shrink-0">
-          {subject.thumbUrl ? (
-            <img src={subject.thumbUrl} alt="" className="size-11 rounded-lg object-cover" />
-          ) : (
-            <span className="flex size-11 items-center justify-center rounded-lg bg-surface text-subtle">
-              <SearchIcon className="size-5" />
-            </span>
-          )}
-        </Link>
+        {subject.official ? (
+          <LogoMark className="size-11 shrink-0" />
+        ) : conversation.staff ? (
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-ink text-white">
+            <ShieldIcon className="size-5" />
+          </span>
+        ) : (
+          <Link to={subject.href ?? '/messages'} className="shrink-0">
+            {subject.thumbUrl ? (
+              <img src={subject.thumbUrl} alt="" className="size-11 rounded-lg object-cover" />
+            ) : (
+              <span className="flex size-11 items-center justify-center rounded-lg bg-surface text-subtle">
+                <SearchIcon className="size-5" />
+              </span>
+            )}
+          </Link>
+        )}
         <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold">{conversation.otherParty.name}</p>
+          <p className="flex items-center gap-1.5 font-semibold">
+            <span className="truncate">{conversation.otherParty.name}</span>
+            {subject.official && (
+              <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-brand-strong">
+                <ShieldIcon className="size-4" />
+                official
+              </span>
+            )}
+          </p>
           <p className="truncate text-sm text-subtle">{subject.detail}</p>
         </div>
-        <span className="hidden shrink-0 sm:block">
-          <ButtonLink to={subject.href} variant="secondary" size="sm">
-            {subject.linkLabel}
-          </ButtonLink>
-        </span>
+        {subject.href && (
+          <span className="hidden shrink-0 sm:block">
+            <ButtonLink to={subject.href} variant="secondary" size="sm">
+              {subject.linkLabel}
+            </ButtonLink>
+          </span>
+        )}
       </header>
 
       <div
@@ -130,7 +156,15 @@ function Thread({
         onScroll={onScroll}
         className="scrollbar-brand min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-5"
       >
-        {subject.notice && <p className="mb-4 text-center text-xs text-subtle">{subject.notice}</p>}
+        {subject.notice &&
+          (subject.official ? (
+            <p className="mx-auto mb-4 flex max-w-md items-start gap-2 rounded-xl bg-brand-50 px-3.5 py-2.5 text-xs text-ink">
+              <ShieldIcon className="mt-px size-4 shrink-0 text-brand-strong" />
+              <span>{subject.notice}</span>
+            </p>
+          ) : (
+            <p className="mb-4 text-center text-xs text-subtle">{subject.notice}</p>
+          ))}
         <ol className="space-y-1">
           {messages.map((message, index) => {
             const previous = messages[index - 1];
@@ -152,7 +186,11 @@ function Thread({
                 {message.kind === 'request' && message.request && (
                   <RequestEvent message={message} conversation={conversation} />
                 )}
-                <Bubble message={message} showTime={groupEnd} />
+                <Bubble
+                  message={message}
+                  showTime={groupEnd}
+                  official={subject.official && !message.mine}
+                />
                 {message.id === lastMine?.id && seen && (
                   <p className="mt-0.5 text-right text-xs text-subtle">Seen</p>
                 )}
@@ -254,7 +292,16 @@ function RequestEvent({
   );
 }
 
-function Bubble({ message, showTime }: { message: ChatMessage; showTime: boolean }) {
+function Bubble({
+  message,
+  showTime,
+  official = false,
+}: {
+  message: ChatMessage;
+  showTime: boolean;
+  /** From the RentSource team, as the user sees it: tinted, outlined, with the logo. */
+  official?: boolean;
+}) {
   const pending = message.id < 0;
   return (
     <div
@@ -264,7 +311,9 @@ function Bubble({ message, showTime }: { message: ChatMessage; showTime: boolean
         className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-[0.9375rem] leading-snug sm:max-w-[70%] ${
           message.mine
             ? 'rounded-br-md bg-brand-600 text-on-fill'
-            : 'rounded-bl-md bg-surface text-ink'
+            : official
+              ? 'rounded-bl-md bg-brand-50 text-ink ring-1 ring-brand-strong/30'
+              : 'rounded-bl-md bg-surface text-ink'
         } ${pending ? 'opacity-60' : ''}`}
       >
         {message.body}

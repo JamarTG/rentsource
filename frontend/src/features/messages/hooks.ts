@@ -16,8 +16,7 @@ export function useUnreadMessages(fast = false) {
   const query = useQuery({
     queryKey: messageKeys.unread,
     queryFn: async () => (await api.get<{ unread: number }>('/my/conversations/unread')).unread,
-    // Staff accounts don't rent or list, so there's nothing to count for them.
-    enabled: Boolean(user) && user?.role !== 'admin',
+    enabled: Boolean(user),
     refetchInterval: fast ? 5_000 : 20_000,
     refetchOnWindowFocus: true,
   });

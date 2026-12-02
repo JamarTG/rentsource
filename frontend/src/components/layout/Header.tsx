@@ -280,7 +280,10 @@ export function Header() {
                 Wanted
               </Link>
               <AdminAccountMenu onSignOut={handleLogout} />
-              <ThemeToggle className={`-mx-1 ${topIconClass}`} />
+              <div className="-mx-1 flex items-center gap-1">
+                <MessagesIndicator className={topIconClass} />
+                <ThemeToggle className={topIconClass} />
+              </div>
             </nav>
           </Container>
         ) : (
@@ -434,6 +437,11 @@ export function Header() {
                 <Link to="/wanted" className={mobileLink}>
                   <MegaphoneIcon className={mobileIcon} />
                   Wanted
+                </Link>
+                <Link to="/messages" className={mobileLink}>
+                  <ChatIcon className={mobileIcon} />
+                  Messages
+                  <CountBubble count={unreadMessages} />
                 </Link>
                 <Link to="/account" className={mobileLink}>
                   <UserIcon className={mobileIcon} />

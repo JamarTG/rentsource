@@ -22,7 +22,11 @@ import {
 } from '../../db/schema/index.js';
 import { badRequest, conflict, notFound } from '../../lib/errors.js';
 import { kickOutbox, queueEmail } from '../../lib/email/outbox.js';
-import { newMessageTemplate } from '../../lib/email/templates/messages.js';
+import {
+  newMessageTemplate,
+  staffMessageTemplate,
+  staffReplyTemplate,
+} from '../../lib/email/templates/messages.js';
 import type { EmailListing } from '../../lib/email/layout.js';
 import { storage } from '../../lib/storage.js';
 import { logger } from '../../lib/logger.js';
@@ -31,6 +35,8 @@ import { photosByListing } from '../listings/photos.queries.js';
 import { photoKeys, publicDisplayName, toPhoto } from '../listings/listings.serializer.js';
 
 const THREAD_LIMIT = 300;
+/** How users see staff in chats and emails. */
+export const STAFF_NAME = 'RentSource team';
 const EMAIL_DELAY_MS = 5 * 60 * 1000;
 
 const roleIn = (c: Conversation, userId: number) =>
@@ -65,6 +71,57 @@ function findOrCreateConversation(
     and(eq(conversations.listingId, listing.id), eq(conversations.renterId, renterId)),
     { listingId: listing.id, ownerId: listing.ownerId, renterId, lastMessageAt: now },
   );
+}
+
+/** The staff chat this admin has with this user, if any. */
+export async function staffConversationWith(admin: User, userId: number): Promise<number | null> {
+  const [row] = await db
+    .select({ id: conversations.id })
+    .from(conversations)
+    .where(
+      and(
+        eq(conversations.isStaff, true),
+        eq(conversations.ownerId, admin.id),
+        eq(conversations.renterId, userId),
+      ),
+    );
+  return row?.id ?? null;
+}
+
+/**
+ * An admin messages a user directly (e.g. about a report or their verification). Reuses the
+ * existing staff chat with that user, so there's one thread per admin and user.
+ */
+export async function messageUserAsStaff(
+  admin: User,
+  userId: number,
+  body: string,
+): Promise<number> {
+  if (admin.role !== 'admin') throw notFound('Conversation not found.');
+  const [target] = await db.select().from(users).where(eq(users.id, userId));
+  if (!target) throw notFound('User not found.');
+  if (target.role === 'admin')
+    throw conflict('Staff accounts can’t be messaged here.', 'staff_target');
+  if (target.status !== 'active') {
+    throw conflict(
+      'This person is banned or deleted, so they can’t read messages.',
+      'recipient_unavailable',
+    );
+  }
+  const now = new Date();
+  return db.transaction(async (tx) => {
+    const id = await findOrCreate(
+      tx,
+      and(
+        eq(conversations.isStaff, true),
+        eq(conversations.ownerId, admin.id),
+        eq(conversations.renterId, userId),
+      ),
+      { isStaff: true, ownerId: admin.id, renterId: userId, lastMessageAt: now },
+    );
+    await appendMessage(tx, { id, ownerId: admin.id }, admin.id, body, now);
+    return id;
+  });
 }
 
 export async function startWantedReply(
@@ -246,10 +303,16 @@ async function summaries(
     const ownerStatus = listing
       ? (ownerStatuses.find((o) => o.id === listing.ownerId)?.status ?? 'suspended')
       : 'suspended';
+    const staffChat = r.conversation.isStaff;
+    const viewerIsStaff = staffChat && r.conversation.ownerId === user.id;
     return {
       id: r.conversation.id,
       role: roleIn(r.conversation, user.id),
-      otherParty: { name: publicDisplayName(r.otherName), available: r.otherStatus === 'active' },
+      otherParty: {
+        // Users never see a staff member's own name, only the team.
+        name: staffChat && !viewerIsStaff ? STAFF_NAME : publicDisplayName(r.otherName),
+        available: r.otherStatus === 'active',
+      },
       listing: listing
         ? {
             id: listing.id,
@@ -264,6 +327,7 @@ async function summaries(
       wanted: r.wanted?.id
         ? { id: r.wanted.id, title: r.wanted.title, open: r.wanted.status === 'open' }
         : null,
+      staff: staffChat ? { userId: viewerIsStaff ? r.conversation.renterId : null } : null,
       lastMessage: last
         ? {
             body: last.body,
@@ -415,40 +479,71 @@ export async function emailUnreadMessages(): Promise<number> {
         if (claimed.affectedRows === 0 || unread.length === 0) return;
 
         const latest = unread.at(-1)!.message;
-        const [[recipient], [sender], [subject]] = await Promise.all([
+        const [[recipient], [sender]] = await Promise.all([
           tx.select().from(users).where(eq(users.id, recipientId)),
           tx.select().from(users).where(eq(users.id, latest.senderId)),
-          conversation.listingId
-            ? tx
-                .select({
-                  title: listings.title,
-                  priceCents: listings.priceCents,
-                  pricePeriod: listings.pricePeriod,
-                  parish: parishes.name,
-                })
-                .from(listings)
-                .innerJoin(parishes, eq(parishes.id, listings.parishId))
-                .where(eq(listings.id, conversation.listingId))
-            : tx
-                .select({ title: wantedPosts.title })
-                .from(wantedPosts)
-                .where(eq(wantedPosts.id, conversation.wantedId ?? 0)),
         ]);
-        if (!recipient || recipient.status !== 'active' || !sender || !subject) return;
-        // Chats about a listing show it (photo, price, parish) at the top of the email.
+        if (!recipient || recipient.status !== 'active' || !sender) return;
+
+        // What the chat is about: a listing (shown with photo, price and parish), a Wanted
+        // post, or nothing for staff chats.
+        let subjectTitle = STAFF_NAME;
         let listing: EmailListing | undefined;
-        if (conversation.listingId && 'priceCents' in subject) {
+        if (conversation.listingId) {
+          const [row] = await tx
+            .select({
+              title: listings.title,
+              priceCents: listings.priceCents,
+              pricePeriod: listings.pricePeriod,
+              parish: parishes.name,
+            })
+            .from(listings)
+            .innerJoin(parishes, eq(parishes.id, listings.parishId))
+            .where(eq(listings.id, conversation.listingId));
+          if (!row) return;
           const cover = (await photosByListing([conversation.listingId])).get(
             conversation.listingId,
           )?.[0];
+          subjectTitle = row.title;
           listing = {
-            title: subject.title,
-            price: formatJMD(subject.priceCents),
-            details: `${PRICE_PERIOD_LABELS[subject.pricePeriod]} · ${subject.parish}`,
+            title: row.title,
+            price: formatJMD(row.priceCents),
+            details: `${PRICE_PERIOD_LABELS[row.pricePeriod]} · ${row.parish}`,
             imageUrl: cover
               ? `${env.APP_URL}${storage.publicUrl(photoKeys(cover.storageKey).full)}`
               : null,
           };
+        } else if (conversation.wantedId) {
+          const [row] = await tx
+            .select({ title: wantedPosts.title })
+            .from(wantedPosts)
+            .where(eq(wantedPosts.id, conversation.wantedId));
+          if (!row) return;
+          subjectTitle = row.title;
+        } else if (!conversation.isStaff) {
+          return;
+        }
+        if (conversation.isStaff) {
+          const fromStaff = latest.senderId === conversation.ownerId;
+          await queueEmail(
+            tx,
+            recipient.email,
+            fromStaff ? 'staff_message' : 'staff_reply',
+            fromStaff
+              ? staffMessageTemplate({
+                  recipientName: recipient.fullName.split(' ')[0] ?? recipient.fullName,
+                  count: unread.length,
+                  latest: latest.body,
+                  url: `${env.APP_URL}/messages/${conversation.id}`,
+                })
+              : staffReplyTemplate({
+                  senderName: publicDisplayName(sender.fullName),
+                  latest: latest.body,
+                  url: `${env.APP_URL}/messages/${conversation.id}`,
+                }),
+          );
+          sent++;
+          return;
         }
         await queueEmail(
           tx,
@@ -457,7 +552,7 @@ export async function emailUnreadMessages(): Promise<number> {
           newMessageTemplate({
             recipientName: recipient.fullName.split(' ')[0] ?? recipient.fullName,
             senderName: publicDisplayName(sender.fullName),
-            listingTitle: subject.title,
+            listingTitle: subjectTitle,
             listing,
             count: unread.length,
             latest: latest.body,

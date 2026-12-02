@@ -142,3 +142,25 @@ export function useConfirmUserEmail() {
     api.post<{ user: AdminUserDetail }>(`/admin/users/${id}/confirm-email`),
   );
 }
+
+/** The staff chat with this user, if one exists (null otherwise). */
+export function useStaffConversation(userId: number) {
+  return useQuery({
+    queryKey: ['admin', 'staff-conversation', userId],
+    queryFn: async () =>
+      (await api.get<{ id: number | null }>(`/admin/users/${userId}/conversation`)).id,
+  });
+}
+
+/** Sends a message to a user as the RentSource team; returns the chat id. */
+export function useMessageUser(userId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: string) =>
+      (await api.post<{ id: number }>(`/admin/users/${userId}/messages`, { body })).id,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'staff-conversation', userId] });
+      void queryClient.invalidateQueries({ queryKey: ['messages'] });
+    },
+  });
+}

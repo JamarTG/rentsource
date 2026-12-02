@@ -9,6 +9,7 @@ import {
   packageInputSchema,
   packageUpdateSchema,
   approveVerificationSchema,
+  messageInputSchema,
   verificationDecisionSchema,
   VERIFICATION_STATUSES,
 } from '@rentsource/shared';
@@ -21,6 +22,7 @@ import * as adminUsers from './users.service.js';
 import { getOverview } from './overview.service.js';
 import * as reports from '../reports/reports.service.js';
 import * as verification from '../verification/verification.service.js';
+import { messageUserAsStaff, staffConversationWith } from '../messages/messages.service.js';
 
 /** Admin-only API. Every route below requires an admin session. */
 export const adminRouter = Router();
@@ -161,4 +163,15 @@ adminRouter.post('/verifications/:id/decline', async (req, res) => {
   const { reason } = parseInput(verificationDecisionSchema, req.body);
   await verification.declineVerification(currentUser(req), routeId(req.params.id), reason);
   res.status(204).end();
+});
+
+// Staff messaging: an admin writes to a user, who sees it from the "RentSource team".
+adminRouter.get('/users/:id/conversation', async (req, res) => {
+  res.json({ id: await staffConversationWith(currentUser(req), routeId(req.params.id)) });
+});
+
+adminRouter.post('/users/:id/messages', async (req, res) => {
+  const { body } = parseInput(messageInputSchema, req.body);
+  const id = await messageUserAsStaff(currentUser(req), routeId(req.params.id), body);
+  res.status(201).json({ id });
 });

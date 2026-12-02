@@ -16,6 +16,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { Tag } from '@/components/ui/Tag';
 import { BanButton } from '@/features/admin/BanButton';
+import { MessageUserButton } from '@/features/admin/MessageUserButton';
 import { useAdminUser, useConfirmUserEmail } from '@/features/admin/hooks';
 import { UserTags } from '@/features/admin/UserTags';
 import { StatusBadge } from '@/features/my-listings/StatusBadge';
@@ -54,7 +55,14 @@ export function AdminUserPage() {
           )
         }
         description={user?.email}
-        action={user && <BanButton user={user} size="md" />}
+        action={
+          user && (
+            <div className="flex flex-wrap gap-2">
+              <MessageUserButton user={user} />
+              <BanButton user={user} size="md" />
+            </div>
+          )
+        }
       />
       {isError && <Alert tone="error">This user couldn't be loaded.</Alert>}
       {user && (

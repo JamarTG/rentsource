@@ -419,6 +419,11 @@ export interface ConversationSummary {
     live: boolean;
   } | null;
   wanted: { id: number; title: string; open: boolean } | null;
+  /**
+   * Set for chats with RentSource staff. The user sees the other side as "RentSource team";
+   * staff get `userId` to link to the user's admin page (null on the user's side).
+   */
+  staff: { userId: number | null } | null;
   lastMessage: { body: string; mine: boolean; createdAt: string } | null;
   unread: number;
   lastMessageAt: string;

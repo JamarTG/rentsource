@@ -1,0 +1,1 @@
+ALTER TABLE `conversations` ADD `is_staff` boolean DEFAULT false NOT NULL;
