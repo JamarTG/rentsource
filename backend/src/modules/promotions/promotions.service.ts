@@ -1,5 +1,5 @@
 import { and, asc, eq, gt, inArray, isNull, max, sql, type SQL } from 'drizzle-orm';
-import type { ListingPromotion, PromotionType } from '@rentsource/shared';
+import { PROMOTION_LABELS, type ListingPromotion, type PromotionType } from '@rentsource/shared';
 import { env } from '../../config/env.js';
 import { db, type DbOrTx } from '../../db/client.js';
 import {
@@ -11,6 +11,7 @@ import {
 } from '../../db/schema/index.js';
 import { conflict, notFound } from '../../lib/errors.js';
 import { isPubliclyVisible, publiclyVisible } from '../listings/listings.public.js';
+import { logStaffAction } from '../admin/staff-log.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -187,7 +188,12 @@ export async function schedulePromotion(
 }
 
 /** Ends a promotion now (or cancels it before it starts). */
-export async function cancelPromotion(promotionId: number): Promise<void> {
+export async function cancelPromotion(admin: User, promotionId: number): Promise<void> {
+  const [promo] = await db
+    .select({ type: listingPromotions.type, title: listings.title, slug: listings.slug })
+    .from(listingPromotions)
+    .innerJoin(listings, eq(listings.id, listingPromotions.listingId))
+    .where(eq(listingPromotions.id, promotionId));
   const [result] = await db
     .update(listingPromotions)
     .set({ cancelledAt: new Date() })
@@ -199,4 +205,13 @@ export async function cancelPromotion(promotionId: number): Promise<void> {
       ),
     );
   if (result.affectedRows === 0) throw notFound('Promotion not found or already ended.');
+  if (promo) {
+    await logStaffAction(
+      db,
+      admin,
+      'promotion_ended',
+      `ended the ${PROMOTION_LABELS[promo.type]} promotion on "${promo.title}"`,
+      `/listings/${promo.slug}`,
+    );
+  }
 }

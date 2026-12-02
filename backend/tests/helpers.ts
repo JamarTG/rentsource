@@ -16,6 +16,7 @@ export const sentEmails: OutgoingEmail[] = [];
 setMailer({ send: async (email) => void sentEmails.push(email) });
 
 const TABLES = [
+  'staff_actions',
   'business_verifications',
   'favourites',
   'payment_events',

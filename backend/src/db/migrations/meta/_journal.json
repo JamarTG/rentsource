@@ -134,6 +134,13 @@
       "when": 1796232776024,
       "tag": "0018_business_verification",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "5",
+      "when": 1796236444333,
+      "tag": "0019_staff_actions",
+      "breakpoints": true
     }
   ]
 }

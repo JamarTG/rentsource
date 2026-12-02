@@ -68,6 +68,6 @@ wantedRouter.post('/my/wanted/:id/close', requireAuth, async (req, res) => {
 });
 
 wantedRouter.post('/admin/wanted/:id/remove', requireAdmin, async (req, res) => {
-  await wanted.removeWanted(routeId(req.params.id));
+  await wanted.removeWanted(currentUser(req), routeId(req.params.id));
   res.status(204).end();
 });

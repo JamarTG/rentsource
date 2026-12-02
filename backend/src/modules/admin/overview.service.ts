@@ -2,6 +2,7 @@ import { and, count, desc, eq, gte, isNotNull, ne, sum } from 'drizzle-orm';
 import {
   formatJMD,
   LISTING_STATUSES,
+  PROMOTION_LABELS,
   REPORT_REASON_LABELS,
   type ActivityItem,
   type AdminOverview,
@@ -9,13 +10,17 @@ import {
 } from '@rentsource/shared';
 import { db } from '../../db/client.js';
 import {
+  businessVerifications,
   enquiries,
+  listingPromotions,
   listingReports,
   listings,
   moderationActions,
   orders,
+  staffActions,
   userModerationActions,
   users,
+  wantedPosts,
 } from '../../db/schema/index.js';
 import { alias } from 'drizzle-orm/mysql-core';
 import { countOpenReports } from '../reports/reports.service.js';
@@ -31,6 +36,174 @@ const LISTING_VERBS = {
   reinstate: 'reinstated',
 } as const;
 
+const VERIFICATION_VERBS = {
+  approved: 'verified',
+  rejected: 'rejected the verification of',
+  revoked: 'removed the verified badge from',
+} as const;
+
+/** Events that aren't covered by the main feed queries: everything else that can happen. */
+async function moreActivity(): Promise<ActivityItem[]> {
+  const admin = alias(users, 'admin');
+  const [
+    wanted,
+    verificationRequests,
+    verificationDecisions,
+    dismissed,
+    autoHidden,
+    granted,
+    deleted,
+    staff,
+  ] = await Promise.all([
+    db
+      .select({
+        title: wantedPosts.title,
+        at: wantedPosts.createdAt,
+        id: wantedPosts.id,
+        userId: users.id,
+        name: users.fullName,
+      })
+      .from(wantedPosts)
+      .innerJoin(users, eq(users.id, wantedPosts.userId))
+      .orderBy(desc(wantedPosts.createdAt))
+      .limit(FEED_SIZE),
+    db
+      .select({
+        business: businessVerifications.businessName,
+        at: businessVerifications.createdAt,
+        userId: users.id,
+        name: users.fullName,
+      })
+      .from(businessVerifications)
+      .innerJoin(users, eq(users.id, businessVerifications.userId))
+      .orderBy(desc(businessVerifications.createdAt))
+      .limit(FEED_SIZE),
+    db
+      .select({
+        business: businessVerifications.businessName,
+        status: businessVerifications.status,
+        at: businessVerifications.reviewedAt,
+        adminName: admin.fullName,
+      })
+      .from(businessVerifications)
+      .innerJoin(admin, eq(admin.id, businessVerifications.reviewedBy))
+      .where(isNotNull(businessVerifications.reviewedAt))
+      .orderBy(desc(businessVerifications.reviewedAt))
+      .limit(FEED_SIZE),
+    db
+      .selectDistinct({
+        at: listingReports.resolvedAt,
+        adminName: admin.fullName,
+        title: listings.title,
+        slug: listings.slug,
+      })
+      .from(listingReports)
+      .innerJoin(admin, eq(admin.id, listingReports.resolvedBy))
+      .innerJoin(listings, eq(listings.id, listingReports.listingId))
+      .where(eq(listingReports.resolution, 'dismissed'))
+      .orderBy(desc(listingReports.resolvedAt))
+      .limit(FEED_SIZE),
+    db
+      .select({ title: listings.title, slug: listings.slug, at: listings.reportHiddenAt })
+      .from(listings)
+      .where(isNotNull(listings.reportHiddenAt))
+      .orderBy(desc(listings.reportHiddenAt))
+      .limit(FEED_SIZE),
+    db
+      .select({
+        type: listingPromotions.type,
+        at: listingPromotions.createdAt,
+        adminName: admin.fullName,
+        title: listings.title,
+        slug: listings.slug,
+      })
+      .from(listingPromotions)
+      .innerJoin(admin, eq(admin.id, listingPromotions.grantedBy))
+      .innerJoin(listings, eq(listings.id, listingPromotions.listingId))
+      .where(eq(listingPromotions.source, 'admin'))
+      .orderBy(desc(listingPromotions.createdAt))
+      .limit(FEED_SIZE),
+    db
+      .select({ id: users.id, at: users.deletedAt })
+      .from(users)
+      .where(isNotNull(users.deletedAt))
+      .orderBy(desc(users.deletedAt))
+      .limit(FEED_SIZE),
+    db
+      .select({
+        summary: staffActions.summary,
+        link: staffActions.link,
+        at: staffActions.createdAt,
+        adminName: admin.fullName,
+      })
+      .from(staffActions)
+      .leftJoin(admin, eq(admin.id, staffActions.adminId))
+      .orderBy(desc(staffActions.createdAt))
+      .limit(FEED_SIZE),
+  ]);
+
+  return [
+    ...wanted.map((r) => ({
+      kind: 'wanted_posted' as const,
+      at: r.at.toISOString(),
+      text: `${r.name} posted on Wanted: "${r.title}"`,
+      userId: r.userId,
+      link: `/wanted/${r.id}`,
+    })),
+    ...verificationRequests.map((r) => ({
+      kind: 'verification_requested' as const,
+      at: r.at.toISOString(),
+      text: `${r.name} asked to verify ${r.business}`,
+      userId: r.userId,
+      link: '/admin/verifications',
+    })),
+    ...verificationDecisions
+      .filter((r) => r.status !== 'pending')
+      .map((r) => ({
+        kind: 'verification_decided' as const,
+        at: r.at!.toISOString(),
+        text: `${r.adminName} ${VERIFICATION_VERBS[r.status as keyof typeof VERIFICATION_VERBS]} ${r.business}`,
+        userId: null,
+        link: `/admin/verifications?status=${r.status}`,
+      })),
+    ...dismissed.map((r) => ({
+      kind: 'reports_dismissed' as const,
+      at: r.at!.toISOString(),
+      text: `${r.adminName} kept "${r.title}" up after reports`,
+      userId: null,
+      link: `/listings/${r.slug}`,
+    })),
+    ...autoHidden.map((r) => ({
+      kind: 'listing_auto_hidden' as const,
+      at: r.at!.toISOString(),
+      text: `"${r.title}" was hidden automatically after several reports`,
+      userId: null,
+      link: '/admin/reports',
+    })),
+    ...granted.map((r) => ({
+      kind: 'promotion_granted' as const,
+      at: r.at.toISOString(),
+      text: `${r.adminName} made "${r.title}" ${PROMOTION_LABELS[r.type]}`,
+      userId: null,
+      link: `/listings/${r.slug}`,
+    })),
+    ...deleted.map((r) => ({
+      kind: 'account_deleted' as const,
+      at: r.at!.toISOString(),
+      text: 'Someone deleted their account',
+      userId: r.id,
+      link: `/admin/users/${r.id}`,
+    })),
+    ...staff.map((r) => ({
+      kind: 'staff_action' as const,
+      at: r.at.toISOString(),
+      text: `${r.adminName ?? 'A former admin'} ${r.summary}`,
+      userId: null,
+      link: r.link,
+    })),
+  ];
+}
+
 const USER_VERBS = {
   ban: 'banned',
   unban: 'unbanned',
@@ -41,7 +214,7 @@ async function activityFeed(): Promise<ActivityItem[]> {
   const admin = alias(users, 'admin');
   const subject = alias(users, 'subject');
 
-  const [joined, submitted, requests, payments, listingDecisions, userDecisions, reported] =
+  const [joined, submitted, requests, payments, listingDecisions, userDecisions, reported, more] =
     await Promise.all([
       db
         .select({ id: users.id, name: users.fullName, at: users.createdAt })
@@ -126,6 +299,7 @@ async function activityFeed(): Promise<ActivityItem[]> {
         .innerJoin(listings, eq(listings.id, listingReports.listingId))
         .orderBy(desc(listingReports.createdAt))
         .limit(FEED_SIZE),
+      moreActivity(),
     ]);
 
   const items: ActivityItem[] = [
@@ -181,6 +355,7 @@ async function activityFeed(): Promise<ActivityItem[]> {
       link: '/admin/reports',
     })),
   );
+  items.push(...more);
   return items.sort((a, b) => b.at.localeCompare(a.at)).slice(0, FEED_SIZE);
 }
 

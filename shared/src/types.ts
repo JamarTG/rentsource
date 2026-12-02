@@ -368,7 +368,15 @@ export type ActivityKind =
   | 'payment_received'
   | 'listing_moderated'
   | 'user_moderated'
-  | 'listing_reported';
+  | 'listing_reported'
+  | 'listing_auto_hidden'
+  | 'reports_dismissed'
+  | 'wanted_posted'
+  | 'verification_requested'
+  | 'verification_decided'
+  | 'promotion_granted'
+  | 'account_deleted'
+  | 'staff_action';
 
 export interface ActivityItem {
   kind: ActivityKind;

@@ -13,8 +13,13 @@ import { Container } from '@/components/ui/Container';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { PageSpinner } from '@/components/ui/Spinner';
 import {
+  CheckCircleIcon,
   CheckIcon,
   FlagIcon,
+  MegaphoneIcon,
+  StarIcon,
+  WarningIcon,
+  XIcon,
   InboxIcon,
   ListingsIcon,
   ShieldIcon,
@@ -31,6 +36,14 @@ const KIND_ICONS: Record<ActivityKind, ReactNode> = {
   listing_moderated: <CheckIcon className="size-4" />,
   user_moderated: <ShieldIcon className="size-4" />,
   listing_reported: <FlagIcon className="size-4" />,
+  listing_auto_hidden: <WarningIcon className="size-4" />,
+  reports_dismissed: <FlagIcon className="size-4" />,
+  wanted_posted: <MegaphoneIcon className="size-4" />,
+  verification_requested: <CheckCircleIcon className="size-4" />,
+  verification_decided: <CheckCircleIcon className="size-4" />,
+  promotion_granted: <StarIcon className="size-4" />,
+  account_deleted: <XIcon className="size-4" />,
+  staff_action: <ShieldIcon className="size-4" />,
 };
 
 function Stat({

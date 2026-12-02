@@ -73,7 +73,7 @@ adminRouter.post('/listings/:id/promotions', async (req, res) => {
 });
 
 adminRouter.delete('/promotions/:id', async (req, res) => {
-  await promotions.cancelPromotion(routeId(req.params.id));
+  await promotions.cancelPromotion(currentUser(req), routeId(req.params.id));
   res.status(204).end();
 });
 
@@ -83,12 +83,14 @@ adminRouter.get('/packages', async (_req, res) => {
 
 adminRouter.post('/packages', async (req, res) => {
   const input = parseInput(packageInputSchema, req.body);
-  res.status(201).json({ package: await packages.createPackage(input) });
+  res.status(201).json({ package: await packages.createPackage(currentUser(req), input) });
 });
 
 adminRouter.patch('/packages/:id', async (req, res) => {
   const input = parseInput(packageUpdateSchema, req.body);
-  res.json({ package: await packages.updatePackage(routeId(req.params.id), input) });
+  res.json({
+    package: await packages.updatePackage(currentUser(req), routeId(req.params.id), input),
+  });
 });
 
 adminRouter.get('/overview', async (_req, res) => {

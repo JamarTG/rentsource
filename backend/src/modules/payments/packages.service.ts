@@ -1,8 +1,16 @@
 import { and, asc, eq } from 'drizzle-orm';
-import type { ListingPackage, PackageInput, PackageKind, PackageUpdate } from '@rentsource/shared';
+import {
+  formatJMD,
+  PACKAGE_KIND_LABELS,
+  type ListingPackage,
+  type PackageInput,
+  type PackageKind,
+  type PackageUpdate,
+} from '@rentsource/shared';
 import { db } from '../../db/client.js';
-import { listingPackages, type ListingPackageRow } from '../../db/schema/index.js';
+import { listingPackages, type ListingPackageRow, type User } from '../../db/schema/index.js';
 import { notFound } from '../../lib/errors.js';
+import { logStaffAction } from '../admin/staff-log.js';
 
 const toPackage = (row: ListingPackageRow): ListingPackage => ({
   id: row.id,
@@ -45,7 +53,7 @@ export async function getPackage(id: number): Promise<ListingPackage> {
   return toPackage(row);
 }
 
-export async function createPackage(input: PackageInput): Promise<ListingPackage> {
+export async function createPackage(admin: User, input: PackageInput): Promise<ListingPackage> {
   const [result] = await db.insert(listingPackages).values({
     kind: input.kind,
     name: input.name,
@@ -54,13 +62,42 @@ export async function createPackage(input: PackageInput): Promise<ListingPackage
     isActive: input.isActive ?? true,
     sortOrder: input.sortOrder ?? 0,
   });
+  await logStaffAction(
+    db,
+    admin,
+    'package_created',
+    `added the ${PACKAGE_KIND_LABELS[input.kind]} package "${input.name}" at ${formatJMD(input.priceCents)} for ${input.durationDays} days`,
+    '/admin/packages',
+  );
   return getPackage(result.insertId);
 }
 
-export async function updatePackage(id: number, input: PackageUpdate): Promise<ListingPackage> {
-  await getPackage(id);
+export async function updatePackage(
+  admin: User,
+  id: number,
+  input: PackageUpdate,
+): Promise<ListingPackage> {
+  const before = await getPackage(id);
   if (Object.keys(input).length > 0) {
     await db.update(listingPackages).set(input).where(eq(listingPackages.id, id));
+    const after = await getPackage(id);
+    const changes = [
+      before.priceCents !== after.priceCents &&
+        `price ${formatJMD(before.priceCents)} → ${formatJMD(after.priceCents)}`,
+      before.durationDays !== after.durationDays &&
+        `length ${before.durationDays} → ${after.durationDays} days`,
+      before.isActive !== after.isActive && (after.isActive ? 'switched on' : 'switched off'),
+      before.name !== after.name && `renamed to "${after.name}"`,
+    ].filter(Boolean);
+    if (changes.length) {
+      await logStaffAction(
+        db,
+        admin,
+        'package_updated',
+        `changed the ${PACKAGE_KIND_LABELS[after.kind]} package "${before.name}": ${changes.join(', ')}`,
+        '/admin/packages',
+      );
+    }
   }
   return getPackage(id);
 }

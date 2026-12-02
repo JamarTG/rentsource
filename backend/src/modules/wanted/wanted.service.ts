@@ -48,6 +48,7 @@ import { wantedDigestTemplate } from '../../lib/email/templates/wanted.js';
 import { categoryIdsForSlug, parishExists } from '../catalog/catalog.service.js';
 import { publiclyVisible } from '../listings/listings.public.js';
 import { publicDisplayName } from '../listings/listings.serializer.js';
+import { logStaffAction } from '../admin/staff-log.js';
 
 type WantedData = z.output<typeof wantedInputSchema>;
 
@@ -392,10 +393,21 @@ export async function closeWanted(user: User, id: number): Promise<WantedPost> {
   return getWanted(id, user);
 }
 
-export async function removeWanted(id: number): Promise<void> {
+export async function removeWanted(admin: User, id: number): Promise<void> {
+  const [post] = await db
+    .select({ title: wantedPosts.title })
+    .from(wantedPosts)
+    .where(eq(wantedPosts.id, id));
   const [result] = await db
     .update(wantedPosts)
     .set({ status: 'removed' })
     .where(eq(wantedPosts.id, id));
-  if (result.affectedRows === 0) throw notFound('Post not found.');
+  if (result.affectedRows === 0 || !post) throw notFound('Post not found.');
+  await logStaffAction(
+    db,
+    admin,
+    'wanted_removed',
+    `removed the Wanted post "${post.title}"`,
+    '/wanted',
+  );
 }
