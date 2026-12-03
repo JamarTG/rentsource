@@ -1,0 +1,35 @@
+# JARentSource web server: HTTPS, the built website, and the API.
+#
+# SITE_ADDRESS is the domain (e.g. jarentsource.com). Caddy then gets and renews a free
+# HTTPS certificate automatically; the domain's DNS must already point at this server.
+# For a local trial run without HTTPS use SITE_ADDRESS=:80 (see DEPLOYMENT.md).
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# The API and uploaded photos are served by Node.
+	handle /api/* {
+		reverse_proxy api:4000
+	}
+	handle /uploads/* {
+		reverse_proxy api:4000
+	}
+
+	# Everything else is the website. Built assets have hashed names, so they can be cached
+	# forever; other files (index.html, icons) are re-checked so updates show up straight away.
+	handle {
+		root * /srv
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@other not path /assets/*
+		header @other Cache-Control "no-cache"
+		# Any page address (e.g. /listings/generator-123) gets index.html, so the app can show it.
+		try_files {path} /index.html
+		file_server
+	}
+}
