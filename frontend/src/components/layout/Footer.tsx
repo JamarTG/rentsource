@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { BRAND } from '@rentsource/shared';
+import { BRAND, LEGAL } from '@rentsource/shared';
 import { ButtonLink } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { useIsAdmin } from '@/features/auth/hooks';
@@ -23,6 +23,10 @@ export function Footer() {
           <Link to="/privacy" className="hover:underline">
             privacy
           </Link>
+          {' · '}
+          <a href={`mailto:${LEGAL.supportEmail}`} className="hover:underline">
+            contact us
+          </a>
         </p>
         {!isAdmin && (
           <div className="flex min-w-0 items-center gap-3">

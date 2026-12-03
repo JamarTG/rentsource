@@ -1,4 +1,4 @@
-import { BRAND } from '@rentsource/shared';
+import { BRAND, LEGAL } from '@rentsource/shared';
 import { env } from '../../config/env.js';
 
 export interface RenderedEmail {
@@ -146,7 +146,7 @@ export function emailLayout({
         <strong style="color:#ffffff;font-size:15px">${escapeHtml(BRAND.tagline)}</strong><br>
         ${escapeHtml(BRAND.description)}<br>
         ${footerLink('Browse listings', '/')} &nbsp;·&nbsp; ${footerLink('Wanted', '/wanted')} &nbsp;·&nbsp; ${footerLink('My messages', '/messages')}<br>
-        <span style="font-size:12px;color:${C.footerMuted}">You're getting this because you have a ${BRAND.name} account.</span>
+        <span style="font-size:12px;color:${C.footerMuted}">Need help? <a href="mailto:${escapeHtml(LEGAL.supportEmail)}" style="color:${C.footerMuted}">${escapeHtml(LEGAL.supportEmail)}</a> · You're getting this because you have a ${BRAND.name} account.</span>
       </td>
     </tr></table>
   </td></tr>

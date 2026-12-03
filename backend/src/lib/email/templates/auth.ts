@@ -1,4 +1,4 @@
-import { BRAND } from '@rentsource/shared';
+import { BRAND, LEGAL } from '@rentsource/shared';
 import { emailLayout, paragraph, type RenderedEmail } from '../layout.js';
 
 export function verifyEmailTemplate(p: { name: string; url: string }): RenderedEmail {
@@ -52,12 +52,16 @@ export function passwordChangedTemplate(p: { name: string; supportUrl: string })
     bodyHtml:
       paragraph(
         `Hi ${p.name}, the password for your ${BRAND.name} account was just changed and all other sessions were signed out.`,
-      ) + paragraph("If this wasn't you, reset your password immediately using the link below."),
+      ) +
+      paragraph(
+        `If this wasn't you, reset your password immediately using the link below, and tell us at ${LEGAL.supportEmail}.`,
+      ),
     action: { label: 'Reset password', url: p.supportUrl },
   });
   const text = `Hi ${p.name},
 
 The password for your ${BRAND.name} account was just changed and all other sessions were signed out.
-If this wasn't you, reset your password immediately: ${p.supportUrl}`;
+If this wasn't you, reset your password immediately: ${p.supportUrl}
+and tell us at ${LEGAL.supportEmail}.`;
   return { subject, html, text };
 }
