@@ -1,0 +1,1 @@
+ALTER TABLE `users` ADD `search_alert_emailed_at` datetime(3);
