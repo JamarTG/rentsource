@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { BRAND } from '@rentsource/shared';
+import { BRAND, LEGAL } from '@rentsource/shared';
 import { LegalList, LegalPage, LegalSection } from '@/features/legal/LegalPage';
 
 /**
@@ -96,7 +96,11 @@ export function TermsPage() {
           </li>
           <li>
             If we reject your listing before it goes live, you can fix it and send it again, or
-            contact us about a refund.
+            email{' '}
+            <a href={`mailto:${LEGAL.supportEmail}`} className="underline">
+              {LEGAL.supportEmail}
+            </a>{' '}
+            about a refund.
           </li>
         </LegalList>
       </LegalSection>
