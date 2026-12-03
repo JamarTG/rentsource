@@ -6,7 +6,7 @@ import { ChatIcon } from '@/components/ui/icons';
 import { useMessageUser, useStaffConversation } from './hooks';
 
 /**
- * "Message" on a user's admin page. The user sees it from the "JARentSource team", never the
+ * "Message" on a user's admin page. The user sees it from the "RentSource team", never the
  * admin's own name. Opens the existing chat if there is one.
  */
 export function MessageUserButton({
@@ -51,7 +51,7 @@ export function MessageUserButton({
           send.mutate(body, { onSuccess: (chatId) => navigate(`/messages/${chatId}`) })
         }
       >
-        They'll see it from the <strong className="text-ink">JARentSource team</strong>, marked as
+        They'll see it from the <strong className="text-ink">RentSource team</strong>, marked as
         official, and get an email if they don't read it within a few minutes.
       </ConfirmDialog>
     </>

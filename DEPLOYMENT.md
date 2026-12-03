@@ -1,6 +1,6 @@
-# Deploying JARentSource
+# Deploying RentSource
 
-How to run JARentSource in production: which services to use, how the environment is set up,
+How to run RentSource in production: which services to use, how the environment is set up,
 and the steps to go live. The plan starts at $0 and moves to paid hosting without code changes.
 
 The app is one Node API with background jobs built in, plus MySQL, photos on local disk and
@@ -32,14 +32,14 @@ Free-tier limits change. Check the current limits when you sign up.
 NODE_ENV=production
 PORT=4000
 LOG_LEVEL=info
-APP_URL=https://yourdomain.com           # must be https in production
+APP_URL=https://rentsourceja.com           # must be https in production
 TRUST_PROXY=1                            # Caddy sits in front
 
 DATABASE_URL=mysql://rentsource:STRONG_DB_PASSWORD@mysql:3306/rentsource
 RUN_JOBS=true                            # one server, so jobs run inside the API
 
 EMAIL_TRANSPORT=smtp                     # the app refuses to start with "console" in production
-EMAIL_FROM="JARentSource <no-reply@yourdomain.com>"
+EMAIL_FROM="RentSource <hello@rentsourceja.com>"
 SMTP_HOST=smtp.resend.com
 SMTP_PORT=465
 SMTP_SECURE=true
@@ -50,7 +50,7 @@ UPLOAD_DIR=/data/uploads                 # on a persistent volume, included in b
 LISTING_DAYS=60                          # listing is free; owners renew free with one click
 PROMOTION_FEATURED_SLOTS=12
 
-ADMIN_EMAIL=you@yourdomain.com
+ADMIN_EMAIL=admin@rentsourceja.com
 ADMIN_PASSWORD=<long random password>    # the admin account is created on every start
 
 PAYMENT_PROVIDER=                        # empty = paid extras off; "wipay" once your account is approved
@@ -116,7 +116,7 @@ Never commit the real `.env`. Keep a copy of it somewhere safe, such as a passwo
    - Check the emails actually arrive.
 7. **Backups:** schedule the nightly backup, then **restore it once onto a scratch database**
    to prove it works.
-8. **Monitoring:** point UptimeRobot at `https://yourdomain.com/api/health`.
+8. **Monitoring:** point UptimeRobot at `https://rentsourceja.com/api/health`.
 
 ## 5. Switching from free to paid later
 

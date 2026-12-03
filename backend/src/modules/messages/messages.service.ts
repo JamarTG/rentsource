@@ -38,7 +38,7 @@ import { photoKeys, publicDisplayName, toPhoto } from '../listings/listings.seri
 
 const THREAD_LIMIT = 300;
 /** How users see staff in chats and emails. */
-export const STAFF_NAME = 'JARentSource team';
+export const STAFF_NAME = 'RentSource team';
 const EMAIL_DELAY_MS = 5 * 60 * 1000;
 
 const roleIn = (c: Conversation, userId: number) =>
@@ -431,7 +431,7 @@ export async function sendMessage(
     .from(users)
     .where(eq(users.id, otherId));
   if (!other || other.status !== 'active') {
-    throw conflict('This person is no longer available on JARentSource.', 'recipient_unavailable');
+    throw conflict('This person is no longer available on RentSource.', 'recipient_unavailable');
   }
   const now = new Date();
   const id = await db.transaction(async (tx) => {

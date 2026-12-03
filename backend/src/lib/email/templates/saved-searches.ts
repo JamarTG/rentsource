@@ -31,7 +31,7 @@ export function savedSearchAlertTemplate(p: {
         url: p.resultsUrl,
       },
       footnote:
-        'To stop these, click the search bar on JARentSource and turn off the bell next to this search.',
+        'To stop these, click the search bar on RentSource and turn off the bell next to this search.',
     }),
     text: `Hi ${p.name},\n\n${what} for "${p.label}":\n\n${p.listings.map((l) => `${l.title} (${l.price}, ${l.place})\n${l.url}`).join('\n\n')}\n\nAll results: ${p.resultsUrl}\nManage alerts: ${p.manageUrl}`,
   };

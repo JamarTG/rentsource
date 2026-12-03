@@ -1,6 +1,6 @@
-# JARentSource design guide
+# RentSource design guide
 
-JARentSource follows a clean, eBay-style marketplace look. **Use the shared components below
+RentSource follows a clean, eBay-style marketplace look. **Use the shared components below
 instead of styling one-off elements.** If something new is needed, add or extend a shared
 component in `src/components/ui/` rather than hand-rolling classes on a page.
 

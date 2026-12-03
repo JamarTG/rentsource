@@ -29,7 +29,7 @@ export function wantedDigestTemplate(p: {
         ) +
         rows +
         (more > 0 ? paragraph(`And ${more} more.`) : '') +
-        paragraph('Reply on JARentSource to offer yours.'),
+        paragraph('Reply on RentSource to offer yours.'),
       action: { label: 'See what people want', url: p.allUrl },
       footnote:
         'You get one of these a day at most, because you have live listings in these categories.',

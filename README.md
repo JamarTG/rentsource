@@ -1,8 +1,8 @@
-# JARentSource
+# RentSource
 
 **Jamaica's peer-to-peer rental marketplace.** People list things they own (generators, sound systems, tents, tools, cameras) and neighbours rent them, by the hour, day, weekend or event.
 
-JARentSource connects owners and renters and then gets out of the way: people agree dates, handover and payment between themselves. The platform builds trust passively, through owner response times, member history, reports and verified business badges, rather than through extra steps.
+RentSource connects owners and renters and then gets out of the way: people agree dates, handover and payment between themselves. The platform builds trust passively, through owner response times, member history, reports and verified business badges, rather than through extra steps.
 
 ---
 
@@ -41,7 +41,7 @@ JARentSource connects owners and renters and then gets out of the way: people ag
 
 - **A dedicated staff view**: review listings, handle reports (listings and conversations), manage users and bans, and set package prices.
 - **Business verification queue**: call, take the fee, approve with a payment note.
-- **Message any user as the "JARentSource team"**, styled as official in their inbox.
+- **Message any user as the "RentSource team"**, styled as official in their inbox.
 - **Full traceability**: each user's page shows their listings, requests, owner response times, reports filed and received, payments and admin history. The activity feed records every event, including staff actions.
 
 ### Platform

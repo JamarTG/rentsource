@@ -19,7 +19,7 @@ export const conversations = mysqlTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     /**
      * A chat a staff member started with a user (no listing or Wanted post). The admin is in
-     * `ownerId`, the user in `renterId`; the user sees it as "JARentSource team".
+     * `ownerId`, the user in `renterId`; the user sees it as "RentSource team".
      */
     isStaff: boolean('is_staff').notNull().default(false),
     lastMessageAt: utcDatetime('last_message_at').notNull(),

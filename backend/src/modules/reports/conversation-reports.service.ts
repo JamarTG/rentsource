@@ -51,7 +51,7 @@ export async function reportConversation(
 ): Promise<{ alreadyReported: boolean }> {
   const conversation = await ownConversation(reporter, conversationId);
   if (conversation.isStaff) {
-    throw badRequest('Chats with the JARentSource team can’t be reported.', 'staff_conversation');
+    throw badRequest('Chats with the RentSource team can’t be reported.', 'staff_conversation');
   }
   const reportedUserId =
     conversation.ownerId === reporter.id ? conversation.renterId : conversation.ownerId;

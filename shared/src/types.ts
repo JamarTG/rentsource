@@ -445,7 +445,7 @@ export interface ConversationSummary {
   otherParty: {
     name: string;
     available: boolean;
-    /** Null when the other side is the JARentSource team. */
+    /** Null when the other side is the RentSource team. */
     memberSince: string | null;
     /** Their business name while they're a verified business. */
     verifiedBusiness: string | null;
@@ -461,7 +461,7 @@ export interface ConversationSummary {
   } | null;
   wanted: { id: number; title: string; open: boolean } | null;
   /**
-   * Set for chats with JARentSource staff. The user sees the other side as "JARentSource team";
+   * Set for chats with RentSource staff. The user sees the other side as "RentSource team";
    * staff get `userId` to link to the user's admin page (null on the user's side).
    */
   staff: { userId: number | null } | null;

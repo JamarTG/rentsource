@@ -14,9 +14,8 @@ export function Logo() {
   return (
     <Link to="/" className="flex items-center gap-2" aria-label={`${BRAND.name} home`}>
       <LogoMark className="size-11 md:size-13" />
-      <span className="text-xl font-bold tracking-tight">
-        {/* The same gold as the hand in the logo. */}
-        <span className="text-gold-500">JA</span>
+      <span className="text-2xl font-bold tracking-tight md:text-[1.75rem]">
+        {/* "Rent" in teal, "Source" in ink. */}
         <span className="text-brand-strong">Rent</span>
         <span className="text-ink">Source</span>
       </span>

@@ -1,7 +1,9 @@
 export const BRAND = {
-  name: 'JARentSource',
+  name: 'RentSource',
+  /** The site's address. */
+  domain: 'rentsourceja.com',
   tagline: 'Need it? Rent it.',
-  description: "Jamaica's peer-to-peer rental marketplace.",
+  description: "Jamaica's #1 peer-to-peer rental marketplace.",
 } as const;
 
 /**
@@ -10,7 +12,7 @@ export const BRAND = {
  */
 export const LEGAL = {
   /** Where people send privacy, data and legal requests. */
-  contactEmail: 'privacy@rentsource.example',
+  contactEmail: 'privacy@rentsourceja.com',
   /** The date shown as "Last updated" on both pages (YYYY-MM-DD). */
   updated: '2026-12-02',
   /** How long payment records are kept after an account is deleted (tax and accounting). */

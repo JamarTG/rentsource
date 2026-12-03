@@ -22,7 +22,7 @@ const ageMessages = () =>
   db.update(messages).set({ createdAt: new Date(Date.now() - 10 * 60 * 1000) });
 
 describe('messages from staff', () => {
-  it('an admin messages a user, who sees it from the "JARentSource team" and can reply', async () => {
+  it('an admin messages a user, who sees it from the "RentSource team" and can reply', async () => {
     const { admin, user, userId } = await setup();
     expect((await admin.get(`/api/admin/users/${userId}/conversation`)).body.id).toBeNull();
 
@@ -36,7 +36,7 @@ describe('messages from staff', () => {
     const [theirs] = (await user.get('/api/my/conversations')).body.items;
     expect(theirs).toMatchObject({
       id,
-      otherParty: { name: 'JARentSource team' },
+      otherParty: { name: 'RentSource team' },
       staff: { userId: null },
       listing: null,
       wanted: null,
@@ -73,7 +73,7 @@ describe('messages from staff', () => {
     await emailUnreadMessages();
     await processOutbox();
     const toUser = sentEmails.find((e) => e.to === 'user@example.com');
-    expect(toUser?.subject).toBe('A message from the JARentSource team');
+    expect(toUser?.subject).toBe('A message from the RentSource team');
     expect(toUser?.html).not.toContain('Site Admin');
 
     await user.post(`/api/my/conversations/${id}/messages`, { body: 'Hi team' });
@@ -83,7 +83,7 @@ describe('messages from staff', () => {
     await emailUnreadMessages();
     await processOutbox();
     expect(sentEmails.find((e) => e.to === 'admin@example.com')?.subject).toBe(
-      'Ursula U. replied to the JARentSource team',
+      'Ursula U. replied to the RentSource team',
     );
   });
 

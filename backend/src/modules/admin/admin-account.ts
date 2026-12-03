@@ -15,7 +15,7 @@ export async function ensureEnvAdmin(): Promise<void> {
     await db.insert(users).values({
       email,
       passwordHash: await hashPassword(password),
-      fullName: 'JARentSource Admin',
+      fullName: 'RentSource Admin',
       role: 'admin',
       status: 'active',
       emailVerifiedAt: new Date(),

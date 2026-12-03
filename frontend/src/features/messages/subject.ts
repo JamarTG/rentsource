@@ -9,7 +9,7 @@ export interface ChatSubject {
   thumbUrl: string | null;
   detail: string;
   notice: string | null;
-  /** The user is reading an official message from the JARentSource team: style it as such. */
+  /** The user is reading an official message from the RentSource team: style it as such. */
   official: boolean;
 }
 
@@ -21,8 +21,8 @@ export function chatSubject(c: ConversationSummary): ChatSubject {
         href: null,
         linkLabel: '',
         thumbUrl: null,
-        detail: 'Official message from JARentSource staff',
-        notice: 'Official message from JARentSource staff.',
+        detail: 'Official message from RentSource staff',
+        notice: 'Official message from RentSource staff.',
         official: true,
       };
     }
@@ -31,8 +31,8 @@ export function chatSubject(c: ConversationSummary): ChatSubject {
       href: `/admin/users/${c.staff.userId}`,
       linkLabel: 'View user',
       thumbUrl: null,
-      detail: 'Staff chat · they see you as the JARentSource team',
-      notice: "You're writing as the JARentSource team. They don't see your name.",
+      detail: 'Staff chat · they see you as the RentSource team',
+      notice: "You're writing as the RentSource team. They don't see your name.",
       official: false,
     };
   }

@@ -245,7 +245,7 @@ function Thread({
         </div>
       ) : (
         <p className="border-t border-line px-5 py-4 text-center text-sm text-subtle">
-          This person is no longer available on JARentSource.
+          This person is no longer available on RentSource.
         </p>
       )}
     </div>
@@ -376,7 +376,7 @@ function Bubble({
 }: {
   message: ChatMessage;
   showTime: boolean;
-  /** From the JARentSource team, as the user sees it: tinted, outlined, with the logo. */
+  /** From the RentSource team, as the user sees it: tinted, outlined, with the logo. */
   official?: boolean;
 }) {
   const pending = message.id < 0;
