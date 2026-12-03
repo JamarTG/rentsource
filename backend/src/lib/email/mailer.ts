@@ -45,7 +45,7 @@ class SmtpMailer implements Mailer {
       ...rest,
       replyTo: replyTo ?? undefined,
       // Every email shows the logo from this inline attachment (see layout.ts).
-      attachments: [{ filename: 'rentsource.png', content: await emailLogoPng(), cid: LOGO_CID }],
+      attachments: [{ filename: 'jarentsource.png', content: await emailLogoPng(), cid: LOGO_CID }],
     });
   }
 }

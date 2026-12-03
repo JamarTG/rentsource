@@ -24,6 +24,8 @@ export function escapeHtml(value: string): string {
 export const EMAIL_COLORS = {
   teal: '#0F766E',
   tealLight: '#148F81',
+  /** The gold of the hand in the logo; used for "JA" in the name. */
+  gold: '#E0A92A',
   ink: '#0F172A',
   subtle: '#475569',
   line: '#E2E8F0',
@@ -36,7 +38,7 @@ const C = EMAIL_COLORS;
 const FONT = "'DM Sans','Helvetica Neue',Helvetica,Arial,sans-serif";
 
 /** Content-ID of the logo the mailer attaches to every email (see mailer.ts). */
-export const LOGO_CID = 'rentsource-logo';
+export const LOGO_CID = 'jarentsource-logo';
 
 /** A listing shown at the top of the card: photo, title, then price and place. */
 export interface EmailListing {
@@ -118,8 +120,8 @@ export function emailLayout({
   <tr><td style="padding:0 4px 18px">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
       <td><a href="${site}" style="text-decoration:none"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
-        <td style="padding-right:8px"><img src="cid:${LOGO_CID}" width="30" height="30" alt="" style="display:block"></td>
-        <td style="font-family:${FONT};font-size:19px;font-weight:700;letter-spacing:-0.3px"><span style="color:${C.teal}">Rent</span><span style="color:${C.ink}">Source</span></td>
+        <td style="padding-right:8px"><img src="cid:${LOGO_CID}" width="40" height="40" alt="" style="display:block"></td>
+        <td style="font-family:${FONT};font-size:20px;font-weight:700;letter-spacing:-0.3px"><span style="color:${C.gold}">JA</span><span style="color:${C.teal}">Rent</span><span style="color:${C.ink}">Source</span></td>
       </tr></table></a></td>
       ${label ? `<td align="right" style="font-family:${FONT};font-size:13px;font-weight:600;color:${C.teal}">${escapeHtml(label)}</td>` : ''}
     </tr></table>
