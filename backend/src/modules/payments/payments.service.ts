@@ -34,6 +34,8 @@ import {
 } from '../promotions/promotions.service.js';
 import { activeProvider, providerByName } from './providers/index.js';
 import { simulateTestWebhook } from './providers/test.provider.js';
+import type { WebhookEvent } from './providers/provider.js';
+import { parseReturn, wipayReturnReference } from './providers/wipay.provider.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PURCHASABLE: ListingStatus[] = ['pending_payment', 'active', 'paused', 'expired'];
@@ -93,7 +95,7 @@ export async function createCheckout(
   }
 
   const totalCents = chosen.reduce((sum, p) => sum + p.priceCents, 0);
-  const reference = `pay_${randomBytes(16).toString('hex')}`;
+  const reference = provider.newReference?.() ?? `pay_${randomBytes(16).toString('hex')}`;
 
   const { orderId, paymentId } = await db.transaction(async (tx) => {
     const [order] = await tx
@@ -219,8 +221,42 @@ export async function handleWebhook(
 ): Promise<{ duplicate: boolean }> {
   const provider = providerByName(providerName);
   if (!provider) throw notFound('Unknown payment provider.');
-  const event = provider.parseWebhook(rawBody, headers);
+  return applyPaymentEvent(provider.name, provider.parseWebhook(rawBody, headers));
+}
 
+/**
+ * WiPay sends the owner's browser back here after checkout. Verifies the result, applies it
+ * like a webhook, and returns where to send the owner next (their order page).
+ */
+export async function handleWipayReturn(query: unknown): Promise<{ orderId: number | null }> {
+  if (!providerByName('wipay')) throw notFound('Unknown payment provider.');
+  const reference = wipayReturnReference(query);
+  const [payment] = await db
+    .select()
+    .from(payments)
+    .where(and(eq(payments.provider, 'wipay'), eq(payments.providerReference, reference)));
+  if (!payment) {
+    logger.warn({ reference }, 'WiPay response for unknown payment');
+    return { orderId: null };
+  }
+  try {
+    await applyPaymentEvent('wipay', parseReturn(query, payment));
+  } catch (error) {
+    // e.g. a hash that doesn't match: the order stays unpaid and the owner sees that.
+    logger.warn({ err: error, orderId: payment.orderId }, 'WiPay response rejected');
+  }
+  return { orderId: payment.orderId };
+}
+
+/**
+ * Records a provider's payment result once (events are de-duplicated by their id) and, for a
+ * success that matches the order, marks it paid and fulfils it.
+ */
+async function applyPaymentEvent(
+  providerName: string,
+  event: WebhookEvent,
+): Promise<{ duplicate: boolean }> {
+  const provider = { name: providerName };
   let receipt: { orderId: number } | null = null;
   try {
     await db.transaction(async (tx) => {

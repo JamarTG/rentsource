@@ -22,7 +22,7 @@ sits behind one domain.
 | **Backups** | Nightly database dump + photos → Cloudflare R2 (free up to 10 GB) | Same | Run one real test restore before launch. |
 | **Uptime alerts** | UptimeRobot or Better Stack (free), checking `/api/health` | Same | |
 | **Error tracking** | Sentry (free) | Same | Needs a small code addition. |
-| **Payments** | Off (`PAYMENT_PROVIDER` empty) | WiPay or PowerTranz | Not built yet: needs a merchant account and a payment adapter. Until then, use `FREE_LISTING_DAYS`. |
+| **Payments** | Off (`PAYMENT_PROVIDER` empty), or WiPay **sandbox** on a test copy | WiPay **live** | Built in. Needs an approved WiPay merchant account. Until then, use `FREE_LISTING_DAYS`. |
 
 Free-tier limits change. Check the current limits when you sign up.
 
@@ -53,7 +53,11 @@ PROMOTION_FEATURED_SLOTS=12
 ADMIN_EMAIL=you@yourdomain.com
 ADMIN_PASSWORD=<long random password>    # the admin account is created on every start
 
-PAYMENT_PROVIDER=                        # leave empty: checkout off ("test" is refused in production)
+PAYMENT_PROVIDER=                        # empty = checkout off; "wipay" once your account is approved
+WIPAY_ENVIRONMENT=live                   # "sandbox" on a staging copy of the site
+WIPAY_ACCOUNT_NUMBER=<from the WiPay dashboard>
+WIPAY_API_KEY=<from the WiPay dashboard>
+WIPAY_FEE_STRUCTURE=merchant_absorb      # you absorb WiPay's fee; or customer_pay / split
 
 MEILI_URL=http://meilisearch:7700        # or remove both lines to use MySQL search only
 MEILI_API_KEY=<random, 32+ characters>
@@ -126,8 +130,13 @@ ones.
 
 ## Things to know
 
-- **Payments are the biggest gap.** Until a WiPay or PowerTranz adapter is built, run the
-  launch on `FREE_LISTING_DAYS`. Getting a merchant account takes time, so apply early.
+- **Payments.** WiPay is built in and tested against WiPay's sandbox. Going live only needs an
+  approved WiPay merchant account (apply early; it takes time) and the four `WIPAY_` settings.
+  Until then, run the launch on `FREE_LISTING_DAYS`. Do one real low-value payment after
+  switching to live, and refund it.
+- **Payments: which setting where.** Your computer: `PAYMENT_PROVIDER=test` (instant fake
+  checkout). Staging: `wipay` with `WIPAY_ENVIRONMENT=sandbox` (real WiPay pages, test cards).
+  Live site: `wipay` with `WIPAY_ENVIRONMENT=live`.
 - **Search.** `PRODUCTION_TODO.md` notes MySQL's search index stopped updating once in
   development. Running Meilisearch in production avoids depending on it.
 - **Photos.** On one server, a persistent volume plus nightly backups is enough. Move photos to

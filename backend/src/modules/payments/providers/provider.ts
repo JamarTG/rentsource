@@ -21,7 +21,10 @@ export interface WebhookEvent {
 
 export interface PaymentProvider {
   readonly name: string;
+  /** A simulator that moves no money; never allowed in production. */
   readonly isTestMode: boolean;
+  /** The provider's own payment reference format, if it has limits (default: `pay_` + 32 hex). */
+  newReference?(): string;
   createCheckout(request: CheckoutRequest): Promise<{ checkoutUrl: string }>;
   parseWebhook(rawBody: Buffer, headers: IncomingHttpHeaders): WebhookEvent;
 }

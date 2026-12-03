@@ -1,6 +1,8 @@
 import express, { Router } from 'express';
 import { checkoutSchema, testPaymentSchema } from '@rentsource/shared';
+import { env } from '../../config/env.js';
 import { badRequest } from '../../lib/errors.js';
+import { logger } from '../../lib/logger.js';
 import { parseInput, routeId } from '../../lib/validation.js';
 import { currentUser, requireAuth, requireVerifiedEmail } from '../../middleware/auth.js';
 import * as paymentsService from './payments.service.js';
@@ -19,6 +21,20 @@ webhooksRouter.post(
 );
 
 export const checkoutRouter = Router();
+
+/**
+ * WiPay sends the owner's browser here after checkout. Bad or unknown responses still land
+ * the owner somewhere sensible: their orders, where the payment shows as not completed.
+ */
+checkoutRouter.get('/payments/wipay/return', async (req, res) => {
+  let orderId: number | null = null;
+  try {
+    ({ orderId } = await paymentsService.handleWipayReturn(req.query));
+  } catch (error) {
+    logger.warn({ err: error }, 'WiPay return could not be applied');
+  }
+  res.redirect(303, `${env.APP_URL}${orderId ? `/checkout/orders/${orderId}` : '/my/listings'}`);
+});
 
 checkoutRouter.post(
   '/my/listings/:id/checkout',

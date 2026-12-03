@@ -40,8 +40,19 @@ const schema = z
       .transform((e) => e.toLowerCase())
       .optional(),
     ADMIN_PASSWORD: z.string().min(12, 'must be at least 12 characters').max(200).optional(),
-    PAYMENT_PROVIDER: z.enum(['test']).optional(),
+    PAYMENT_PROVIDER: z.enum(['test', 'wipay']).optional(),
     PAYMENT_TEST_WEBHOOK_SECRET: z.string().min(16).optional(),
+    /**
+     * WiPay (Jamaica). "sandbox" uses WiPay's test system: no real money, test cards only.
+     * Without an account number and API key, sandbox uses WiPay's shared test account.
+     */
+    WIPAY_ENVIRONMENT: z.enum(['sandbox', 'live']).default('sandbox'),
+    WIPAY_ACCOUNT_NUMBER: z.string().regex(/^\d+$/, 'must be digits').optional(),
+    WIPAY_API_KEY: z.string().min(1).optional(),
+    /** Who pays WiPay's fee: the business (merchant_absorb), the customer, or split. */
+    WIPAY_FEE_STRUCTURE: z
+      .enum(['merchant_absorb', 'customer_pay', 'split'])
+      .default('merchant_absorb'),
     /** How many listings can be Featured at the same time, so the placement stays valuable. */
     /** Meilisearch for listing search. Unset = MySQL full-text search only. */
     MEILI_URL: z
@@ -98,6 +109,17 @@ const schema = z
         code: 'custom',
         path: ['PAYMENT_TEST_WEBHOOK_SECRET'],
         message: 'is required when PAYMENT_PROVIDER=test',
+      });
+    }
+    if (
+      env.PAYMENT_PROVIDER === 'wipay' &&
+      env.WIPAY_ENVIRONMENT === 'live' &&
+      (!env.WIPAY_ACCOUNT_NUMBER || !env.WIPAY_API_KEY)
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: [env.WIPAY_ACCOUNT_NUMBER ? 'WIPAY_API_KEY' : 'WIPAY_ACCOUNT_NUMBER'],
+        message: 'WIPAY_ACCOUNT_NUMBER and WIPAY_API_KEY are required for live WiPay payments',
       });
     }
     if (env.EMAIL_TRANSPORT === 'smtp' && !env.SMTP_HOST) {

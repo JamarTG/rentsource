@@ -1,8 +1,9 @@
 import { env, isProduction } from '../../../config/env.js';
 import type { PaymentProvider } from './provider.js';
 import { testProvider } from './test.provider.js';
+import { wipayProvider } from './wipay.provider.js';
 
-const providers: Record<string, PaymentProvider> = { test: testProvider };
+const providers: Record<string, PaymentProvider> = { test: testProvider, wipay: wipayProvider };
 
 export function activeProvider(): PaymentProvider | null {
   const provider = env.PAYMENT_PROVIDER ? providers[env.PAYMENT_PROVIDER] : undefined;
