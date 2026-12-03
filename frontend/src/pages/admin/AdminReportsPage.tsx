@@ -4,9 +4,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   CONVERSATION_REPORT_REASON_LABELS,
   formatDate,
-  formatDayRange,
-  RATING_REPORT_REASON_LABELS,
-  type AdminRating,
   formatRelativeDays,
   REPORT_REASON_LABELS,
   type ConversationReport,
@@ -22,7 +19,6 @@ import { PageSpinner } from '@/components/ui/Spinner';
 import { Tag } from '@/components/ui/Tag';
 import { BanButton } from '@/features/admin/BanButton';
 import { StatusBadge } from '@/features/my-listings/StatusBadge';
-import { Stars } from '@/features/ratings/Stars';
 import { api } from '@/lib/api';
 
 function useReports(status: 'open' | 'resolved') {
@@ -54,13 +50,9 @@ function useReportAction() {
 
 export function AdminReportsPage() {
   const [params, setParams] = useSearchParams();
-  // Ratings links use "reviewed" for decided reports; treat it the same as "resolved".
-  const status = ['resolved', 'reviewed'].includes(params.get('status') ?? '')
-    ? 'resolved'
-    : 'open';
+  const status = params.get('status') === 'resolved' ? 'resolved' : 'open';
   const rawKind = params.get('kind');
-  const kind =
-    rawKind === 'conversations' || rawKind === 'ratings' ? rawKind : ('listings' as const);
+  const kind = rawKind === 'conversations' ? rawKind : ('listings' as const);
   const set = (next: { kind?: string; status?: string }) => {
     const merged = { kind, status, ...next };
     const query: Record<string, string> = {};
@@ -71,10 +63,7 @@ export function AdminReportsPage() {
 
   return (
     <Container className="py-8 sm:py-10">
-      <PageHeader
-        title="Reports"
-        description="Listings, conversations and ratings people have flagged."
-      />
+      <PageHeader title="Reports" description="Listings and conversations people have flagged." />
       <PillRow label="What was reported">
         <PillToggle active={kind === 'listings'} onClick={() => set({ kind: 'listings' })}>
           Listings
@@ -84,9 +73,6 @@ export function AdminReportsPage() {
           onClick={() => set({ kind: 'conversations' })}
         >
           Conversations
-        </PillToggle>
-        <PillToggle active={kind === 'ratings'} onClick={() => set({ kind: 'ratings' })}>
-          Ratings
         </PillToggle>
       </PillRow>
       <div className="mt-2" />
@@ -101,10 +87,8 @@ export function AdminReportsPage() {
       <div className="mt-6">
         {kind === 'listings' ? (
           <ListingReports status={status} />
-        ) : kind === 'conversations' ? (
-          <ConversationReports status={status} />
         ) : (
-          <RatingReports status={status} />
+          <ConversationReports status={status} />
         )}
       </div>
     </Container>
@@ -382,112 +366,5 @@ function ReportCard({ group, open }: { group: ListingReportGroup; open: boolean 
         It will be hidden from renters straight away and the owner will be told why.
       </ConfirmDialog>
     </li>
-  );
-}
-
-/** Reported ratings: staff keep them (report dismissed) or hide them from the listing. */
-function RatingReports({ status }: { status: 'open' | 'resolved' }) {
-  const queryClient = useQueryClient();
-  const { data, isPending, isError } = useQuery({
-    queryKey: ['admin', 'rating-reports', status],
-    queryFn: async () =>
-      (
-        await api.get<{ items: AdminRating[] }>(
-          `/admin/ratings?status=${status === 'open' ? 'open' : 'reviewed'}`,
-        )
-      ).items,
-  });
-  const decide = useMutation({
-    mutationFn: ({ id, action }: { id: number; action: 'keep' | 'hide' }) =>
-      api.post(`/admin/ratings/${id}/${action}`),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['admin'] });
-      void queryClient.invalidateQueries({ queryKey: ['listings'] });
-    },
-  });
-
-  return (
-    <>
-      {isPending && <PageSpinner />}
-      {isError && <Alert tone="error">Reported ratings couldn't be loaded.</Alert>}
-      {decide.error && <Alert tone="error">{decide.error.message}</Alert>}
-      {data?.length === 0 && <Empty open={status === 'open'} />}
-      <ul className="space-y-4">
-        {data?.map((r) => (
-          <li key={r.id} className="rounded-2xl bg-surface p-4 sm:p-5">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="min-w-0 flex-1 basis-60 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Stars value={r.stars} />
-                  {r.hidden ? <Tag tone="critical">Hidden</Tag> : <Tag>Showing</Tag>}
-                </div>
-                <Link
-                  to={`/listings/${r.listing.slug}`}
-                  title={r.listing.title}
-                  className="line-clamp-2 font-semibold hover:underline"
-                >
-                  {r.listing.title}
-                </Link>
-                <p className="text-sm text-subtle">
-                  By{' '}
-                  <Link
-                    to={`/admin/users/${r.renter.id}`}
-                    className="font-semibold text-ink hover:underline"
-                  >
-                    {r.renter.fullName}
-                  </Link>{' '}
-                  about{' '}
-                  <Link to={`/admin/users/${r.owner.id}`} className="hover:underline">
-                    {r.owner.fullName}
-                  </Link>
-                  {' · '}
-                  {r.request
-                    ? `rented for ${formatDayRange(r.request.startDate, r.request.endDate)}`
-                    : 'request since deleted'}
-                </p>
-              </div>
-              {status === 'open' && (
-                <div className="flex shrink-0 flex-wrap gap-2">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    disabled={decide.isPending}
-                    onClick={() => decide.mutate({ id: r.id, action: 'keep' })}
-                  >
-                    Keep rating
-                  </Button>
-                  <Button
-                    variant="danger"
-                    size="sm"
-                    disabled={decide.isPending}
-                    onClick={() => decide.mutate({ id: r.id, action: 'hide' })}
-                  >
-                    Hide rating
-                  </Button>
-                </div>
-              )}
-            </div>
-            {r.comment && (
-              <p className="mt-3 rounded-xl bg-white px-3 py-2.5 text-sm">“{r.comment}”</p>
-            )}
-            {r.report && (
-              <p className="mt-3 text-sm">
-                <strong>{RATING_REPORT_REASON_LABELS[r.report.reason]}</strong>{' '}
-                <span className="text-subtle">
-                  reported by{' '}
-                  <Link to={`/admin/users/${r.report.by.id}`} className="hover:underline">
-                    {r.report.by.fullName}
-                  </Link>{' '}
-                  · {formatRelativeDays(r.report.at)}
-                </span>
-                {r.report.details && (
-                  <span className="mt-0.5 block text-subtle">{r.report.details}</span>
-                )}
-              </p>
-            )}
-          </li>
-        ))}
-      </ul>
-    </>
   );
 }

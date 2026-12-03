@@ -6,8 +6,6 @@ import {
   formatDayRange,
   formatJMD,
   formatRelativeDays,
-  RATING_REPORT_REASON_LABELS,
-  type AdminRating,
   type AdminUserReport,
   type AdminUserRequest,
 } from '@rentsource/shared';
@@ -24,7 +22,6 @@ import { MessageUserButton } from '@/features/admin/MessageUserButton';
 import { useAdminUser, useConfirmUserEmail } from '@/features/admin/hooks';
 import { UserTags } from '@/features/admin/UserTags';
 import { StatusBadge } from '@/features/my-listings/StatusBadge';
-import { Stars } from '@/features/ratings/Stars';
 
 const HISTORY_LABELS = {
   ban: 'Banned',
@@ -151,15 +148,6 @@ export function AdminUserPage() {
           </div>
 
           <div className="grid gap-5 lg:grid-cols-2">
-            <Section title={`Ratings given (${user.ratingsGiven.length})`}>
-              <RatingList items={user.ratingsGiven} side="given" />
-            </Section>
-            <Section title={`Ratings received (${user.ratingsReceived.length})`}>
-              <RatingList items={user.ratingsReceived} side="received" />
-            </Section>
-          </div>
-
-          <div className="grid gap-5 lg:grid-cols-2">
             <Section title={`Reports against them (${user.reportsAgainst.length})`}>
               <ReportList items={user.reportsAgainst} side="against" />
             </Section>
@@ -260,7 +248,6 @@ function RequestList({ items, prefix }: { items: AdminUserRequest[]; prefix: str
                 ? `owner replied ${responseDelay(r.createdAt, r.ownerRespondedAt)}`
                 : 'owner never replied'}
             </span>
-            {r.ratingStars !== null && <Stars value={r.ratingStars} className="size-3.5" />}
           </p>
         </li>
       ))}
@@ -277,55 +264,7 @@ function responseDelay(sentAt: string, respondedAt: string): string {
   return `after ${days} day${days === 1 ? '' : 's'}`;
 }
 
-function RatingList({ items, side }: { items: AdminRating[]; side: 'given' | 'received' }) {
-  if (items.length === 0) return <Empty>None.</Empty>;
-  return (
-    <ul className="divide-y divide-line rounded-xl bg-white text-sm">
-      {items.map((r) => {
-        const other = side === 'given' ? r.owner : r.renter;
-        return (
-          <li key={r.id} className="px-3 py-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <Stars value={r.stars} className="size-3.5" />
-              <Link
-                to={`/listings/${r.listing.slug}`}
-                title={r.listing.title}
-                className="min-w-0 flex-1 truncate font-semibold hover:underline"
-              >
-                {r.listing.title}
-              </Link>
-              {r.hidden && <Tag tone="critical">Hidden</Tag>}
-              {r.report && !r.hidden && <Tag tone="attention">Reported</Tag>}
-            </div>
-            {r.comment && <p className="mt-1 line-clamp-3 text-ink">“{r.comment}”</p>}
-            <p className="mt-1 text-xs text-subtle">
-              {side === 'given' ? 'Owner' : 'By'}{' '}
-              <Link to={`/admin/users/${other.id}`} className="hover:underline">
-                {other.fullName}
-              </Link>{' '}
-              · {formatRelativeDays(r.createdAt)}
-              {r.request
-                ? ` · from a request for ${formatDayRange(r.request.startDate, r.request.endDate)}`
-                : ' · request since deleted'}
-            </p>
-            {r.report && (
-              <p className="mt-1 text-xs text-subtle">
-                Reported by{' '}
-                <Link to={`/admin/users/${r.report.by.id}`} className="hover:underline">
-                  {r.report.by.fullName}
-                </Link>
-                : {RATING_REPORT_REASON_LABELS[r.report.reason]}
-                {r.report.details && ` (“${r.report.details}”)`}
-              </p>
-            )}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-const REPORT_KIND_LABELS = { listing: 'Listing', conversation: 'Chat', rating: 'Rating' } as const;
+const REPORT_KIND_LABELS = { listing: 'Listing', conversation: 'Chat' } as const;
 const REPORT_STATUS = {
   open: { label: 'Open', tone: 'attention' },
   dismissed: { label: 'Kept', tone: 'neutral' },

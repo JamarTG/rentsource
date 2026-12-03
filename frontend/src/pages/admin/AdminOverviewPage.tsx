@@ -46,8 +46,6 @@ const KIND_ICONS: Record<ActivityKind, ReactNode> = {
   account_deleted: <XIcon className="size-4" />,
   staff_action: <ShieldIcon className="size-4" />,
   conversation_reported: <ChatIcon className="size-4" />,
-  rating_posted: <StarIcon className="size-4" />,
-  rating_reported: <FlagIcon className="size-4" />,
 };
 
 function Stat({

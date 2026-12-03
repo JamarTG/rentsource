@@ -22,7 +22,6 @@ import * as adminUsers from './users.service.js';
 import { getOverview } from './overview.service.js';
 import * as reports from '../reports/reports.service.js';
 import * as conversationReports from '../reports/conversation-reports.service.js';
-import * as ratingsService from '../ratings/ratings.service.js';
 import * as verification from '../verification/verification.service.js';
 import { messageUserAsStaff, staffConversationWith } from '../messages/messages.service.js';
 
@@ -149,23 +148,6 @@ adminRouter.post('/conversation-reports/:id/resolve', async (req, res) => {
     routeId(req.params.id),
     resolution,
   );
-  res.status(204).end();
-});
-
-const ratingsQuery = z.object({ status: z.enum(['open', 'reviewed']).default('open') });
-
-adminRouter.get('/ratings', async (req, res) => {
-  const { status } = parseInput(ratingsQuery, req.query);
-  res.json({ items: await ratingsService.listReportedRatings(status) });
-});
-
-adminRouter.post('/ratings/:id/hide', async (req, res) => {
-  await ratingsService.reviewRating(currentUser(req), routeId(req.params.id), true);
-  res.status(204).end();
-});
-
-adminRouter.post('/ratings/:id/keep', async (req, res) => {
-  await ratingsService.reviewRating(currentUser(req), routeId(req.params.id), false);
   res.status(204).end();
 });
 

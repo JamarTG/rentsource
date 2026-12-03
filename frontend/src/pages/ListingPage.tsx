@@ -22,7 +22,6 @@ import { MessageOwner } from '@/features/messages/MessageOwner';
 import { ReportListing } from '@/features/reports/ReportListing';
 import { useListing } from '@/features/listings/hooks';
 import { ListingGrid } from '@/features/listings/ListingCard';
-import { ListingRatings, RatingSummary } from '@/features/ratings/ListingRatings';
 import { PhotoGallery } from '@/features/listings/PhotoGallery';
 import { ApiError } from '@/lib/api';
 import { PhotoLabels } from '@/features/listings/PhotoLabels';
@@ -110,7 +109,6 @@ export function ListingPage() {
                 {PRICE_PERIOD_LABELS[listing.pricePeriod]}
               </span>
             </p>
-            <RatingSummary ratings={listing.ratings} />
             <p className="mt-3 text-sm">{listing.parish.name}</p>
             {listing.deliveryAvailable && (
               <p className="mt-1 text-sm">{deliveryLabel(listing.deliveryFeeCents)}</p>
@@ -206,8 +204,6 @@ function ListingInfo({ listing }: { listing: ListingDetail }) {
           <p className="mt-2 whitespace-pre-line text-ink">{listing.conditions}</p>
         </section>
       )}
-
-      <ListingRatings ratings={listing.ratings} />
     </div>
   );
 }

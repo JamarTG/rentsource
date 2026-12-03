@@ -169,6 +169,20 @@
       "when": 1796245930480,
       "tag": "0023_ratings",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "5",
+      "when": 1796254022656,
+      "tag": "0024_rating_prompts",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "5",
+      "when": 1796256373462,
+      "tag": "0025_remove_ratings",
+      "breakpoints": true
     }
   ]
 }

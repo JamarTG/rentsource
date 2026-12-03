@@ -24,7 +24,6 @@ import { photoKeys, publicDisplayName } from '../listings/listings.serializer.js
 import { storage } from '../../lib/storage.js';
 import { postRequestMessage } from '../messages/messages.service.js';
 import { markOwnerResponded } from './response.js';
-import { rateable, renterRatings } from '../ratings/ratings.service.js';
 
 type EnquiryData = z.output<typeof enquiryInputSchema>;
 
@@ -234,10 +233,7 @@ export async function listSent(renterId: number): Promise<SentEnquiry[]> {
     .orderBy(desc(enquiries.createdAt))
     .limit(200);
   const listingIds = rows.map((r) => r.enquiry.listingId);
-  const [thumbs, rated] = await Promise.all([
-    thumbnails(listingIds),
-    renterRatings(renterId, [...new Set(listingIds)]),
-  ]);
+  const thumbs = await thumbnails(listingIds);
   return rows.map(({ enquiry: e, slug, ownerName, conversationId }) => ({
     id: e.id,
     conversationId,
@@ -249,8 +245,6 @@ export async function listSent(renterId: number): Promise<SentEnquiry[]> {
     message: e.message,
     ownerName: publicDisplayName(ownerName),
     listing: { slug, title: e.listingTitle, thumbUrl: thumbs.get(e.listingId) ?? null },
-    rating: rated.get(e.listingId) ?? null,
-    canRate: rateable(e),
   }));
 }
 

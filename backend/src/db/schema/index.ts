@@ -13,4 +13,3 @@ export * from './wanted.js';
 export * from './favourites.js';
 export * from './verifications.js';
 export * from './staff-actions.js';
-export * from './ratings.js';

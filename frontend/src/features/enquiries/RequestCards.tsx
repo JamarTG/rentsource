@@ -10,7 +10,6 @@ import {
 } from '@rentsource/shared';
 import { ButtonLink, buttonClasses } from '@/components/ui/Button';
 import { ChatIcon, MailSolidIcon, PhoneSolidIcon } from '@/components/ui/icons';
-import { RateItem } from '@/features/ratings/RateItem';
 
 const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`;
 
@@ -20,15 +19,12 @@ function RequestRow({
   when,
   createdAt,
   actions,
-  footer,
 }: {
   listing: { slug: string; title: string; thumbUrl: string | null };
   who: string;
   when: string;
   createdAt: string;
   actions: ReactNode;
-  /** Full-width extra row under the request (e.g. rating the item). */
-  footer?: ReactNode;
 }) {
   return (
     <li className="flex flex-wrap items-center gap-4 rounded-2xl bg-surface p-4">
@@ -52,7 +48,6 @@ function RequestRow({
         </p>
       </div>
       <div className="flex w-full gap-2 sm:w-auto">{actions}</div>
-      {footer}
     </li>
   );
 }
@@ -107,7 +102,6 @@ export function SentRow({ enquiry }: { enquiry: SentEnquiry }) {
       who={`To ${enquiry.ownerName}`}
       when={formatDayRange(enquiry.startDate, enquiry.endDate)}
       createdAt={enquiry.createdAt}
-      footer={<RateItem enquiry={enquiry} />}
       actions={
         <ButtonLink
           to={

@@ -3,7 +3,8 @@ import sharp from 'sharp';
 /**
  * The logo as a PNG for emails. Email apps (Gmail especially) block SVG and can't load
  * images from a private address, so the mailer attaches this to every email and the layout
- * shows it by Content-ID. Same artwork as frontend/public/favicon.svg.
+ * shows it by Content-ID. Still the old arrows mark; the site logo is now
+ * frontend/src/assets/logo.png.
  */
 const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <rect width="32" height="32" rx="8" fill="#0F766E"/>
