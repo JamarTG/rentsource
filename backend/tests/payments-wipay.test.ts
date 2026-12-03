@@ -5,7 +5,11 @@ import { env } from '../src/config/env.js';
 import { db } from '../src/db/client.js';
 import { listings, orders, payments } from '../src/db/schema/index.js';
 import { seedReferenceData } from '../src/db/seed/index.js';
-import { wipayHash } from '../src/modules/payments/providers/wipay.provider.js';
+import {
+  jamaicanPhone,
+  prefillFields,
+  wipayHash,
+} from '../src/modules/payments/providers/wipay.provider.js';
 import {
   app,
   createLiveListing,
@@ -90,7 +94,14 @@ describe('WiPay checkout', () => {
       total: '1500.00',
       response_url: 'http://localhost:5173/api/payments/wipay/return',
       email: 'owner@example.com',
+      // Prefilled from what we know: the owner's name, and the listing's parish.
+      fname: 'Test',
+      lname: 'Owner',
+      country: 'JM',
+      state: 'JM-02',
     });
+    // The test owner has no phone number, so none is sent rather than a made-up one.
+    expect(calls[0]!.body).not.toHaveProperty('phone');
     expect(payment.providerReference).toMatch(/^rs[0-9a-f]{14}$/);
   });
 
@@ -183,5 +194,37 @@ describe('coming back from WiPay', () => {
     expect(res.headers.location).toBe('http://localhost:5173/my/listings');
     const bad = await returnFromWipay({ nonsense: 'yes' });
     expect(bad.headers.location).toBe('http://localhost:5173/my/listings');
+  });
+});
+
+describe('prefilling the WiPay page', () => {
+  it('turns Jamaican phone numbers into the international format WiPay wants', () => {
+    expect(jamaicanPhone('876-555-0199')).toBe('+18765550199');
+    expect(jamaicanPhone('(876) 555 0199')).toBe('+18765550199');
+    expect(jamaicanPhone('555-0199')).toBe('+18765550199');
+    expect(jamaicanPhone('1 658 555 0199')).toBe('+16585550199');
+    expect(jamaicanPhone('+44 20 7946 0958')).toBe('+442079460958');
+  });
+
+  it('leaves out anything it can’t read confidently', () => {
+    expect(jamaicanPhone(null)).toBeNull();
+    expect(jamaicanPhone('call me')).toBeNull();
+    expect(jamaicanPhone('212 555 0199')).toBeNull(); // 10 digits, not a Jamaican area code
+  });
+
+  it('only sends what the owner gave us', () => {
+    expect(prefillFields({ fullName: 'Shaggy', phone: null, parishSlug: null })).toEqual({
+      fname: 'Shaggy',
+      country: 'JM',
+    });
+    expect(
+      prefillFields({ fullName: 'Mary Ann Brown', phone: '876 555 0199', parishSlug: 'st-ann' }),
+    ).toEqual({
+      fname: 'Mary Ann',
+      lname: 'Brown',
+      country: 'JM',
+      phone: '+18765550199',
+      state: 'JM-06',
+    });
   });
 });
