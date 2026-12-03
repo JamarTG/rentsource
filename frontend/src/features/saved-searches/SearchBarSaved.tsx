@@ -63,7 +63,9 @@ export function SavedSearchesMenu({ onPick }: { onPick: () => void }) {
               onClick={() => toggle.mutate({ id: s.id, emailAlerts: !s.emailAlerts })}
               aria-pressed={s.emailAlerts}
               aria-label={s.emailAlerts ? 'Turn off email alerts' : 'Turn on email alerts'}
-              title={s.emailAlerts ? 'Email alerts on' : 'Email alerts off'}
+              title={
+                s.emailAlerts ? 'Email alerts on (at most one email a day)' : 'Email alerts off'
+              }
               className={`rounded-full p-2 ${s.emailAlerts ? 'text-brand-strong' : 'text-ink/30'} hover:bg-white`}
             >
               <BellIcon className="size-4" />

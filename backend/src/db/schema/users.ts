@@ -12,6 +12,8 @@ export const users = mysqlTable(
     role: mysqlEnum('role', ['user', 'admin']).notNull().default('user'),
     status: mysqlEnum('status', ['active', 'suspended', 'deleted']).notNull().default('active'),
     emailVerifiedAt: utcDatetime('email_verified_at'),
+    /** Last saved-search alert email: at most one a day, covering all their searches. */
+    searchAlertEmailedAt: utcDatetime('search_alert_emailed_at'),
     suspendedAt: utcDatetime('suspended_at'),
     suspensionReason: varchar('suspension_reason', { length: 500 }),
     /** When they ticked "I agree" to the terms and privacy policy at sign-up. */

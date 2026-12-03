@@ -1,4 +1,4 @@
-import { and, asc, count, eq, isNotNull, lte } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, isNotNull, isNull, lte, or } from 'drizzle-orm';
 import {
   formatJMD,
   MAX_SAVED_SEARCHES,
@@ -18,7 +18,10 @@ import {
 } from '../../db/schema/index.js';
 import { badRequest, conflict, notFound } from '../../lib/errors.js';
 import { kickOutbox, queueEmail } from '../../lib/email/outbox.js';
-import { savedSearchAlertTemplate } from '../../lib/email/templates/saved-searches.js';
+import {
+  savedSearchAlertTemplate,
+  type SavedSearchSection,
+} from '../../lib/email/templates/saved-searches.js';
 import { logger } from '../../lib/logger.js';
 import { newMatchingListings } from '../listings/listings.public.js';
 
@@ -146,7 +149,27 @@ export async function deleteSavedSearch(user: User, id: number): Promise<void> {
   await db.delete(savedSearches).where(eq(savedSearches.id, id));
 }
 
-export async function sendSavedSearchAlerts(): Promise<number> {
+/** Saved-search emails go out at most once a day per person, never at night (Jamaica time). */
+const ALERT_EVERY_MS = 24 * 60 * 60 * 1000;
+const QUIET_FROM_HOUR = 21; // 9pm
+const QUIET_UNTIL_HOUR = 7; // 7am
+/** Jamaica is UTC-5 all year (no daylight saving). */
+const jamaicaHour = (at: Date) => (at.getUTCHours() + 24 - 5) % 24;
+/** Keeps the email short when someone has many searches with news. */
+const MAX_SECTIONS = 5;
+const LISTINGS_PER_SECTION = 3;
+
+/**
+ * Emails people about new listings matching their saved searches. Each person gets at most ONE
+ * email a day, covering all their searches, and none between 9pm and 7am. Listings that appear
+ * while they're waiting aren't lost: each search remembers when it was last covered, so they're
+ * in the next email.
+ */
+export async function sendSavedSearchAlerts(now = new Date()): Promise<number> {
+  const hour = jamaicaHour(now);
+  if (hour >= QUIET_FROM_HOUR || hour < QUIET_UNTIL_HOUR) return 0;
+
+  const lastEmailBefore = new Date(now.getTime() - ALERT_EVERY_MS);
   const due = await db
     .select({ search: savedSearches, email: users.email, fullName: users.fullName })
     .from(savedSearches)
@@ -156,45 +179,68 @@ export async function sendSavedSearchAlerts(): Promise<number> {
         eq(savedSearches.emailAlerts, true),
         eq(users.status, 'active'),
         isNotNull(users.emailVerifiedAt),
-        lte(savedSearches.lastAlertedAt, new Date()),
+        or(isNull(users.searchAlertEmailedAt), lte(users.searchAlertEmailedAt, lastEmailBefore)),
       ),
     )
-    .orderBy(asc(savedSearches.lastAlertedAt))
+    .orderBy(asc(savedSearches.userId), asc(savedSearches.createdAt))
     .limit(ALERT_BATCH);
 
+  const byUser = new Map<number, typeof due>();
+  for (const row of due)
+    byUser.set(row.search.userId, [...(byUser.get(row.search.userId) ?? []), row]);
+
   let sent = 0;
-  for (const { search, email, fullName } of due) {
+  for (const [userId, rows] of byUser) {
+    const { email, fullName } = rows[0]!;
     try {
       const checkedAt = new Date();
-      const matches = await newMatchingListings(search.query, search.lastAlertedAt);
+      const sections: SavedSearchSection[] = [];
+      for (const { search } of rows) {
+        const matches = await newMatchingListings(
+          search.query,
+          search.lastAlertedAt,
+          LISTINGS_PER_SECTION,
+        );
+        if (matches.total === 0) continue;
+        sections.push({
+          label: await labelFor(search.query),
+          total: matches.total,
+          listings: matches.items.map((l) => ({
+            title: l.title,
+            price: `${formatJMD(l.priceCents)} ${PRICE_PERIOD_LABELS[l.pricePeriod]}`,
+            place: l.parish.name,
+            url: `${env.APP_URL}/listings/${l.slug}`,
+          })),
+          resultsUrl: resultsUrl(search.query),
+        });
+      }
       await db.transaction(async (tx) => {
+        // Everything up to now is covered, whether or not there was news.
         await tx
           .update(savedSearches)
           .set({ lastAlertedAt: checkedAt })
-          .where(eq(savedSearches.id, search.id));
-        if (matches.total === 0) return;
+          .where(
+            inArray(
+              savedSearches.id,
+              rows.map((r) => r.search.id),
+            ),
+          );
+        if (sections.length === 0) return;
+        await tx.update(users).set({ searchAlertEmailedAt: checkedAt }).where(eq(users.id, userId));
         await queueEmail(
           tx,
           email,
           'saved_search_alert',
           savedSearchAlertTemplate({
             name: fullName.split(' ')[0] ?? fullName,
-            label: await labelFor(search.query),
-            total: matches.total,
-            listings: matches.items.map((l) => ({
-              title: l.title,
-              price: `${formatJMD(l.priceCents)} ${PRICE_PERIOD_LABELS[l.pricePeriod]}`,
-              place: l.parish.name,
-              url: `${env.APP_URL}/listings/${l.slug}`,
-            })),
-            resultsUrl: resultsUrl(search.query),
+            sections: sections.slice(0, MAX_SECTIONS),
             manageUrl: env.APP_URL,
           }),
         );
         sent++;
       });
     } catch (error) {
-      logger.error({ err: error, savedSearchId: search.id }, 'Saved search alert failed');
+      logger.error({ err: error, userId }, 'Saved search alert failed');
     }
   }
   if (sent > 0) {
