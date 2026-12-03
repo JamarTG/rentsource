@@ -13,6 +13,18 @@ export interface OutgoingEmail {
   replyTo?: string | null;
 }
 
+/**
+ * The testing safety switch (EMAIL_REDIRECT_TO): sends the email to that one address instead,
+ * marking who it was really for. Without the switch, the email is unchanged.
+ */
+export function applyRedirect(
+  email: OutgoingEmail,
+  redirectTo = env.EMAIL_REDIRECT_TO,
+): OutgoingEmail {
+  if (!redirectTo) return email;
+  return { ...email, to: redirectTo, subject: `[for ${email.to}] ${email.subject}` };
+}
+
 export interface Mailer {
   send(email: OutgoingEmail): Promise<void>;
 }
@@ -39,7 +51,7 @@ class SmtpMailer implements Mailer {
   }
 
   async send(email: OutgoingEmail) {
-    const { replyTo, ...rest } = email;
+    const { replyTo, ...rest } = applyRedirect(email);
     await this.transporter.sendMail({
       from: env.EMAIL_FROM,
       ...rest,

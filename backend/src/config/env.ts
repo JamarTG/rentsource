@@ -32,6 +32,12 @@ const schema = z
     SMTP_SECURE: booleanString.default(false),
     SMTP_USER: z.string().optional(),
     SMTP_PASS: z.string().optional(),
+    /**
+     * Safety switch for testing: when set, EVERY email goes to this address instead of the real
+     * recipient (the subject says who it was for). Made-up test addresses then can't bounce and
+     * hurt the domain's reputation. Not allowed in production.
+     */
+    EMAIL_REDIRECT_TO: z.email().optional(),
     /** Where uploaded photos are stored (local disk storage). Relative to backend/. */
     UPLOAD_DIR: z.string().default('uploads'),
     /**
@@ -78,6 +84,13 @@ const schema = z
           code: 'custom',
           path: ['EMAIL_TRANSPORT'],
           message: 'must be "smtp" in production',
+        });
+      }
+      if (env.EMAIL_REDIRECT_TO) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['EMAIL_REDIRECT_TO'],
+          message: 'is for testing only; remove it in production so real people get their emails',
         });
       }
       if (env.PAYMENT_PROVIDER === 'test') {
