@@ -183,7 +183,7 @@ adminRouter.post('/verifications/:id/decline', async (req, res) => {
   res.status(204).end();
 });
 
-// Staff messaging: an admin writes to a user, who sees it from the "RentSource team".
+// Staff messaging: an admin writes to a user, who sees it from the "JARentSource team".
 adminRouter.get('/users/:id/conversation', async (req, res) => {
   res.json({ id: await staffConversationWith(currentUser(req), routeId(req.params.id)) });
 });

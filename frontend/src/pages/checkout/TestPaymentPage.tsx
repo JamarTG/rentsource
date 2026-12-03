@@ -33,7 +33,7 @@ export function TestPaymentPage() {
         description="Development payment simulator."
       />
       <Alert tone="warning" title="No real money is charged" className="mb-5">
-        This page stands in for a real payment provider while RentSource is in development. No card
+        This page stands in for a real payment provider while JARentSource is in development. No card
         details are collected. Choose an outcome to see how the app responds.
       </Alert>
 

@@ -27,7 +27,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     throw new ApiError(
       0,
       'network_error',
-      'Could not reach RentSource. Check your connection and try again.',
+      'Could not reach JARentSource. Check your connection and try again.',
     );
   }
 

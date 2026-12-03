@@ -152,7 +152,7 @@ export function useStaffConversation(userId: number) {
   });
 }
 
-/** Sends a message to a user as the RentSource team; returns the chat id. */
+/** Sends a message to a user as the JARentSource team; returns the chat id. */
 export function useMessageUser(userId: number) {
   const queryClient = useQueryClient();
   return useMutation({

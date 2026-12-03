@@ -1,6 +1,6 @@
-# Deploying RentSource
+# Deploying JARentSource
 
-How to run RentSource in production: which services to use, how the environment is set up,
+How to run JARentSource in production: which services to use, how the environment is set up,
 and the steps to go live. The plan starts at $0 and moves to paid hosting without code changes.
 
 The app is one Node API with background jobs built in, plus MySQL, photos on local disk and
@@ -39,7 +39,7 @@ DATABASE_URL=mysql://rentsource:STRONG_DB_PASSWORD@mysql:3306/rentsource
 RUN_JOBS=true                            # one server, so jobs run inside the API
 
 EMAIL_TRANSPORT=smtp                     # the app refuses to start with "console" in production
-EMAIL_FROM="RentSource <no-reply@yourdomain.com>"
+EMAIL_FROM="JARentSource <no-reply@yourdomain.com>"
 SMTP_HOST=smtp.resend.com
 SMTP_PORT=465
 SMTP_SECURE=true

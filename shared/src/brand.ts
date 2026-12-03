@@ -1,5 +1,5 @@
 export const BRAND = {
-  name: 'RentSource',
+  name: 'JARentSource',
   tagline: 'Need it? Rent it.',
   description: "Jamaica's peer-to-peer rental marketplace.",
 } as const;

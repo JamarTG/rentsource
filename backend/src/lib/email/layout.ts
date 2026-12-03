@@ -85,7 +85,7 @@ function listingBlock(listing: EmailListing) {
 }
 
 /**
- * The RentSource email: logo header, a white card (optionally led by a listing), a rounded
+ * The JARentSource email: logo header, a white card (optionally led by a listing), a rounded
  * teal button and the teal "Need it? Rent it." footer. Table-based, with inline styles: the
  * only reliable approach across email clients.
  */
