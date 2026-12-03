@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Production images for JARentSource. Two targets:
+# Production images for RentSource. Two targets:
 #   api  - the Node API (runs migrations and reference data on start, then serves /api)
 #   web  - Caddy: HTTPS, the built website, and /api + /uploads passed to the API
 # Built by docker-compose.prod.yml; see DEPLOYMENT.md.

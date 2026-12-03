@@ -46,7 +46,7 @@ export function savedSearchAlertTemplate(p: {
     ? `Hi ${p.name}, here's what's new for "${single.label}":`
     : `Hi ${p.name}, here's what's new for your saved searches:`;
   const footnote =
-    'You get at most one of these emails a day. To stop them, click the search bar on JARentSource and turn off the bell next to a search.';
+    'You get at most one of these emails a day. To stop them, click the search bar on RentSource and turn off the bell next to a search.';
 
   const textSections = p.sections
     .map(

@@ -5,7 +5,7 @@
 #
 # `restart: unless-stopped` is the process manager: crashed containers restart, and everything
 # comes back after a server reboot. See DEPLOYMENT.md for the full steps.
-name: jarentsource
+name: rentsource
 
 services:
   mysql:

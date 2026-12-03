@@ -1,6 +1,6 @@
-# JARentSource web server: HTTPS, the built website, and the API.
+# RentSource web server: HTTPS, the built website, and the API.
 #
-# SITE_ADDRESS is the domain (e.g. jarentsource.com). Caddy then gets and renews a free
+# SITE_ADDRESS is the domain (e.g. rentsourceja.com). Caddy then gets and renews a free
 # HTTPS certificate automatically; the domain's DNS must already point at this server.
 # For a local trial run without HTTPS use SITE_ADDRESS=:80 (see DEPLOYMENT.md).
 {$SITE_ADDRESS} {
