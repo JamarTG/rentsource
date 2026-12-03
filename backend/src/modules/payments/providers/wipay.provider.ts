@@ -114,7 +114,8 @@ export const wipayProvider: PaymentProvider = {
         currency: request.currency,
         environment: env.WIPAY_ENVIRONMENT,
         fee_structure: env.WIPAY_FEE_STRUCTURE,
-        method: 'credit_card_co',
+        // WiPay's slimmer checkout page; it asks for the same details as the full one.
+        method: '3co_simple',
         order_id: request.reference,
         origin: BRAND.name,
         response_url: `${env.APP_URL}${WIPAY_RETURN_PATH}`,

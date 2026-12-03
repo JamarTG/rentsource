@@ -89,7 +89,7 @@ describe('WiPay checkout', () => {
       country_code: 'JM',
       currency: 'JMD',
       environment: 'sandbox',
-      method: 'credit_card_co',
+      method: '3co_simple',
       order_id: payment.providerReference,
       total: '1500.00',
       response_url: 'http://localhost:5173/api/payments/wipay/return',
