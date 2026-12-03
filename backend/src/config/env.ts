@@ -136,7 +136,11 @@ const schema = z
     }
   });
 
-const parsed = schema.safeParse(process.env);
+// `NAME=` with nothing after it means "not set", for every setting (the example .env files
+// leave optional ones empty).
+const parsed = schema.safeParse(
+  Object.fromEntries(Object.entries(process.env).filter(([, value]) => value !== '')),
+);
 if (!parsed.success) {
   const problems = parsed.error.issues
     .map((i) => `  - ${i.path.join('.')}: ${i.message}`)
