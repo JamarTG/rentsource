@@ -40,6 +40,60 @@ export function wipayHash(transactionId: string, amountCents: number, apiKey: st
     .digest('hex');
 }
 
+/**
+ * Parish slug -> ISO 3166-2 code, which prefills WiPay's required "State/Region" field.
+ * Kingston & St. Andrew is one area here; St. Andrew is the larger of the two.
+ */
+const PARISH_CODES: Record<string, string> = {
+  'kingston-st-andrew': 'JM-02',
+  'st-thomas': 'JM-03',
+  portland: 'JM-04',
+  'st-mary': 'JM-05',
+  'st-ann': 'JM-06',
+  trelawny: 'JM-07',
+  'st-james': 'JM-08',
+  hanover: 'JM-09',
+  westmoreland: 'JM-10',
+  'st-elizabeth': 'JM-11',
+  manchester: 'JM-12',
+  clarendon: 'JM-13',
+  'st-catherine': 'JM-14',
+};
+
+/**
+ * A Jamaican phone number as WiPay wants it (E.164, e.g. +18765550199), or null if it can't
+ * be read confidently, in which case the field is simply left for the owner to fill in.
+ */
+export function jamaicanPhone(raw: string | null): string | null {
+  if (!raw) return null;
+  const digits = raw.replace(/\D/g, '');
+  if (raw.trim().startsWith('+') && digits.length >= 8 && digits.length <= 15) return `+${digits}`;
+  if (digits.length === 7) return `+1876${digits}`;
+  if (digits.length === 10 && /^(876|658)/.test(digits)) return `+1${digits}`;
+  if (digits.length === 11 && /^1(876|658)/.test(digits)) return `+${digits}`;
+  return null;
+}
+
+/** "Mary Ann Brown" -> Mary Ann / Brown. One word fills only the first name. */
+function nameParts(fullName: string): { fname?: string; lname?: string } {
+  const words = fullName.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return {};
+  if (words.length === 1) return { fname: words[0]!.slice(0, 30) };
+  return { fname: words.slice(0, -1).join(' ').slice(0, 30), lname: words.at(-1)!.slice(0, 30) };
+}
+
+/** Prefill fields for WiPay's checkout page: only what we know, so nothing is made up. */
+export function prefillFields(customer: CheckoutRequest['customer']) {
+  const phone = jamaicanPhone(customer.phone);
+  const state = customer.parishSlug ? PARISH_CODES[customer.parishSlug] : undefined;
+  return {
+    ...nameParts(customer.fullName),
+    country: 'JM',
+    ...(phone ? { phone } : {}),
+    ...(state ? { state } : {}),
+  };
+}
+
 const requestResponse = z.object({ url: z.url(), message: z.string().optional() });
 
 export const wipayProvider: PaymentProvider = {
@@ -60,13 +114,15 @@ export const wipayProvider: PaymentProvider = {
         currency: request.currency,
         environment: env.WIPAY_ENVIRONMENT,
         fee_structure: env.WIPAY_FEE_STRUCTURE,
-        method: 'credit_card_co',
+        // WiPay's slimmer checkout page; it asks for the same details as the full one.
+        method: '3co_simple',
         order_id: request.reference,
         origin: BRAND.name,
         response_url: `${env.APP_URL}${WIPAY_RETURN_PATH}`,
         // A string with exactly 2 decimals: WiPay rejects 1500 but accepts "1500.00".
         total: wipayTotal(request.amountCents),
         email: request.customerEmail,
+        ...prefillFields(request.customer),
       }),
       signal: AbortSignal.timeout(15_000),
     });

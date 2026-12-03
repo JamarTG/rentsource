@@ -6,6 +6,14 @@ export interface CheckoutRequest {
   currency: string;
   description: string;
   customerEmail: string;
+  /** Prefills the payment page where the provider supports it. Only what we actually know. */
+  customer: {
+    fullName: string;
+    /** As the owner typed it; may be missing. */
+    phone: string | null;
+    /** The listing's parish slug: where the item is, so only a best guess at their address. */
+    parishSlug: string | null;
+  };
   returnUrl: string;
 }
 
