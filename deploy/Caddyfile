@@ -33,3 +33,8 @@
 		file_server
 	}
 }
+
+# www.rentsourceja.com: send visitors to the main address, so there's one address to share.
+www.{$SITE_ADDRESS} {
+	redir https://{$SITE_ADDRESS}{uri} permanent
+}
