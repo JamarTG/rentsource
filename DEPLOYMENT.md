@@ -22,7 +22,7 @@ sits behind one domain.
 | **Backups** | Nightly database dump + photos → Cloudflare R2 (free up to 10 GB) | Same | Run one real test restore before launch. |
 | **Uptime alerts** | UptimeRobot or Better Stack (free), checking `/api/health` | Same | |
 | **Error tracking** | Sentry (free) | Same | Needs a small code addition. |
-| **Payments** | Off (`PAYMENT_PROVIDER` empty), or WiPay **sandbox** on a test copy | WiPay **live** | Built in. Needs an approved WiPay merchant account. Until then, use `FREE_LISTING_DAYS`. |
+| **Payments** | Off (`PAYMENT_PROVIDER` empty), or WiPay **sandbox** on a test copy | WiPay **live** | Only for optional extras (Featured, Boost); listing is free. Needs an approved WiPay merchant account. |
 
 Free-tier limits change. Check the current limits when you sign up.
 
@@ -47,13 +47,13 @@ SMTP_USER=resend
 SMTP_PASS=re_xxxxxxxx                    # Resend API key
 
 UPLOAD_DIR=/data/uploads                 # on a persistent volume, included in backups
-FREE_LISTING_DAYS=60                     # listings go live free until payments exist
+LISTING_DAYS=60                          # listing is free; owners renew free with one click
 PROMOTION_FEATURED_SLOTS=12
 
 ADMIN_EMAIL=you@yourdomain.com
 ADMIN_PASSWORD=<long random password>    # the admin account is created on every start
 
-PAYMENT_PROVIDER=                        # empty = checkout off; "wipay" once your account is approved
+PAYMENT_PROVIDER=                        # empty = paid extras off; "wipay" once your account is approved
 WIPAY_ENVIRONMENT=live                   # "sandbox" on a staging copy of the site
 WIPAY_ACCOUNT_NUMBER=<from the WiPay dashboard>
 WIPAY_API_KEY=<from the WiPay dashboard>
@@ -132,7 +132,7 @@ ones.
 
 - **Payments.** WiPay is built in and tested against WiPay's sandbox. Going live only needs an
   approved WiPay merchant account (apply early; it takes time) and the four `WIPAY_` settings.
-  Until then, run the launch on `FREE_LISTING_DAYS`. Do one real low-value payment after
+  Listing is free either way; payments only switch on the paid extras. Do one real low-value payment after
   switching to live, and refund it.
 - **Payments: which setting where.** Your computer: `PAYMENT_PROVIDER=test` (instant fake
   checkout). Staging: `wipay` with `WIPAY_ENVIRONMENT=sandbox` (real WiPay pages, test cards).

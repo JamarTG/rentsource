@@ -132,8 +132,8 @@ All settings live in `backend/.env` (see [`backend/.env.example`](backend/.env.e
 | `EMAIL_TRANSPORT`, `EMAIL_FROM`, `SMTP_*` | `console` in development, `smtp` in production                                          |
 | `MEILI_URL`, `MEILI_API_KEY`              | Meilisearch for listing search. Leave unset to use MySQL full-text only                 |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD`           | The staff account created at start-up                                                   |
-| `PAYMENT_PROVIDER`                        | `test` is a development-only simulator. Leave empty to turn checkout off                |
-| `FREE_LISTING_DAYS`                       | Launch offer: approved listings go live free for this many days                         |
+| `PAYMENT_PROVIDER`                        | For paid extras only. `test` is a dev simulator; empty turns paid extras off            |
+| `LISTING_DAYS`                            | Listing is free: how long an approved listing stays up before a free one-click renewal  |
 | `PROMOTION_FEATURED_SLOTS`                | How many listings can be Featured at once                                               |
 | `UPLOAD_DIR`                              | Where photos are stored (local disk for now)                                            |
 | `RUN_JOBS`                                | Run scheduled jobs (email delivery, expiry, digests, search sync) in this process       |
