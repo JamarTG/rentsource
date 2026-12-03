@@ -1,0 +1,85 @@
+# Production stack: API, MySQL, Meilisearch and Caddy on one server.
+#
+#   cp .env.production.example .env.production   # then fill it in
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+#
+# `restart: unless-stopped` is the process manager: crashed containers restart, and everything
+# comes back after a server reboot. See DEPLOYMENT.md for the full steps.
+name: jarentsource
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: rentsource
+      MYSQL_USER: rentsource
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env.production}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env.production}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.59.0
+    restart: unless-stopped
+    environment:
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?set MEILI_MASTER_KEY in .env.production}
+      MEILI_ENV: production
+      MEILI_NO_ANALYTICS: 'true'
+    volumes:
+      - meili-data:/meili_data
+
+  api:
+    build:
+      context: .
+      target: api
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      NODE_ENV: production
+      TRUST_PROXY: '1'
+      UPLOAD_DIR: /data/uploads
+      # MySQL 8.4's default sign-in needs its public key; fetching it is safe here because the
+      # API and MySQL only talk over this stack's private network (MySQL's port isn't published).
+      DATABASE_URL: mysql://rentsource:${MYSQL_PASSWORD}@mysql:3306/rentsource?allowPublicKeyRetrieval=true
+      MEILI_URL: http://meilisearch:7700
+      MEILI_API_KEY: ${MEILI_MASTER_KEY}
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      mysql:
+        condition: service_healthy
+      meilisearch:
+        condition: service_started
+
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in .env.production}
+    ports:
+      - '${HTTP_PORT:-80}:80'
+      - '${HTTPS_PORT:-443}:443'
+      - '${HTTPS_PORT:-443}:443/udp'
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - api
+
+# Named volumes keep data across rebuilds and restarts. mysql-data and uploads are what the
+# nightly backup protects; caddy-data holds the HTTPS certificates.
+volumes:
+  mysql-data:
+  meili-data:
+  uploads:
+  caddy-data:
+  caddy-config:

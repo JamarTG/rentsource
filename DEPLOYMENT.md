@@ -26,97 +26,73 @@ sits behind one domain.
 
 Free-tier limits change. Check the current limits when you sign up.
 
-## 2. Production settings (`backend/.env` on the server)
+## 2. What's in the repo
 
-```bash
-NODE_ENV=production
-PORT=4000
-LOG_LEVEL=info
-APP_URL=https://rentsourceja.com           # must be https in production
-TRUST_PROXY=1                            # Caddy sits in front
+| File | What it is |
+|---|---|
+| `Dockerfile` | Builds two images: `api` (Node) and `web` (Caddy with the built website). |
+| `docker-compose.prod.yml` | The whole stack: API, MySQL, Meilisearch, Caddy. `restart: unless-stopped` keeps everything running and brings it back after a reboot. |
+| `deploy/Caddyfile` | HTTPS (automatic), the website (every page address falls back to `index.html`), `/api` and `/uploads` passed to the API, caching and compression. |
+| `.env.production.example` | Every production setting, with notes. Copy it to `.env.production` on the server. |
 
-DATABASE_URL=mysql://rentsource:STRONG_DB_PASSWORD@mysql:3306/rentsource
-RUN_JOBS=true                            # one server, so jobs run inside the API
+On every start the API runs the database migrations and loads the reference data (parishes,
+categories), then starts. Both are safe to repeat, so there's no separate migrate step.
 
-EMAIL_TRANSPORT=smtp                     # the app refuses to start with "console" in production
-EMAIL_FROM="RentSource <hello@rentsourceja.com>"
-SMTP_HOST=smtp.resend.com
-SMTP_PORT=465
-SMTP_SECURE=true
-SMTP_USER=resend
-SMTP_PASS=re_xxxxxxxx                    # Resend API key
+## 3. Production settings (`.env.production` on the server)
 
-UPLOAD_DIR=/data/uploads                 # on a persistent volume, included in backups
-LISTING_DAYS=60                          # listing is free; owners renew free with one click
-PROMOTION_FEATURED_SLOTS=12
+Copy `.env.production.example` to `.env.production` and fill it in. The important ones:
 
-ADMIN_EMAIL=admin@rentsourceja.com
-ADMIN_PASSWORD=<long random password>    # the admin account is created on every start
+| Setting | What to put |
+|---|---|
+| `SITE_ADDRESS` | Your domain, e.g. `rentsourceja.com` |
+| `APP_URL` | The same, with `https://` |
+| `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD`, `MEILI_MASTER_KEY` | Make each with `openssl rand -hex 24` |
+| `SMTP_PASS` | Your Resend API key |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Your staff sign-in (created on every start) |
+| `PAYMENT_PROVIDER` | Empty (paid extras off) until your WiPay account is live |
 
-PAYMENT_PROVIDER=                        # empty = paid extras off; "wipay" once your account is approved
-WIPAY_ENVIRONMENT=live                   # "sandbox" on a staging copy of the site
-WIPAY_ACCOUNT_NUMBER=<from the WiPay dashboard>
-WIPAY_API_KEY=<from the WiPay dashboard>
-WIPAY_FEE_STRUCTURE=merchant_absorb      # you absorb WiPay's fee; or customer_pay / split
+The Docker setup fills in the rest itself (database address, search address, `TRUST_PROXY=1`,
+photo folder). The website needs no settings.
 
-MEILI_URL=http://meilisearch:7700        # or remove both lines to use MySQL search only
-MEILI_API_KEY=<random, 32+ characters>
-```
-
-**Don't set in production:** `TEST_DATABASE_URL`, `TEST_MEILI_URL`, `PAYMENT_TEST_WEBHOOK_SECRET`.
-
-**Set in the Docker setup for the other services:**
-
-- MySQL: `MYSQL_ROOT_PASSWORD`, `MYSQL_DATABASE=rentsource`, `MYSQL_USER=rentsource`,
-  `MYSQL_PASSWORD` (the same one as in `DATABASE_URL`).
-- Meilisearch: `MEILI_MASTER_KEY` (the same one as `MEILI_API_KEY`) and `MEILI_ENV=production`.
-
-**The frontend needs no settings.** It builds to plain files and calls `/api` on the same domain.
-
-Never commit the real `.env`. Keep a copy of it somewhere safe, such as a password manager.
-
-## 3. Code work before deploying
-
-1. **Docker files:** an API image, a production Docker setup (API, MySQL, Meilisearch, Caddy)
-   and a Caddy config.
-2. **Database migrations in production:** `db:migrate` currently runs through a
-   development-only tool, so the production image needs a way to run it.
-3. **Backup script:** a nightly database dump plus the photos folder, uploaded to R2, run daily
-   on a schedule.
-4. **Privacy email:** set `LEGAL.contactEmail` in `shared/src/brand.ts` to a real inbox.
-   Data-copy requests go there.
-5. **Optional but valuable:**
-   - Link previews when listings are shared on WhatsApp.
-   - `robots.txt` and a sitemap.
-   - The new logo in emails (`backend/src/lib/email/logo.ts` still has the old one).
-   - Sentry error tracking.
+Never commit `.env.production`. Keep a copy somewhere safe, such as a password manager.
 
 ## 4. Deploy steps (about 1–2 hours)
 
-1. **Create accounts:** Oracle Cloud (or Hetzner), Cloudflare, Resend, UptimeRobot, and a
-   domain.
+1. **Create accounts:** a server (Oracle Cloud free, or Hetzner), Cloudflare, Resend, UptimeRobot,
+   and the domain.
 2. **Set up the server:**
    - Log in with an SSH key; turn off password login.
    - Firewall: only ports 22, 80 and 443 open.
-   - Install Docker.
-3. **On the server:**
-   - Clone the repo and create the `.env` above.
-   - `docker compose up -d`
-   - Run migrations, then **`db:seed`**. This loads the parishes and categories; the site breaks
-     without them.
-4. **DNS:** add a Cloudflare record pointing your domain to the server's address. Caddy then
-   gets the HTTPS certificate automatically.
+   - Install Docker (with the Compose plugin).
+3. **DNS:** in Cloudflare, point your domain (an `A` record) at the server's address. Do this
+   before starting, so Caddy can get the HTTPS certificate.
+4. **Start it:**
+   ```bash
+   git clone https://github.com/JamarTG/rentsource.git && cd rentsource
+   cp .env.production.example .env.production   # then fill it in
+   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+   ```
+   Check it: `docker compose -f docker-compose.prod.yml --env-file .env.production ps`
+   (all running) and open `https://rentsourceja.com/api/health`.
 5. **Email:**
    - Add your domain in Resend and copy its SPF, DKIM and DMARC records into Cloudflare.
    - Wait for Resend to show the domain as verified.
 6. **Smoke test:**
    - Sign up and confirm your email.
-   - Create a listing and approve it as admin.
+   - Create a listing with a photo, and approve it as admin.
    - Send a rental request and a message.
    - Check the emails actually arrive.
-7. **Backups:** schedule the nightly backup, then **restore it once onto a scratch database**
-   to prove it works.
-8. **Monitoring:** point UptimeRobot at `https://rentsourceja.com/api/health`.
+7. **Monitoring:** point UptimeRobot at `https://rentsourceja.com/api/health`.
+
+**Updating later:** `git pull`, then the same `up -d --build` command. Only changed images are
+rebuilt, and new migrations run on start.
+
+**Logs:** `docker compose -f docker-compose.prod.yml --env-file .env.production logs -f api`
+
+**Try it on your own computer first** (no domain needed): in `.env.production` set
+`SITE_ADDRESS=localhost`, `APP_URL=https://localhost:8443`, `HTTP_PORT=8088` and
+`HTTPS_PORT=8443`, start it the same way, and open https://localhost:8443. Your browser will
+warn about the certificate (it's a local one); that's expected.
 
 ## 5. Switching from free to paid later
 
