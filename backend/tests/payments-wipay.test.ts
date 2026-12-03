@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import { env } from '../src/config/env.js';
 import { db } from '../src/db/client.js';
-import { listings, orders, payments } from '../src/db/schema/index.js';
+import { listingPromotions, orders, payments } from '../src/db/schema/index.js';
 import { seedReferenceData } from '../src/db/seed/index.js';
 import { wipayHash } from '../src/modules/payments/providers/wipay.provider.js';
 import {
@@ -16,7 +16,6 @@ import {
 
 useTestDatabase();
 beforeAll(() => {
-  env.FREE_LISTING_DAYS = 0;
   env.PAYMENT_PROVIDER = 'wipay';
   env.WIPAY_ENVIRONMENT = 'sandbox';
 });
@@ -51,9 +50,9 @@ async function startCheckout() {
   const { client: admin } = await registerAdmin();
   const month = (
     await admin.post('/api/admin/packages', {
-      kind: 'listing',
-      name: '30 days',
-      durationDays: 30,
+      kind: 'featured',
+      name: 'Featured week',
+      durationDays: 7,
       priceCents: PRICE_CENTS,
     })
   ).body.package;
@@ -99,9 +98,9 @@ describe('WiPay checkout', () => {
     const { client: admin } = await registerAdmin();
     const month = (
       await admin.post('/api/admin/packages', {
-        kind: 'listing',
-        name: '30 days',
-        durationDays: 30,
+        kind: 'featured',
+        name: 'Featured week',
+        durationDays: 7,
         priceCents: PRICE_CENTS,
       })
     ).body.package;
@@ -115,7 +114,7 @@ describe('WiPay checkout', () => {
 });
 
 describe('coming back from WiPay', () => {
-  it('a success with a valid hash pays for the order and activates the listing', async () => {
+  it('a success with a valid hash pays for the order and starts the promotion', async () => {
     const { orderId, listingId, payment } = await startCheckout();
     const transactionId = `SB-12-1-${payment.providerReference}-20261203120000`;
     const res = await returnFromWipay({
@@ -129,8 +128,11 @@ describe('coming back from WiPay', () => {
     expect(res.status).toBe(303);
     expect(res.headers.location).toBe(`http://localhost:5173/checkout/orders/${orderId}`);
     expect(await orderStatus(orderId)).toBe('paid');
-    const [listing] = await db.select().from(listings).where(eq(listings.id, listingId));
-    expect(listing!.status).toBe('active');
+    const promos = await db
+      .select()
+      .from(listingPromotions)
+      .where(eq(listingPromotions.listingId, listingId));
+    expect(promos).toMatchObject([{ type: 'featured', source: 'purchase' }]);
   });
 
   it('ignores a success whose hash does not match', async () => {

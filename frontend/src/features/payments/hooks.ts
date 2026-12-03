@@ -11,6 +11,16 @@ import { api } from '@/lib/api';
 import { listingKeys } from '@/features/listings/hooks';
 import { myListingKeys } from '@/features/my-listings/hooks';
 
+/** Whether online payments are switched on. Paid extras (Featured, Boost) only show when true. */
+export function usePaymentsEnabled(): boolean {
+  const { data } = useQuery({
+    queryKey: ['payments', 'status'],
+    queryFn: () => api.get<{ enabled: boolean }>('/payments/status'),
+    staleTime: 5 * 60 * 1000,
+  });
+  return data?.enabled ?? false;
+}
+
 export function usePackages() {
   return useQuery({
     queryKey: ['packages'],

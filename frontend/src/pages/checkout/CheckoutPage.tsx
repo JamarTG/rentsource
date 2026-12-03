@@ -20,8 +20,8 @@ import { PageSpinner } from '@/components/ui/Spinner';
 import { useMyListing } from '@/features/my-listings/hooks';
 import { useCheckout, usePackages } from '@/features/payments/hooks';
 
-const PURCHASABLE: ListingStatus[] = ['pending_payment', 'active', 'paused', 'expired'];
-const NEEDS_PERIOD: ListingStatus[] = ['pending_payment', 'expired'];
+/** Promotions are for listings that are up. Listing itself is free. */
+const PURCHASABLE: ListingStatus[] = ['active', 'paused'];
 
 const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`;
 
@@ -42,24 +42,20 @@ export function CheckoutPage() {
   }
 
   const l = listing.data;
-  const needsPeriod = NEEDS_PERIOD.includes(l.status);
   const byKind = (kind: PackageKind) => packages.data.filter((p) => p.kind === kind);
-  const periods = byKind('listing');
-  const selectedPeriod = chosen.listing ?? (needsPeriod ? periods[0]?.id : undefined);
-  const selection = { ...chosen, listing: selectedPeriod };
-  const items = packages.data.filter((p) => Object.values(selection).includes(p.id));
+  const items = packages.data.filter((p) => Object.values(chosen).includes(p.id));
   const total = items.reduce((sum, p) => sum + p.priceCents, 0);
   const choose = (kind: PackageKind, packageId: number | undefined) =>
     setChosen((current) => ({ ...current, [kind]: packageId }));
 
-  const title = needsPeriod ? 'Publish your listing' : 'Renew or promote';
+  const title = 'Promote your listing';
   const back = <BackLink to={`/my/listings/${l.id}`}>Back to listing</BackLink>;
 
   if (!PURCHASABLE.includes(l.status)) {
     return (
       <Container size="narrow" className="py-8 sm:py-10">
         <PageHeader before={back} title={title} description={l.title} />
-        <Alert tone="info">Packages can be bought once your listing has been approved.</Alert>
+        <Alert tone="info">Promotions can be bought while your listing is live.</Alert>
       </Container>
     );
   }
@@ -83,49 +79,23 @@ export function CheckoutPage() {
             {l.title}
             {l.status === 'active' && l.expiresAt && <> · live until {formatDate(l.expiresAt)}</>}
             {l.status === 'paused' && l.expiresAt && (
-              <> · paused, paid until {formatDate(l.expiresAt)}</>
+              <> · paused, up until {formatDate(l.expiresAt)}</>
             )}
           </>
         }
       />
 
       {packages.data.length === 0 ? (
-        <Alert tone="info" title="Packages aren't available yet">
-          We're setting up listing prices. Please check back soon.
+        <Alert tone="info" title="Promotions aren't available yet">
+          We're setting up promotion prices. Please check back soon.
         </Alert>
       ) : (
         <div className="space-y-5">
-          <Section
-            title="Listing period"
-            note={
-              needsPeriod
-                ? 'How long your listing stays visible to renters.'
-                : 'Added to the time your listing has left.'
-            }
-          >
-            {!needsPeriod && (
-              <OptionCard
-                name="listing"
-                checked={selectedPeriod === undefined}
-                onChange={() => choose('listing', undefined)}
-                title="Don't renew now"
-              />
-            )}
-            {periods.map((p) => (
-              <PackageOption
-                key={p.id}
-                pkg={p}
-                checked={selectedPeriod === p.id}
-                onChange={() => choose('listing', p.id)}
-              />
-            ))}
-          </Section>
-
           {(['featured', 'boost'] as const).map((kind) =>
             byKind(kind).length === 0 ? null : (
               <Section
                 key={kind}
-                title={`${PACKAGE_KIND_LABELS[kind]} (optional)`}
+                title={PACKAGE_KIND_LABELS[kind]}
                 note={`${PROMOTION_DESCRIPTIONS[kind]} Shown with a "Sponsored" label.`}
               >
                 <OptionCard

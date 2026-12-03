@@ -10,6 +10,10 @@ const booleanString = z
   .enum(['true', 'false', '1', '0'])
   .transform((v) => v === 'true' || v === '1');
 
+/** `NAME=` in a .env file means "not set", not an empty value to validate. */
+const emptyAsUnset = <T extends z.ZodType>(type: T) =>
+  z.preprocess((v) => (v === '' ? undefined : v), type);
+
 const schema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -31,16 +35,17 @@ const schema = z
     /** Where uploaded photos are stored (local disk storage). Relative to backend/. */
     UPLOAD_DIR: z.string().default('uploads'),
     /**
-     * TEMPORARY until listing payments exist (Phase 5): when > 0, an approved listing goes
-     * live immediately for this many days without payment. 0 = approved listings wait for payment.
+     * Listing is free: an approved listing goes live for this many days, and the owner renews
+     * it free with one click (a reminder email goes out before it ends).
      */
-    FREE_LISTING_DAYS: z.coerce.number().int().min(0).max(365).default(0),
+    LISTING_DAYS: z.coerce.number().int().min(1).max(365).default(60),
     ADMIN_EMAIL: z
       .email()
       .transform((e) => e.toLowerCase())
       .optional(),
     ADMIN_PASSWORD: z.string().min(12, 'must be at least 12 characters').max(200).optional(),
-    PAYMENT_PROVIDER: z.enum(['test', 'wipay']).optional(),
+    /** Empty or unset = online payments off (paid extras are hidden). */
+    PAYMENT_PROVIDER: emptyAsUnset(z.enum(['test', 'wipay']).optional()),
     PAYMENT_TEST_WEBHOOK_SECRET: z.string().min(16).optional(),
     /**
      * WiPay (Jamaica). "sandbox" uses WiPay's test system: no real money, test cards only.

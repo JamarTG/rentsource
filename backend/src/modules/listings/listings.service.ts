@@ -1,6 +1,7 @@
 import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
 import { listingInputSchema, type ListingStatus, type OwnerListing } from '@rentsource/shared';
 import type { z } from 'zod';
+import { env } from '../../config/env.js';
 import { db, isDuplicateKeyError } from '../../db/client.js';
 import { listingPhotos, listings, type Listing, type User } from '../../db/schema/index.js';
 import { badRequest, conflict, notFound, validationError } from '../../lib/errors.js';
@@ -16,6 +17,8 @@ import { indexListings, removeListings } from './search-engine.js';
 type ListingData = z.output<typeof listingInputSchema>;
 
 /** Statuses an owner may still edit. Suspended listings are frozen pending admin review. */
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 const EDITABLE: ListingStatus[] = [
   'draft',
   'pending_review',
@@ -179,7 +182,7 @@ export async function pauseListing(owner: User, listingId: number): Promise<List
   return getOwnedListing(owner.id, listingId);
 }
 
-/** Paused time still counts towards the paid period; a resume after expiry lands on "expired". */
+/** Paused time still counts towards the listing period; a resume after it ends lands on "expired". */
 export async function resumeListing(owner: User, listingId: number): Promise<Listing> {
   const listing = await getOwnedListing(owner.id, listingId);
   const stillValid = listing.expiresAt !== null && listing.expiresAt.getTime() > Date.now();
@@ -187,6 +190,21 @@ export async function resumeListing(owner: User, listingId: number): Promise<Lis
     status: stillValid ? 'active' : 'expired',
   });
   if (!ok) throw conflict('Only paused listings can be resumed.', 'invalid_status');
+  return getOwnedListing(owner.id, listingId);
+}
+
+/**
+ * Listing is free, so renewing is too: the listing runs for another LISTING_DAYS from today.
+ * An expired listing goes live again; a paused one stays paused with the new end date.
+ */
+export async function renewListing(owner: User, listingId: number): Promise<Listing> {
+  const listing = await getOwnedListing(owner.id, listingId);
+  const ok = await transition(listing.id, owner.id, ['active', 'paused', 'expired'], {
+    status: listing.status === 'paused' ? 'paused' : 'active',
+    expiresAt: new Date(Date.now() + env.LISTING_DAYS * DAY_MS),
+    expiryReminderSentAt: null,
+  });
+  if (!ok) throw conflict('Only approved listings can be renewed.', 'invalid_status');
   return getOwnedListing(owner.id, listingId);
 }
 

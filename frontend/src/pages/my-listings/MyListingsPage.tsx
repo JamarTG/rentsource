@@ -1,9 +1,9 @@
 import { Link } from 'react-router';
 import type { OwnerListing } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
-import { ButtonLink } from '@/components/ui/Button';
+import { Button, ButtonLink } from '@/components/ui/Button';
 import { PageSpinner } from '@/components/ui/Spinner';
-import { useMyListings } from '@/features/my-listings/hooks';
+import { useListingAction, useMyListings } from '@/features/my-listings/hooks';
 import { ListingStatusLine } from '@/features/my-listings/ListingStatusLine';
 import { AvailabilitySwitch } from '@/features/my-listings/AvailabilitySwitch';
 import { PhotoLabels } from '@/features/listings/PhotoLabels';
@@ -57,6 +57,7 @@ function MyListingCard({ listing }: { listing: OwnerListing }) {
   const { data: parishes } = useParishes();
   const parishName = parishes?.find((p) => p.id === listing.parishId)?.name ?? '';
   const href = `/my/listings/${listing.id}`;
+  const renew = useListingAction(listing.id);
   const price = priceParts(listing.priceCents, listing.pricePeriod);
 
   return (
@@ -97,10 +98,10 @@ function MyListingCard({ listing }: { listing: OwnerListing }) {
         <ButtonLink to={href} variant="secondary" size="sm">
           Manage
         </ButtonLink>
-        {(listing.status === 'pending_payment' || listing.status === 'expired') && (
-          <ButtonLink to={`${href}/checkout`} size="sm">
-            {listing.status === 'expired' ? 'Renew' : 'Publish'}
-          </ButtonLink>
+        {listing.status === 'expired' && (
+          <Button size="sm" onClick={() => renew.mutate('renew')} loading={renew.isPending}>
+            Renew for free
+          </Button>
         )}
       </div>
     </li>

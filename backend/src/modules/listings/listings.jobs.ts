@@ -55,7 +55,7 @@ export async function remindExpiringListings(): Promise<number> {
         listingExpiringTemplate({
           ownerName: fullName.split(' ')[0] ?? fullName,
           title: listing.title,
-          url: `${env.APP_URL}/my/listings/${listing.id}/checkout`,
+          url: `${env.APP_URL}/my/listings/${listing.id}`,
           expiresAt: listing.expiresAt!,
         }),
       );

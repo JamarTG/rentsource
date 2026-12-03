@@ -37,9 +37,13 @@ import { simulateTestWebhook } from './providers/test.provider.js';
 import type { WebhookEvent } from './providers/provider.js';
 import { parseReturn, wipayReturnReference } from './providers/wipay.provider.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-const PURCHASABLE: ListingStatus[] = ['pending_payment', 'active', 'paused', 'expired'];
-const NEEDS_LISTING_PERIOD: ListingStatus[] = ['pending_payment', 'expired'];
+/** Promotions are bought for listings that are up (live or paused). */
+const PURCHASABLE: ListingStatus[] = ['active', 'paused'];
+
+/** True when a payment provider is set up (PAYMENT_PROVIDER); otherwise paid extras stay hidden. */
+export function paymentsEnabled(): boolean {
+  return activeProvider() !== null;
+}
 
 function paymentsUnavailable() {
   return new HttpError(503, 'payments_unavailable', 'Online payments are not available right now.');
@@ -59,7 +63,7 @@ export async function createCheckout(
     .where(and(eq(listings.id, listingId), eq(listings.ownerId, owner.id)));
   if (!listing) throw notFound('Listing not found.');
   if (!PURCHASABLE.includes(listing.status)) {
-    throw conflict('Packages can only be bought for approved listings.', 'invalid_status');
+    throw conflict('Promotions can only be bought for live listings.', 'invalid_status');
   }
 
   const ids = [...new Set(packageIds)];
@@ -79,9 +83,6 @@ export async function createCheckout(
   const kinds = new Set<PackageKind>(chosen.map((p) => p.kind));
   if (kinds.size !== chosen.length) {
     throw badRequest('Choose at most one package of each type.', 'duplicate_kind');
-  }
-  if (NEEDS_LISTING_PERIOD.includes(listing.status) && !kinds.has('listing')) {
-    throw badRequest('Choose a listing period to publish this listing.', 'listing_period_required');
   }
   if (
     kinds.has('featured') &&
@@ -377,26 +378,8 @@ async function fulfilOrder(tx: DbOrTx, orderId: number, now: Date): Promise<void
   }
   const items = await tx.select().from(orderItems).where(eq(orderItems.orderId, orderId));
 
-  const period = items.find((i) => i.kind === 'listing');
-  if (period) {
-    const running =
-      (listing.status === 'active' || listing.status === 'paused') &&
-      listing.expiresAt &&
-      listing.expiresAt > now;
-    const base = running ? listing.expiresAt! : now;
-    await tx
-      .update(listings)
-      .set({
-        status: listing.status === 'paused' ? 'paused' : 'active',
-        activatedAt: listing.activatedAt ?? now,
-        expiresAt: new Date(base.getTime() + period.durationDays * DAY_MS),
-        expiryReminderSentAt: null,
-      })
-      .where(eq(listings.id, listing.id));
-  }
-
   for (const item of items) {
-    // Listing orders only ever hold listing kinds (checked at checkout); skip anything else.
+    // Orders only hold promotion kinds (checked at checkout); skip anything else.
     if (item.kind !== 'featured' && item.kind !== 'boost') continue;
     await schedulePromotion(tx, listing.id, item.kind, item.durationDays, {
       source: 'purchase',

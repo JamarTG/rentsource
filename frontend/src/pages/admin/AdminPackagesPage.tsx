@@ -3,9 +3,8 @@ import {
   dollarsToCents,
   formatJMD,
   PACKAGE_KIND_LABELS,
-  PACKAGE_KINDS,
+  SELLABLE_PACKAGE_KINDS,
   type ListingPackage,
-  type PackageKind,
 } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
 import { BackLink } from '@/components/ui/BackLink';
@@ -21,17 +20,20 @@ import { TextField } from '@/components/ui/TextField';
 import { useAdminPackages, useCreatePackage, useUpdatePackage } from '@/features/payments/hooks';
 import { ApiError } from '@/lib/api';
 
+/** Listing periods are no longer sold (listing is free), so they're not offered here. */
+type SellableKind = (typeof SELLABLE_PACKAGE_KINDS)[number];
+
 interface Draft {
-  kind: PackageKind;
+  kind: SellableKind;
   name: string;
   days: string;
   price: string;
 }
 
-const emptyDraft: Draft = { kind: 'listing', name: '', days: '', price: '' };
+const emptyDraft: Draft = { kind: 'featured', name: '', days: '', price: '' };
 
 const toDraft = (p: ListingPackage): Draft => ({
-  kind: p.kind,
+  kind: p.kind as SellableKind,
   name: p.name,
   days: String(p.durationDays),
   price: String(p.priceCents / 100),
@@ -65,7 +67,7 @@ export function AdminPackagesPage() {
           {isPending && <PageSpinner />}
           {isError && <Alert tone="error">Couldn't load packages.</Alert>}
           {packages &&
-            PACKAGE_KINDS.map((kind) => (
+            SELLABLE_PACKAGE_KINDS.map((kind) => (
               <Card key={kind}>
                 <h2 className="text-lg font-bold">{PACKAGE_KIND_LABELS[kind]}</h2>
                 {packages.filter((p) => p.kind === kind).length === 0 ? (
@@ -182,7 +184,7 @@ function PackageForm({
         onChange={(e) => set('kind')(e.target.value)}
         error={fieldError(error, 'kind')}
       >
-        {PACKAGE_KINDS.map((kind) => (
+        {SELLABLE_PACKAGE_KINDS.map((kind) => (
           <option key={kind} value={kind}>
             {PACKAGE_KIND_LABELS[kind]}
           </option>

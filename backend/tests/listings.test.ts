@@ -1,3 +1,4 @@
+import { env } from '../src/config/env.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { db } from '../src/db/client.js';
@@ -130,8 +131,8 @@ describe('moderation', () => {
     const { body } = await owner.get(`/api/my/listings/${id}`);
     expect(body.listing.status).toBe('active');
     const days = (Date.parse(body.listing.expiresAt) - Date.now()) / 86_400_000;
-    expect(days).toBeGreaterThan(29.9);
-    expect(days).toBeLessThanOrEqual(30);
+    expect(days).toBeGreaterThan(env.LISTING_DAYS - 0.1);
+    expect(days).toBeLessThanOrEqual(env.LISTING_DAYS);
   });
 
   it('rejection records the reason and lets the owner resubmit', async () => {

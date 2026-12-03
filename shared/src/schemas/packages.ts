@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { PACKAGE_KINDS, PACKAGE_MAX_DAYS, PACKAGE_MAX_PRICE_CENTS } from '../constants/payments.js';
+import { SELLABLE_PACKAGE_KINDS, PACKAGE_MAX_DAYS, PACKAGE_MAX_PRICE_CENTS } from '../constants/payments.js';
 
 const packageFields = {
-  kind: z.enum(PACKAGE_KINDS, { error: 'Choose what this package is for' }),
+  kind: z.enum(SELLABLE_PACKAGE_KINDS, { error: 'Choose what this package is for' }),
   name: z
     .string({ error: 'Enter a name' })
     .trim()

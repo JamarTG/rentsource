@@ -13,6 +13,7 @@ import {
   useMyListing,
   useUpdateListing,
 } from '@/features/my-listings/hooks';
+import { usePaymentsEnabled } from '@/features/payments/hooks';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import type { CreatedState } from './NewListingPage';
 import { BackLink } from '@/components/ui/BackLink';
@@ -49,6 +50,7 @@ export function EditListingPage() {
 function StatusPanel({ listing }: { listing: OwnerListing }) {
   const created = useLocation().state as CreatedState | null;
   const action = useListingAction(listing.id);
+  const paymentsEnabled = usePaymentsEnabled();
   const remove = useDeleteListing();
   const navigate = useNavigate();
   const canSubmit = listing.status === 'draft' || listing.status === 'rejected';
@@ -103,15 +105,21 @@ function StatusPanel({ listing }: { listing: OwnerListing }) {
             Submit for review
           </Button>
         )}
-        {listing.status === 'pending_payment' && (
-          <ButtonLink to={`/my/listings/${listing.id}/checkout`}>Publish</ButtonLink>
+        {(listing.status === 'expired' ||
+          listing.status === 'active' ||
+          listing.status === 'paused') && (
+          <Button
+            variant={listing.status === 'expired' ? 'primary' : 'secondary'}
+            onClick={() => action.mutate('renew')}
+            loading={action.isPending && action.variables === 'renew'}
+            title="Free: keeps it up for another period from today"
+          >
+            Renew for free
+          </Button>
         )}
-        {listing.status === 'expired' && (
-          <ButtonLink to={`/my/listings/${listing.id}/checkout`}>Renew</ButtonLink>
-        )}
-        {(listing.status === 'active' || listing.status === 'paused') && (
+        {paymentsEnabled && (listing.status === 'active' || listing.status === 'paused') && (
           <ButtonLink to={`/my/listings/${listing.id}/checkout`} variant="secondary">
-            Renew or promote
+            Promote
           </ButtonLink>
         )}
         {listing.status === 'active' && (

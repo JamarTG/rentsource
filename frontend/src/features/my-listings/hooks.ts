@@ -56,7 +56,7 @@ export function useUpdateListing(id: number) {
 }
 
 export function useListingAction(id: number) {
-  return useListingMutation((action: 'submit' | 'pause' | 'resume') =>
+  return useListingMutation((action: 'submit' | 'pause' | 'resume' | 'renew') =>
     api.post<ListingResponse>(`/my/listings/${id}/${action}`),
   );
 }

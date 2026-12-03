@@ -25,22 +25,6 @@ export function listingLiveTemplate(p: ListingRef & { expiresAt: Date }): Render
   };
 }
 
-export function listingApprovedAwaitingPaymentTemplate(p: ListingRef): RenderedEmail {
-  return {
-    subject: `Approved: ${p.title}`,
-    html: emailLayout({
-      label: 'Your listings',
-      preheader: 'Your listing was approved. Choose a listing period to publish it.',
-      heading: 'Your listing was approved',
-      bodyHtml:
-        paragraph(`Hi ${p.ownerName}, "${p.title}" has been approved.`) +
-        paragraph('Choose a listing period from your dashboard to publish it.'),
-      action: { label: 'Go to your listings', url: p.url },
-    }),
-    text: `Hi ${p.ownerName},\n\n"${p.title}" has been approved. Choose a listing period from your dashboard to publish it:\n${p.url}`,
-  };
-}
-
 export function listingRejectedTemplate(p: ListingRef & { reason: string }): RenderedEmail {
   return {
     subject: `Changes needed: ${p.title}`,
@@ -89,9 +73,9 @@ export function listingExpiringTemplate(p: ListingRef & { expiresAt: Date }): Re
       heading: 'Your listing ends soon',
       bodyHtml:
         paragraph(`Hi ${p.ownerName}, "${p.title}" will stop showing to renters on ${until}.`) +
-        paragraph('Renew now to keep it live. The new period is added to the time you have left.'),
-      action: { label: 'Renew your listing', url: p.url },
+        paragraph('Renewing is free and takes one click. It keeps your listing live for longer.'),
+      action: { label: 'Renew for free', url: p.url },
     }),
-    text: `Hi ${p.ownerName},\n\n"${p.title}" will stop showing to renters on ${until}. Renew now to keep it live; the new period is added to the time you have left.\n\n${p.url}`,
+    text: `Hi ${p.ownerName},\n\n"${p.title}" will stop showing to renters on ${until}. Renewing is free and takes one click:\n\n${p.url}`,
   };
 }

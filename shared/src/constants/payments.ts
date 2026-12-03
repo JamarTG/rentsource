@@ -1,6 +1,12 @@
+/**
+ * Every kind the database knows. `listing` (a paid listing period) is no longer sold, because
+ * listing is free; it stays so old orders still read correctly.
+ */
 export const PACKAGE_KINDS = ['listing', 'featured', 'boost', 'verification'] as const;
-/** Kinds bought for a listing at checkout. `verification` is for the account, arranged by staff. */
-export const LISTING_PACKAGE_KINDS = ['listing', 'featured', 'boost'] as const;
+/** Kinds staff can create and sell today. */
+export const SELLABLE_PACKAGE_KINDS = ['featured', 'boost', 'verification'] as const;
+/** Kinds bought for a listing at checkout: optional promotions. */
+export const LISTING_PACKAGE_KINDS = ['featured', 'boost'] as const;
 export type PackageKind = (typeof PACKAGE_KINDS)[number];
 
 export const PACKAGE_KIND_LABELS: Record<PackageKind, string> = {

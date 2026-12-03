@@ -22,6 +22,11 @@ webhooksRouter.post(
 
 export const checkoutRouter = Router();
 
+/** Whether online payments are switched on, so the site only offers paid extras when they are. */
+checkoutRouter.get('/payments/status', (_req, res) => {
+  res.json({ enabled: paymentsService.paymentsEnabled() });
+});
+
 /**
  * WiPay sends the owner's browser here after checkout. Bad or unknown responses still land
  * the owner somewhere sensible: their orders, where the payment shows as not completed.

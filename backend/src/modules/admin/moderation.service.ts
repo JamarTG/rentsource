@@ -14,7 +14,6 @@ import {
 import { conflict, notFound } from '../../lib/errors.js';
 import { kickOutbox, queueEmail } from '../../lib/email/outbox.js';
 import {
-  listingApprovedAwaitingPaymentTemplate,
   listingLiveTemplate,
   listingRejectedTemplate,
   listingSuspendedTemplate,
@@ -144,29 +143,25 @@ export function approveListing(admin: User, listingId: number) {
     'approve',
     ['pending_review'],
     () => {
+      // Listing is free: approval puts it live straight away.
       const now = new Date();
-      if (env.FREE_LISTING_DAYS > 0) {
-        return {
-          status: 'active',
-          approvedAt: now,
-          activatedAt: now,
-          expiresAt: new Date(now.getTime() + env.FREE_LISTING_DAYS * DAY_MS),
-          moderationReason: null,
-        };
-      }
-      return { status: 'pending_payment', approvedAt: now, moderationReason: null };
+      return {
+        status: 'active',
+        approvedAt: now,
+        activatedAt: now,
+        expiresAt: new Date(now.getTime() + env.LISTING_DAYS * DAY_MS),
+        moderationReason: null,
+      };
     },
     null,
     async (tx, listing, owner) => {
       const ref = { ownerName: firstName(owner.fullName), title: listing.title };
-      const email =
-        listing.status === 'active' && listing.expiresAt
-          ? listingLiveTemplate({ ...ref, url: listingUrl(listing), expiresAt: listing.expiresAt })
-          : listingApprovedAwaitingPaymentTemplate({
-              ...ref,
-              url: `${dashboardUrl(listing)}/checkout`,
-            });
-      await queueEmail(tx, owner.email, 'listing_approved', email);
+      await queueEmail(
+        tx,
+        owner.email,
+        'listing_approved',
+        listingLiveTemplate({ ...ref, url: listingUrl(listing), expiresAt: listing.expiresAt! }),
+      );
     },
   );
 }
@@ -228,12 +223,21 @@ export function reinstateListing(admin: User, listingId: number) {
     ['suspended'],
     (listing) => {
       const now = Date.now();
-      let status: ListingStatus;
-      if (listing.activatedAt && listing.expiresAt)
-        status = listing.expiresAt.getTime() > now ? 'active' : 'expired';
-      else if (listing.approvedAt) status = 'pending_payment';
-      else status = 'pending_review';
-      return { status, moderationReason: null, reportHiddenAt: null };
+      const base = { moderationReason: null, reportHiddenAt: null };
+      if (listing.activatedAt && listing.expiresAt) {
+        const status: ListingStatus = listing.expiresAt.getTime() > now ? 'active' : 'expired';
+        return { ...base, status };
+      }
+      if (listing.approvedAt) {
+        // Approved before listings were free, but never went live: put it live now.
+        return {
+          ...base,
+          status: 'active' as const,
+          activatedAt: new Date(now),
+          expiresAt: new Date(now + env.LISTING_DAYS * DAY_MS),
+        };
+      }
+      return { ...base, status: 'pending_review' as const };
     },
     null,
     async () => {},

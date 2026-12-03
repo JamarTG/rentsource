@@ -24,7 +24,7 @@ function describe(listing: OwnerListing): {
     case 'pending_review':
       return { word: 'In review', detail: "we'll email you", tone: 'plain' };
     case 'pending_payment':
-      return { word: 'Approved', detail: 'ready to publish', tone: 'good' };
+      return { word: 'Approved', detail: 'going live', tone: 'good' };
     case 'active':
       return {
         word: 'Live',
@@ -34,7 +34,7 @@ function describe(listing: OwnerListing): {
     case 'paused':
       return { word: 'Paused', detail: 'hidden from renters', tone: 'plain' };
     case 'expired':
-      return { word: 'Expired', detail: 'renew to show it', tone: 'plain' };
+      return { word: 'Expired', detail: 'renew free to show it again', tone: 'plain' };
     case 'rejected':
       return { word: 'Changes needed', detail: 'see the note below', tone: 'bad' };
     case 'suspended':

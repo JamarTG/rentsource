@@ -85,6 +85,12 @@ myListingsRouter.post('/:id/resume', async (req, res) => {
   );
 });
 
+myListingsRouter.post('/:id/renew', async (req, res) => {
+  res.json(
+    await respond(await listingsService.renewListing(currentUser(req), routeId(req.params.id))),
+  );
+});
+
 myListingsRouter.post(
   '/:id/photos',
   requireVerifiedEmail,

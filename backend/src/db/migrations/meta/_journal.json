@@ -183,6 +183,13 @@
       "when": 1796256373462,
       "tag": "0025_remove_ratings",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "5",
+      "when": 1796279725817,
+      "tag": "0026_free_listings",
+      "breakpoints": true
     }
   ]
 }
