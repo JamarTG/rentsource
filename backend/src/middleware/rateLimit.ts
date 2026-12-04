@@ -42,6 +42,9 @@ export const emailLimiter = limiter(60, 5, 'Too many emails requested. Please tr
 /** Photo uploads (each is CPU-heavy to process). */
 export const uploadLimiter = limiter(60, 120, 'Too many uploads. Please try again later.');
 
+/** Chat photos: a real renter sends a few, so a low cap stops spam without getting in the way. */
+export const chatPhotoLimiter = limiter(60, 20, 'Too many photos sent. Please try again later.');
+
 /** Rental requests: plenty for genuine renters, but stops one account spamming owners. */
 export const enquiryLimiter = limiter(60, 20, 'Too many requests sent. Please try again later.');
 

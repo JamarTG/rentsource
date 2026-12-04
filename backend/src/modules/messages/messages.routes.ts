@@ -5,7 +5,7 @@ import { MAX_PHOTO_BYTES, messageInputSchema } from '@rentsource/shared';
 import { badRequest } from '../../lib/errors.js';
 import { parseInput, routeId, routeSlug } from '../../lib/validation.js';
 import { currentUser, requireAuth, requireVerifiedEmail } from '../../middleware/auth.js';
-import { messageLimiter, uploadLimiter } from '../../middleware/rateLimit.js';
+import { chatPhotoLimiter, messageLimiter, uploadLimiter } from '../../middleware/rateLimit.js';
 import * as messagesService from './messages.service.js';
 
 export const messagesRouter = Router();
@@ -75,6 +75,7 @@ messagesRouter.post(
   requireAuth,
   requireVerifiedEmail,
   messageLimiter,
+  chatPhotoLimiter,
   uploadLimiter,
   upload.single('photo'),
   async (req, res) => {
