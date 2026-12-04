@@ -35,6 +35,8 @@ import { ThemeToggle } from './ThemeToggle';
 const topLink = 'inline-flex items-center gap-1.5 lowercase hover:underline';
 
 const mobileLink = 'flex items-center gap-3 py-3 font-medium lowercase';
+const mobileGroup =
+  'mt-2 border-t border-line pt-3 text-xs font-semibold uppercase tracking-wide text-subtle';
 
 const mobileIcon = 'size-[1.125rem] shrink-0 text-subtle';
 
@@ -320,18 +322,20 @@ export function Header() {
               </Link>
               {user && (
                 <>
+                  {/* Your activity: what you've got going on, apart from account settings. */}
                   <DropdownMenu
                     openOnHover
                     align="right"
                     triggerClassName={menuTriggerClass}
                     label={
                       <span className="inline-flex items-center gap-1.5 lowercase">
-                        <UserIcon className={navIcon} />
-                        My account
+                        <ListingsIcon className={navIcon} />
+                        My activity
+                        <CountBubble count={unreadMessages} />
                       </span>
                     }
                   >
-                    {(close) => (
+                    {() => (
                       <ul className="lowercase">
                         <li>
                           <Link to="/my/listings" className={menuItemClass}>
@@ -345,6 +349,35 @@ export function Header() {
                             Requests
                           </Link>
                         </li>
+                        <li>
+                          <Link to="/messages" className={menuItemClass}>
+                            <ChatIcon className="size-[1.125rem] shrink-0 text-subtle" />
+                            Messages
+                            <CountBubble count={unreadMessages} />
+                          </Link>
+                        </li>
+                        <li>
+                          <Link to="/my/saved" className={menuItemClass}>
+                            <HeartIcon className="size-[1.125rem] shrink-0 text-subtle" />
+                            Saved
+                          </Link>
+                        </li>
+                      </ul>
+                    )}
+                  </DropdownMenu>
+                  <DropdownMenu
+                    openOnHover
+                    align="right"
+                    triggerClassName={menuTriggerClass}
+                    label={
+                      <span className="inline-flex items-center gap-1.5 lowercase">
+                        <UserIcon className={navIcon} />
+                        My account
+                      </span>
+                    }
+                  >
+                    {(close) => (
+                      <ul className="lowercase">
                         <li>
                           <Link to="/account" className={menuItemClass}>
                             <UserIcon className="size-[1.125rem] shrink-0 text-subtle" />
@@ -465,6 +498,7 @@ export function Header() {
                 </Link>
                 {user ? (
                   <>
+                    <p className={mobileGroup}>My activity</p>
                     <Link to="/my/listings" className={mobileLink}>
                       <ListingsIcon className={mobileIcon} />
                       My listings
@@ -482,6 +516,7 @@ export function Header() {
                       <InboxIcon className={mobileIcon} />
                       Requests
                     </Link>
+                    <p className={mobileGroup}>My account</p>
                     <Link to="/account" className={mobileLink}>
                       <UserIcon className={mobileIcon} />
                       Account settings
