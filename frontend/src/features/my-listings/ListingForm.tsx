@@ -128,6 +128,7 @@ export function ListingForm({
   initialValues,
   onValuesChange,
   onSubmit,
+  blockedReason,
 }: {
   listing?: OwnerListing;
   /** Label for the single submit button, when `actions` isn't given. */
@@ -145,6 +146,8 @@ export function ListingForm({
   /** Called on every change, e.g. to auto-save a draft. */
   onValuesChange?: (values: Partial<ListingFormValues>) => void;
   onSubmit: (input: ListingInput, intent: string) => Promise<unknown>;
+  /** When set, the buttons are off and this explains why, right beside them. */
+  blockedReason?: ReactNode;
 }) {
   const buttons: FormAction[] = actions ?? [{ intent: 'save', label: submitLabel }];
   const intentRef = useRef(buttons[0]!.intent);
@@ -312,7 +315,14 @@ export function ListingForm({
         />
       </fieldset>
 
-      <div className="flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:justify-end">
+      {blockedReason && (
+        <div className="border-t border-line pt-6">
+          <Alert tone="warning">{blockedReason}</Alert>
+        </div>
+      )}
+      <div
+        className={`flex flex-col-reverse gap-3 pt-6 sm:flex-row sm:justify-end ${blockedReason ? '' : 'border-t border-line'}`}
+      >
         {buttons
           .slice()
           .reverse()
@@ -325,7 +335,7 @@ export function ListingForm({
                 size="lg"
                 variant={action.variant ?? 'primary'}
                 loading={isPending}
-                disabled={Boolean(pending) && !isPending}
+                disabled={Boolean(blockedReason) || (Boolean(pending) && !isPending)}
                 onClick={() => (intentRef.current = action.intent)}
               >
                 {isPending && pendingLabel ? pendingLabel : action.label}

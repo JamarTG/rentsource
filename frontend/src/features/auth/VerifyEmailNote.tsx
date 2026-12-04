@@ -5,7 +5,7 @@ export function VerifyEmailNote({ action }: { action: string }) {
   const resend = useResendVerification();
   return (
     <p className="flex items-center gap-3 text-sm">
-      <span className="min-w-0 flex-1">Verify your email to {action}</span>
+      <span className="min-w-0 flex-1">Confirm your email to {action}.</span>
       <Button
         variant="secondary"
         size="xs"
@@ -14,7 +14,7 @@ export function VerifyEmailNote({ action }: { action: string }) {
         disabled={resend.isSuccess}
         className="min-w-[6.5rem] shrink-0"
       >
-        {resend.isSuccess ? 'Sent' : 'Resend link'}
+        {resend.isSuccess ? 'Sent' : 'Resend email'}
       </Button>
     </p>
   );

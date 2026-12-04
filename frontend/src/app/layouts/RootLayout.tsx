@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Outlet, ScrollRestoration, useLocation, useMatches } from 'react-router';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
+import { ConfirmEmailBanner } from '@/features/auth/ConfirmEmailBanner';
 
 /** Scrolls to `#section` links (e.g. /#categories) after navigation. */
 function useHashScroll() {
@@ -38,6 +39,7 @@ export function RootLayout() {
         Skip to content
       </a>
       <Header />
+      <ConfirmEmailBanner />
       <main
         id="main"
         key={routeId}
