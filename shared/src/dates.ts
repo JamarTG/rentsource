@@ -23,6 +23,22 @@ export function formatRelativeDays(value: string | Date, now: Date = new Date())
   return `on ${formatDate(date)}`;
 }
 
+/** "just now", "5 hours ago", "3 days ago", "2 weeks ago", "8 months ago", "2 years ago". */
+export function timeAgo(value: string | Date, now: Date = new Date()): string {
+  const date = typeof value === 'string' ? new Date(value) : value;
+  const minutes = Math.floor((now.getTime() - date.getTime()) / 60_000);
+  const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'} ago`;
+  if (minutes < 60) return 'just now';
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return plural(hours, 'hour');
+  const days = Math.floor(hours / 24);
+  if (days === 1) return 'yesterday';
+  if (days < 14) return plural(days, 'day');
+  if (days < 60) return plural(Math.floor(days / 7), 'week');
+  if (days < 365) return plural(Math.floor(days / 30), 'month');
+  return plural(Math.floor(days / 365), 'year');
+}
+
 const dayKeyFormatter = new Intl.DateTimeFormat('en-CA', {
   timeZone: JAMAICA_TIME_ZONE,
   year: 'numeric',

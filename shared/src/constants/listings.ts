@@ -76,3 +76,11 @@ export function deliveryLabel(feeCents: number | null): string {
 }
 
 export const NEW_LISTING_DAYS = 3;
+
+/**
+ * Listings have no end date. When an owner hasn't used the site for this long, their listings
+ * show "May no longer be available" and rank lower, but stay up (and on Google).
+ */
+export const STALE_OWNER_DAYS = 180;
+/** The "Still have your items?" email goes out this many days before that tag appears. */
+export const STALE_REMINDER_DAYS = 14;

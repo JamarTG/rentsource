@@ -24,4 +24,3 @@ export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
 export const PACKAGE_MAX_DAYS = 365;
 export const PACKAGE_MAX_PRICE_CENTS = 100_000_000;
-export const EXPIRY_REMINDER_DAYS = 3;

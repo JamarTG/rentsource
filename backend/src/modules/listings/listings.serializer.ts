@@ -1,9 +1,10 @@
-import type {
-  ListingPhoto,
-  ListingPromotion,
-  ListingSummary,
-  OwnerListing,
-  PromotionType,
+import {
+  STALE_OWNER_DAYS,
+  type ListingPhoto,
+  type ListingPromotion,
+  type ListingSummary,
+  type OwnerListing,
+  type PromotionType,
 } from '@rentsource/shared';
 import type { Listing, ListingPhotoRow } from '../../db/schema/index.js';
 import { storage } from '../../lib/storage.js';
@@ -47,6 +48,15 @@ export interface SummaryRow {
   deliveryFeeCents: number | null;
   parishSlug: string;
   parishName: string;
+  /** Omitted where it isn't needed (the owner's own views): treated as active. */
+  ownerLastActiveAt?: Date;
+}
+
+/** The owner's last-active date once they've been away STALE_OWNER_DAYS; otherwise null. */
+export function ownerInactiveSince(lastActiveAt: Date | undefined): string | null {
+  if (!lastActiveAt) return null;
+  const away = Date.now() - lastActiveAt.getTime() > STALE_OWNER_DAYS * 86_400_000;
+  return away ? lastActiveAt.toISOString() : null;
 }
 
 export function toSummary(
@@ -69,6 +79,7 @@ export function toSummary(
     promotion,
     deliveryAvailable: row.deliveryAvailable,
     deliveryFeeCents: row.deliveryAvailable ? row.deliveryFeeCents : null,
+    ownerInactiveSince: ownerInactiveSince(row.ownerLastActiveAt),
   };
 }
 

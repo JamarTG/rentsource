@@ -125,16 +125,13 @@ function StatusPanel({ listing }: { listing: OwnerListing }) {
             Submit
           </Button>
         )}
-        {(listing.status === 'expired' ||
-          listing.status === 'active' ||
-          listing.status === 'paused') && (
+        {listing.status === 'expired' && (
           <Button
-            variant={listing.status === 'expired' ? 'primary' : 'secondary'}
             onClick={() => action.mutate('renew')}
             loading={action.isPending && action.variables === 'renew'}
-            title="Free: keeps it up for another period from today"
+            title="Free: puts it back up, with no end date"
           >
-            Renew for free
+            Put back up for free
           </Button>
         )}
         {paymentsEnabled && (listing.status === 'active' || listing.status === 'paused') && (

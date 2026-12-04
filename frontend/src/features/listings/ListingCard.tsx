@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { formatJMD, NEW_LISTING_DAYS, type ListingSummary } from '@rentsource/shared';
+import { formatJMD, NEW_LISTING_DAYS, timeAgo, type ListingSummary } from '@rentsource/shared';
 import { priceParts } from './format';
 import { CardPhotos } from './CardPhotos';
 import { PhotoLabels } from './PhotoLabels';
@@ -31,6 +31,20 @@ function DeliveryLine({ listing }: { listing: ListingSummary }) {
     <p className="text-[0.8125rem] text-subtle">
       {fee === null ? 'Delivery available' : `+${formatJMD(fee)} delivery`}
     </p>
+  );
+}
+
+/** "Posted 3 days ago", plus a warning when the owner hasn't been around for months. */
+function FreshnessLine({ listing }: { listing: ListingSummary }) {
+  return (
+    <>
+      {listing.publishedAt && (
+        <p className="text-[0.8125rem] text-subtle">Posted {timeAgo(listing.publishedAt)}</p>
+      )}
+      {listing.ownerInactiveSince && (
+        <p className="text-[0.8125rem] font-semibold text-accent-600">May no longer be available</p>
+      )}
+    </>
   );
 }
 
@@ -69,6 +83,7 @@ export function ListingCard({ listing }: { listing: ListingSummary }) {
         </p>
         <DeliveryLine listing={listing} />
         <p className="mt-0.5 text-[0.8125rem] text-subtle">{listing.parish.name}</p>
+        <FreshnessLine listing={listing} />
       </Link>
     </div>
   );
@@ -132,6 +147,7 @@ export function ListingList({ listings }: { listings: ListingSummary[] }) {
                   <span className="text-sm font-normal text-subtle">{price.period}</span>
                 </p>
                 <DeliveryLine listing={listing} />
+                <FreshnessLine listing={listing} />
               </Link>
             </div>
           </li>

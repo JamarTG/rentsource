@@ -36,7 +36,6 @@ way back in if this computer is lost.
 | ------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `SMTP_PASS`                     | Your Resend API key (starts with `re_`). Wrong key = no emails, and new users can't confirm their account |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The staff login. Applied every time the site starts                                                       |
-| `LISTING_DAYS`                  | How long a listing stays up before a free renewal                                                         |
 | `PAYMENT_PROVIDER`              | Empty = paid extras off. `wipay` once your WiPay account is live                                          |
 
 ## If something goes wrong

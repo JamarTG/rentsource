@@ -34,7 +34,7 @@ function describe(listing: OwnerListing): {
     case 'paused':
       return { word: 'Paused', detail: 'hidden from renters', tone: 'plain' };
     case 'expired':
-      return { word: 'Expired', detail: 'renew free to show it again', tone: 'plain' };
+      return { word: 'Expired', detail: 'put it back up for free', tone: 'plain' };
     case 'rejected':
       return { word: 'Changes needed', detail: 'see the note below', tone: 'bad' };
     case 'suspended':

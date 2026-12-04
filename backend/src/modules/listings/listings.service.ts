@@ -270,7 +270,7 @@ export async function submitForReview(
           submittedAt: now,
           approvedAt: now,
           activatedAt: now,
-          expiresAt: new Date(now.getTime() + env.LISTING_DAYS * DAY_MS),
+          expiresAt: null,
           moderationReason: null,
           autoFlags: null,
         },
@@ -294,10 +294,10 @@ export async function pauseListing(owner: User, listingId: number): Promise<List
   return getOwnedListing(owner.id, listingId);
 }
 
-/** Paused time still counts towards the listing period; a resume after it ends lands on "expired". */
+/** Listings have no end date, so a resume goes live again (old rows with an end date excepted). */
 export async function resumeListing(owner: User, listingId: number): Promise<Listing> {
   const listing = await getOwnedListing(owner.id, listingId);
-  const stillValid = listing.expiresAt !== null && listing.expiresAt.getTime() > Date.now();
+  const stillValid = listing.expiresAt === null || listing.expiresAt.getTime() > Date.now();
   const ok = await transition(listing.id, owner.id, ['paused'], {
     status: stillValid ? 'active' : 'expired',
   });
@@ -306,14 +306,14 @@ export async function resumeListing(owner: User, listingId: number): Promise<Lis
 }
 
 /**
- * Listing is free, so renewing is too: the listing runs for another LISTING_DAYS from today.
- * An expired listing goes live again; a paused one stays paused with the new end date.
+ * Puts an expired listing (left over from when listings ended after 60 days) live again, with
+ * no end date. A live or paused listing just loses any old end date.
  */
 export async function renewListing(owner: User, listingId: number): Promise<Listing> {
   const listing = await getOwnedListing(owner.id, listingId);
   const ok = await transition(listing.id, owner.id, ['active', 'paused', 'expired'], {
     status: listing.status === 'paused' ? 'paused' : 'active',
-    expiresAt: new Date(Date.now() + env.LISTING_DAYS * DAY_MS),
+    expiresAt: null,
     expiryReminderSentAt: null,
   });
   if (!ok) throw conflict('Only approved listings can be renewed.', 'invalid_status');

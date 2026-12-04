@@ -150,7 +150,7 @@ export function approveListing(admin: User, listingId: number) {
         status: 'active',
         approvedAt: now,
         activatedAt: now,
-        expiresAt: new Date(now.getTime() + env.LISTING_DAYS * DAY_MS),
+        expiresAt: null,
         moderationReason: null,
         autoFlags: null,
       };
@@ -162,7 +162,7 @@ export function approveListing(admin: User, listingId: number) {
         tx,
         owner.email,
         'listing_approved',
-        listingLiveTemplate({ ...ref, url: listingUrl(listing), expiresAt: listing.expiresAt! }),
+        listingLiveTemplate({ ...ref, url: listingUrl(listing) }),
       );
     },
   );
@@ -226,8 +226,9 @@ export function reinstateListing(admin: User, listingId: number) {
     (listing) => {
       const now = Date.now();
       const base = { moderationReason: null, reportHiddenAt: null };
-      if (listing.activatedAt && listing.expiresAt) {
-        const status: ListingStatus = listing.expiresAt.getTime() > now ? 'active' : 'expired';
+      if (listing.activatedAt) {
+        const ended = listing.expiresAt !== null && listing.expiresAt.getTime() <= now;
+        const status: ListingStatus = ended ? 'expired' : 'active';
         return { ...base, status };
       }
       if (listing.approvedAt) {
@@ -236,7 +237,7 @@ export function reinstateListing(admin: User, listingId: number) {
           ...base,
           status: 'active' as const,
           activatedAt: new Date(now),
-          expiresAt: new Date(now + env.LISTING_DAYS * DAY_MS),
+          expiresAt: null,
         };
       }
       return { ...base, status: 'pending_review' as const };

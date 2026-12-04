@@ -24,10 +24,8 @@ export function paymentReceiptTemplate(p: {
         `<td style="padding:6px 0;text-align:right;font-weight:600;${index === lines.length ? 'border-top:1px solid #E2E8F0' : ''}">${escapeHtml(value)}</td></tr>`,
     )
     .join('');
-  const live = order.listing.status === 'active' && order.listing.expiresAt;
-  const status = live
-    ? `Your listing is live until ${formatDate(order.listing.expiresAt!)}.`
-    : 'Your purchase has been applied to your listing.';
+  const live = order.listing.status === 'active';
+  const status = live ? 'Your listing is live.' : 'Your purchase has been applied to your listing.';
 
   return {
     subject: `Payment received: ${order.listing.title}`,

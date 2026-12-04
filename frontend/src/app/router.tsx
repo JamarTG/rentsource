@@ -23,6 +23,7 @@ import { LoginPage } from '@/pages/auth/LoginPage';
 import { RegisterPage } from '@/pages/auth/RegisterPage';
 import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage';
 import { VerifyEmailPage } from '@/pages/auth/VerifyEmailPage';
+import { KeepListingsUpPage } from '@/pages/auth/KeepListingsUpPage';
 import { RequestsPage } from '@/pages/enquiries/RequestsPage';
 import { MessagesPage } from '@/pages/messages/MessagesPage';
 import { NewWantedPage } from '@/pages/wanted/NewWantedPage';
@@ -134,6 +135,7 @@ export const router = createBrowserRouter([
       { path: 'forgot-password', element: <ForgotPasswordPage /> },
       { path: 'reset-password', element: <ResetPasswordPage /> },
       { path: 'verify-email', element: <VerifyEmailPage /> },
+      { path: 'keep-listings-up', element: <KeepListingsUpPage /> },
     ],
   },
 ]);

@@ -8,6 +8,7 @@ import {
   formatJMD,
   listingPageTitle,
   searchPath,
+  timeAgo,
   type ListingDetail,
 } from '@rentsource/shared';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
@@ -23,7 +24,7 @@ import { AdminListingPanel } from '@/features/admin/AdminListingPanel';
 import { EnquiryForm } from '@/features/enquiries/EnquiryForm';
 import { MessageOwner } from '@/features/messages/MessageOwner';
 import { ReportListing } from '@/features/reports/ReportListing';
-import { useListing } from '@/features/listings/hooks';
+import { useListing, useSimilarToGone } from '@/features/listings/hooks';
 import { ListingGrid } from '@/features/listings/ListingCard';
 import { PhotoGallery } from '@/features/listings/PhotoGallery';
 import { ApiError } from '@/lib/api';
@@ -35,10 +36,13 @@ export function ListingPage() {
   const { data, isPending, error } = useListing(slug);
   const isAdmin = useIsAdmin();
   useDocumentTitle(data ? listingPageTitle(data.listing) : null);
+  // Was live once: show similar items instead of a dead end.
+  const gone = error instanceof ApiError && error.status === 410;
+  const { data: alternatives } = useSimilarToGone(slug, gone);
 
   if (isPending) return <PageSpinner />;
   if (error) {
-    const missing = error instanceof ApiError && error.status === 404;
+    const missing = error instanceof ApiError && (error.status === 404 || error.status === 410);
     return (
       <Container size="wide" className="py-16 text-center">
         <h1 className="text-2xl font-bold">
@@ -50,6 +54,12 @@ export function ListingPage() {
         <ButtonLink to="/" className="mt-6">
           Browse other items
         </ButtonLink>
+        {alternatives && alternatives.length > 0 && (
+          <section className="mt-12 text-left">
+            <h2 className="mb-4 text-lg font-bold">Similar items for rent</h2>
+            <ListingGrid listings={alternatives} />
+          </section>
+        )}
       </Container>
     );
   }
@@ -121,6 +131,15 @@ export function ListingPage() {
               </span>
             </p>
             <p className="mt-3 text-sm">{listing.parish.name}</p>
+            {listing.publishedAt && (
+              <p className="mt-1 text-sm text-subtle">Posted {timeAgo(listing.publishedAt)}</p>
+            )}
+            {listing.ownerInactiveSince && (
+              <p className="mt-2 rounded-lg bg-accent-100 px-3 py-2 text-sm text-accent-600 dark:bg-accent-600/15">
+                <strong>May no longer be available.</strong> The owner was last active{' '}
+                {timeAgo(listing.ownerInactiveSince)}. You can still message them.
+              </p>
+            )}
             {listing.deliveryAvailable && (
               <p className="mt-1 text-sm">{deliveryLabel(listing.deliveryFeeCents)}</p>
             )}

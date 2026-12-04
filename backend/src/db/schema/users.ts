@@ -7,6 +7,7 @@ import {
   uniqueIndex,
   varchar,
 } from 'drizzle-orm/mysql-core';
+import { sql } from 'drizzle-orm';
 import { id, ref, timestamps, utcDatetime } from './_columns.js';
 
 export const users = mysqlTable(
@@ -33,6 +34,15 @@ export const users = mysqlTable(
     suspensionReason: varchar('suspension_reason', { length: 500 }),
     /** When they ticked "I agree" to the terms and privacy policy at sign-up. */
     termsAcceptedAt: utcDatetime('terms_accepted_at'),
+    /**
+     * Last time they used the site while signed in (updated at most hourly). Owners quiet for
+     * STALE_OWNER_DAYS get a "May no longer be available" tag on their listings.
+     */
+    lastActiveAt: utcDatetime('last_active_at')
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP(3)`),
+    /** When we last sent the "Still have your items?" email; cleared again once they're active. */
+    staleReminderSentAt: utcDatetime('stale_reminder_sent_at'),
     /** Set when the owner deleted their account and its personal details were erased. */
     deletedAt: utcDatetime('deleted_at'),
     ...timestamps,
@@ -84,7 +94,7 @@ export const authTokens = mysqlTable(
     userId: ref('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    type: mysqlEnum('type', ['verify_email', 'reset_password']).notNull(),
+    type: mysqlEnum('type', ['verify_email', 'reset_password', 'keep_active']).notNull(),
     tokenHash: char('token_hash', { length: 64 }).notNull(),
     expiresAt: utcDatetime('expires_at').notNull(),
     usedAt: utcDatetime('used_at'),

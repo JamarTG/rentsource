@@ -1,4 +1,4 @@
-import { BRAND, formatDate } from '@rentsource/shared';
+import { BRAND } from '@rentsource/shared';
 import { emailLayout, paragraph, type RenderedEmail } from '../layout.js';
 
 interface ListingRef {
@@ -7,8 +7,7 @@ interface ListingRef {
   url: string;
 }
 
-export function listingLiveTemplate(p: ListingRef & { expiresAt: Date }): RenderedEmail {
-  const until = formatDate(p.expiresAt);
+export function listingLiveTemplate(p: ListingRef): RenderedEmail {
   return {
     subject: `Your listing is live: ${p.title}`,
     html: emailLayout({
@@ -18,10 +17,10 @@ export function listingLiveTemplate(p: ListingRef & { expiresAt: Date }): Render
       bodyHtml:
         paragraph(
           `Hi ${p.ownerName}, "${p.title}" has been approved and is now visible to renters.`,
-        ) + paragraph(`It will stay live until ${until}.`),
+        ) + paragraph('It stays up for free for as long as you want. No need to renew.'),
       action: { label: 'View your listing', url: p.url },
     }),
-    text: `Hi ${p.ownerName},\n\n"${p.title}" has been approved and is now live on ${BRAND.name} until ${until}.\n\nView it: ${p.url}`,
+    text: `Hi ${p.ownerName},\n\n"${p.title}" has been approved and is now live on ${BRAND.name}. It stays up for free for as long as you want.\n\nView it: ${p.url}`,
   };
 }
 
@@ -63,20 +62,39 @@ export function listingSuspendedTemplate(p: ListingRef & { reason: string }): Re
   };
 }
 
-export function listingExpiringTemplate(p: ListingRef & { expiresAt: Date }): RenderedEmail {
-  const until = formatDate(p.expiresAt);
+/**
+ * Sent when an owner with live listings hasn't used the site for a while, shortly before their
+ * listings get the "May no longer be available" tag. One click (no sign-in) keeps them fresh.
+ */
+export function stillHaveItTemplate(p: {
+  ownerName: string;
+  titles: string[];
+  keepUrl: string;
+  manageUrl: string;
+}): RenderedEmail {
+  const shown = p.titles.slice(0, 3);
+  const more = p.titles.length - shown.length;
+  const list = shown.map((t) => `"${t}"`).join(', ') + (more > 0 ? ` and ${more} more` : '');
+  const one = p.titles.length === 1;
   return {
-    subject: `Ending soon: ${p.title}`,
+    subject: one ? `Still have it? ${p.titles[0]}` : 'Still have your items for rent?',
     html: emailLayout({
       label: 'Your listings',
-      preheader: `"${p.title}" stops showing on ${until}. Renew to keep it live.`,
-      heading: 'Your listing ends soon',
+      preheader: 'One click keeps your listings looking fresh to renters.',
+      heading: one ? 'Still have it for rent?' : 'Still have these for rent?',
       bodyHtml:
-        paragraph(`Hi ${p.ownerName}, "${p.title}" will stop showing to renters on ${until}.`) +
-        paragraph('Renewing is free and takes one click. It keeps your listing live for longer.'),
-      action: { label: 'Renew for free', url: p.url },
+        paragraph(
+          `Hi ${p.ownerName}, your ${one ? 'listing' : 'listings'} ${list} ${one ? 'is' : 'are'} still up on ${BRAND.name}.`,
+        ) +
+        paragraph(
+          'We haven’t seen you in a while. If you still have them, tap the button so renters know you’re around. Otherwise they’ll soon show “May no longer be available”.',
+        ) +
+        paragraph(
+          `Don’t have something any more? <a href="${p.manageUrl}">Pause or remove it</a>.`,
+        ),
+      action: { label: 'Yes, keep them up', url: p.keepUrl },
     }),
-    text: `Hi ${p.ownerName},\n\n"${p.title}" will stop showing to renters on ${until}. Renewing is free and takes one click:\n\n${p.url}`,
+    text: `Hi ${p.ownerName},\n\nYour ${one ? 'listing' : 'listings'} ${list} ${one ? 'is' : 'are'} still up on ${BRAND.name}. We haven't seen you in a while: if you still have them, keep them looking fresh with one click:\n\n${p.keepUrl}\n\nOtherwise they'll soon show "May no longer be available". Pause or remove items here: ${p.manageUrl}`,
   };
 }
 

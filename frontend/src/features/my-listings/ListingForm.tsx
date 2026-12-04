@@ -321,8 +321,11 @@ export function ListingForm({
         </div>
       )}
       <div
-        className={`flex flex-col-reverse gap-3 pt-6 sm:flex-row sm:justify-end ${blockedReason ? '' : 'border-t border-line'}`}
+        className={`flex flex-col-reverse gap-3 pt-6 sm:flex-row sm:items-center sm:justify-end ${blockedReason ? '' : 'border-t border-line'}`}
       >
+        <p className="text-sm text-subtle sm:mr-auto">
+          Listing is free, and it stays up for as long as you want.
+        </p>
         {buttons
           .slice()
           .reverse()

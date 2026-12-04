@@ -3,11 +3,12 @@ import { eq } from 'drizzle-orm';
 import { listingSearchSchema } from '@rentsource/shared';
 import { db } from '../../db/client.js';
 import { users } from '../../db/schema/index.js';
-import { notFound, unauthorized } from '../../lib/errors.js';
+import { HttpError, notFound, unauthorized } from '../../lib/errors.js';
 import { parseInput, routeSlug } from '../../lib/validation.js';
 import { contactLimiter } from '../../middleware/rateLimit.js';
 import { getListingContact } from './contact.service.js';
 import {
+  findFormerListing,
   getListingDetail,
   recentListings,
   searchListings,
@@ -27,10 +28,22 @@ listingsRouter.get('/recent', async (_req, res) => {
 });
 
 listingsRouter.get('/:slug', async (req, res) => {
-  const result = await getListingDetail(routeSlug(req.params.slug), req.user);
-  if (!result) throw notFound('This listing is not available.');
+  const slug = routeSlug(req.params.slug);
+  const result = await getListingDetail(slug, req.user);
+  if (!result) {
+    // Was live once: "gone" rather than "never existed", so the page can offer similar items.
+    if (await findFormerListing(slug))
+      throw new HttpError(410, 'listing_gone', 'This listing is no longer available.');
+    throw notFound('This listing is not available.');
+  }
   const similar = result.detail.isPreview ? [] : await similarListings(result.listing);
   res.json({ listing: result.detail, similar });
+});
+
+/** Live listings like a removed one, for its "No longer available" page. */
+listingsRouter.get('/:slug/similar', async (req, res) => {
+  const former = await findFormerListing(routeSlug(req.params.slug));
+  res.json({ items: former ? await similarListings(former, 8) : [] });
 });
 
 /**

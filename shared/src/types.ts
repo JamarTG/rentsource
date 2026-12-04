@@ -76,6 +76,11 @@ export interface ListingSummary {
   promotion: PromotionType | null;
   deliveryAvailable: boolean;
   deliveryFeeCents: number | null;
+  /**
+   * When the owner was last active, set only once they've been away STALE_OWNER_DAYS: the
+   * listing then shows "May no longer be available". Null for active owners.
+   */
+  ownerInactiveSince: string | null;
 }
 
 /** Public owner details. Never includes email or phone. */

@@ -1,7 +1,7 @@
 import cron, { type ScheduledTask } from 'node-cron';
 import { logger } from '../lib/logger.js';
 import { processOutbox } from '../lib/email/outbox.js';
-import { expireListings, remindExpiringListings } from '../modules/listings/listings.jobs.js';
+import { expireListings, remindQuietOwners } from '../modules/listings/listings.jobs.js';
 import { deleteExpiredSessions } from '../modules/auth/session.service.js';
 import { emailUnreadMessages } from '../modules/messages/messages.service.js';
 import { sendSavedSearchAlerts } from '../modules/saved-searches/saved-searches.service.js';
@@ -18,8 +18,14 @@ interface JobDefinition {
 
 const jobs: JobDefinition[] = [
   { name: 'email-outbox', schedule: '* * * * *', run: processOutbox },
-  { name: 'expire-listings', schedule: '*/5 * * * *', run: expireListings },
-  { name: 'remind-expiring-listings', schedule: '17 * * * *', run: remindExpiringListings },
+  { name: 'expire-listings', schedule: '17 * * * *', run: expireListings },
+  // "Still have your items?" to owners who've been away a while; daytime in Jamaica.
+  {
+    name: 'remind-quiet-owners',
+    schedule: '0 10 * * *',
+    run: () => remindQuietOwners(),
+    timezone: 'America/Jamaica',
+  },
   { name: 'email-unread-messages', schedule: '* * * * *', run: emailUnreadMessages },
   { name: 'saved-search-alerts', schedule: '*/30 * * * *', run: sendSavedSearchAlerts },
   { name: 'cleanup-sessions', schedule: '17 3 * * *', run: deleteExpiredSessions },

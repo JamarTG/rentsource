@@ -12,6 +12,7 @@ import {
   searchPageDescription,
   searchPageTitle,
   searchPath,
+  timeAgo,
   withBrand,
   type Category,
   type ListingDetail,
@@ -19,7 +20,12 @@ import {
   type Parish,
   type PricePeriod,
 } from '@rentsource/shared';
-import { getListingDetail, searchListings, similarListings } from '../listings/listings.public.js';
+import {
+  findFormerListing,
+  getListingDetail,
+  searchListings,
+  similarListings,
+} from '../listings/listings.public.js';
 import { comboKey, findCategory, getInventory, type Inventory } from './inventory.js';
 import { absoluteUrl, escapeHtml as e, type PageMeta } from './template.js';
 
@@ -322,7 +328,10 @@ function listingLd(listing: ListingDetail, url: string): object {
       url,
       price: amount,
       priceCurrency: 'JMD',
-      availability: SCHEMA_AVAILABILITY[listing.availabilityStatus],
+      // A quiet owner's item may be gone: don't promise it's in stock.
+      availability: listing.ownerInactiveSince
+        ? 'https://schema.org/LimitedAvailability'
+        : SCHEMA_AVAILABILITY[listing.availabilityStatus],
       // A rental, not a sale.
       businessFunction: 'http://purl.org/goodrelations/v1#LeaseOut',
       priceSpecification: {
@@ -352,11 +361,11 @@ function listingLd(listing: ListingDetail, url: string): object {
 
 export async function listingPage(slug: string): Promise<PageMeta> {
   const result = await getListingDetail(slug, undefined);
-  if (!result)
-    return notFoundPage(
-      'This listing is no longer available',
-      'It may have been rented out, paused or removed by the owner.',
-    );
+  if (!result) {
+    const former = await findFormerListing(slug);
+    if (!former) return notFoundPage();
+    return goneListingPage(former.title, await similarListings(former, 8));
+  }
   const { detail: listing } = result;
   const similar = await similarListings(result.listing);
   const path = `/listings/${listing.slug}`;
@@ -399,6 +408,9 @@ export async function listingPage(slug: string): Promise<PageMeta> {
       `<h1 class="text-xl font-bold">${e(listing.title)}</h1>`,
       `<p class="mt-3 text-2xl font-bold">${e(price(listing))}</p>`,
       `<p class="mt-3 text-sm">${e(placeName(parish.name))} · ${e(AVAILABILITY_LABELS[listing.availabilityStatus])}</p>`,
+      listing.ownerInactiveSince
+        ? `<p class="mt-1 text-sm font-semibold">May no longer be available · owner last active ${e(timeAgo(listing.ownerInactiveSince))}</p>`
+        : '',
       handover.length ? `<p class="mt-1 text-sm">${e(handover.join(' · '))}</p>` : '',
       `<section class="mt-6"><h2 class="font-bold">About this item</h2>${paragraphs(listing.description)}</section>`,
       listing.conditions
@@ -433,6 +445,29 @@ export async function listingPage(slug: string): Promise<PageMeta> {
       : undefined,
     jsonLd: [listingLd(listing, url), breadcrumbLd(crumbs)],
     body,
+  };
+}
+
+/**
+ * A listing that was live once but isn't now: 410 (gone for good) so Google drops it, while
+ * visitors from old links and shares get similar items instead of a dead end.
+ */
+function goneListingPage(title: string, similar: ListingSummary[]): PageMeta {
+  const heading = 'This listing is no longer available';
+  return {
+    status: 410,
+    title: withBrand(`${title} – no longer available`),
+    description:
+      'It may have been rented out or removed by the owner. See similar items for rent in Jamaica.',
+    canonical: null,
+    robots: 'noindex, follow',
+    body: wrap(
+      `<h1 class="text-2xl font-bold">${e(heading)}</h1><p class="mt-2 text-subtle">“${e(title)}” may have been rented out or removed by the owner.</p>` +
+        (similar.length
+          ? `<section class="mt-8"><h2 class="mb-4 text-lg font-bold">Similar items for rent</h2>${cardsHtml(similar)}</section>`
+          : '') +
+        `<p class="mt-6">${link('/', 'Browse items for rent in Jamaica')}</p>`,
+    ),
   };
 }
 

@@ -1,5 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
-import type { User } from '../db/schema/index.js';
+import { eq } from 'drizzle-orm';
+import { db } from '../db/client.js';
+import { users, type User } from '../db/schema/index.js';
 import { forbidden, unauthorized } from '../lib/errors.js';
 import { resolveSession } from '../modules/auth/session.service.js';
 
@@ -12,12 +14,31 @@ declare global {
   }
 }
 
+/** How often "last active" is saved: often enough for months-scale checks, cheap per request. */
+const ACTIVITY_SAVE_MS = 60 * 60 * 1000;
+
+/**
+ * Notes that a signed-in person is using the site (at most hourly). Being active keeps their
+ * listings fresh and clears any "Still have your items?" reminder.
+ */
+export async function noteActivity(user: User): Promise<void> {
+  if (Date.now() - user.lastActiveAt.getTime() < ACTIVITY_SAVE_MS) return;
+  const now = new Date();
+  await db
+    .update(users)
+    .set({ lastActiveAt: now, staleReminderSentAt: null })
+    .where(eq(users.id, user.id));
+  user.lastActiveAt = now;
+  user.staleReminderSentAt = null;
+}
+
 /** Attaches `req.user` when a valid session cookie is present. Never rejects. */
 export async function loadSession(req: Request, res: Response, next: NextFunction) {
   const session = await resolveSession(req, res);
   if (session) {
     req.user = session.user;
     req.sessionId = session.sessionId;
+    await noteActivity(session.user);
   }
   next();
 }

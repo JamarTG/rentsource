@@ -161,6 +161,7 @@ const FIXED: Record<string, [heading: string, description: string, index: boolea
     false,
   ],
   '/reset-password': ['Choose a new password', 'Set a new RentSource password.', false],
+  '/keep-listings-up': ['Keep your listings up', 'Keep your RentSource listings fresh.', false],
   '/verify-email': ['Confirm your email', 'Confirm your email address for RentSource.', false],
   '/wanted/new': ['Post a wanted request', 'Tell owners in Jamaica what you want to rent.', false],
 };

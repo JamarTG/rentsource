@@ -1,4 +1,3 @@
-import { env } from '../src/config/env.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { db } from '../src/db/client.js';
@@ -123,16 +122,14 @@ describe('moderation', () => {
     expect(res.status).toBe(403);
   });
 
-  it('approval makes the listing live for the configured period', async () => {
+  it('approval makes the listing live with no end date', async () => {
     const { client: owner } = await registerVerifiedUser();
     const { client: admin } = await registerAdmin();
     const { id } = await createLiveListing(owner, admin);
 
     const { body } = await owner.get(`/api/my/listings/${id}`);
     expect(body.listing.status).toBe('active');
-    const days = (Date.parse(body.listing.expiresAt) - Date.now()) / 86_400_000;
-    expect(days).toBeGreaterThan(env.LISTING_DAYS - 0.1);
-    expect(days).toBeLessThanOrEqual(env.LISTING_DAYS);
+    expect(body.listing.expiresAt).toBeNull();
   });
 
   it('rejection records the reason and lets the owner fix it and resubmit', async () => {

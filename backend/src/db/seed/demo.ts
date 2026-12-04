@@ -215,7 +215,7 @@ async function addListing(
       submittedAt: activatedAt,
       approvedAt: activatedAt,
       activatedAt,
-      expiresAt: new Date(now + 30 * DAY_MS),
+      expiresAt: null,
     })
     .$returningId();
 

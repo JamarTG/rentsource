@@ -6,7 +6,6 @@ import { db } from '../src/db/client.js';
 import { listingPromotions, listings, payments } from '../src/db/schema/index.js';
 import { processOutbox } from '../src/lib/email/outbox.js';
 import { seedReferenceData } from '../src/db/seed/index.js';
-import { remindExpiringListings } from '../src/modules/listings/listings.jobs.js';
 import {
   simulateTestWebhook,
   TEST_SIGNATURE_HEADER,
@@ -60,17 +59,15 @@ const sendWebhook = (body: Buffer, headers: Record<string, string>) =>
     .send(body.toString('utf8'));
 
 describe('listings are free', () => {
-  it('an approved listing goes live straight away, for LISTING_DAYS', async () => {
+  it('an approved listing goes live straight away, with no end date', async () => {
     const { id, slug } = await setup();
     const listing = await listingRow(id);
     expect(listing.status).toBe('active');
-    expect(listing.expiresAt!.getTime() - Date.now()).toBeGreaterThan(
-      (env.LISTING_DAYS - 0.1) * DAY_MS,
-    );
+    expect(listing.expiresAt).toBeNull();
     expect((await client().get(`/api/listings/${slug}`)).status).toBe(200);
   });
 
-  it('an expired listing renews for free with one click', async () => {
+  it('an expired listing (from before listings stayed up) renews for free with one click', async () => {
     const { owner, id, slug } = await setup();
     await db
       .update(listings)
@@ -82,9 +79,7 @@ describe('listings are free', () => {
     expect(res.status).toBe(200);
     const listing = await listingRow(id);
     expect(listing.status).toBe('active');
-    expect(listing.expiresAt!.getTime() - Date.now()).toBeGreaterThan(
-      (env.LISTING_DAYS - 0.1) * DAY_MS,
-    );
+    expect(listing.expiresAt).toBeNull();
     expect((await client().get(`/api/listings/${slug}`)).status).toBe(200);
   });
 
@@ -237,23 +232,5 @@ describe('paying for a promotion', () => {
     const res = await owner.post(`/api/my/listings/${id}/checkout`, { packageIds: [week.id] });
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('package_unavailable');
-  });
-});
-
-describe('expiry reminders', () => {
-  it('emails the owner once when a listing is about to end, with a free renew link', async () => {
-    const { id } = await setup();
-    await db
-      .update(listings)
-      .set({ expiresAt: new Date(Date.now() + 2 * DAY_MS) })
-      .where(eq(listings.id, id));
-
-    expect(await remindExpiringListings()).toBe(1);
-    expect(await remindExpiringListings()).toBe(0);
-    await processOutbox();
-    const reminder = sentEmails.find((e) => e.subject.startsWith('Ending soon'));
-    expect(reminder?.text).toContain(`/my/listings/${id}`);
-    expect(reminder?.text).not.toContain('/checkout');
-    expect(reminder?.text).toContain('free');
   });
 });

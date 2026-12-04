@@ -14,15 +14,17 @@ import {
 import { burnPasswordCheck, hashPassword, verifyPassword } from './password.js';
 import { endAllSessions } from './session.service.js';
 
-type TokenType = 'verify_email' | 'reset_password';
+type TokenType = 'verify_email' | 'reset_password' | 'keep_active';
 
 const TOKEN_TTL_MS: Record<TokenType, number> = {
   verify_email: 48 * 60 * 60 * 1000,
   reset_password: 60 * 60 * 1000,
+  // The "Still have it?" email link: one click, no sign-in, so it should keep working a while.
+  keep_active: 60 * 24 * 60 * 60 * 1000,
 };
 
 /** Creates a fresh single-use token, invalidating any unused ones of the same type. */
-async function issueToken(tx: DbOrTx, userId: number, type: TokenType): Promise<string> {
+export async function issueToken(tx: DbOrTx, userId: number, type: TokenType): Promise<string> {
   const now = new Date();
   await tx
     .update(authTokens)
@@ -42,7 +44,11 @@ async function issueToken(tx: DbOrTx, userId: number, type: TokenType): Promise<
 }
 
 /** Marks a valid token as used and returns its user id, or null if invalid/expired/used. */
-async function consumeToken(tx: DbOrTx, token: string, type: TokenType): Promise<number | null> {
+export async function consumeToken(
+  tx: DbOrTx,
+  token: string,
+  type: TokenType,
+): Promise<number | null> {
   const [row] = await tx
     .select({ id: authTokens.id, userId: authTokens.userId })
     .from(authTokens)
@@ -149,6 +155,23 @@ export async function resendVerification(user: User): Promise<void> {
     throw badRequest('Your email is already confirmed.', 'already_verified');
   await db.transaction((tx) => queueVerificationEmail(tx, user));
   kickOutbox();
+}
+
+/**
+ * The "Yes, keep them up" link in the "Still have your items?" email: counts as being active,
+ * so the owner's listings stay fresh. No sign-in needed; the link works once.
+ */
+export async function keepListingsUp(token: string): Promise<void> {
+  const ok = await db.transaction(async (tx) => {
+    const userId = await consumeToken(tx, token, 'keep_active');
+    if (!userId) return false;
+    await tx
+      .update(users)
+      .set({ lastActiveAt: new Date(), staleReminderSentAt: null })
+      .where(eq(users.id, userId));
+    return true;
+  });
+  if (!ok) throw badRequest('This link has already been used or has expired.', 'invalid_token');
 }
 
 export async function verifyEmail(token: string): Promise<void> {

@@ -109,7 +109,7 @@ function MyListingCard({ listing }: { listing: OwnerListing }) {
         </ButtonLink>
         {listing.status === 'expired' && (
           <Button size="sm" onClick={() => renew.mutate('renew')} loading={renew.isPending}>
-            Renew for free
+            Put back up for free
           </Button>
         )}
       </div>

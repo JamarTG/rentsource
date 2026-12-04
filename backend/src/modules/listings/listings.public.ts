@@ -1,9 +1,25 @@
-import { and, asc, count, desc, eq, gt, gte, inArray, lte, ne, sql, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNull,
+  lte,
+  ne,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import { alias } from 'drizzle-orm/mysql-core';
 import {
   FEATURED_STRIP_SIZE,
   NEW_LISTING_DAYS,
   SEARCH_PAGE_SIZE,
+  STALE_OWNER_DAYS,
   type ListingDetail,
   type ListingSearchParams,
   type ListingSearchResults,
@@ -42,7 +58,8 @@ import { ownerResponse } from '../enquiries/response.js';
 export function publiclyVisible(now = new Date()): SQL {
   return and(
     eq(listings.status, 'active'),
-    gt(listings.expiresAt, now),
+    // Listings have no end date now; an end date is only left on very old rows.
+    or(isNull(listings.expiresAt), gt(listings.expiresAt, now)),
     eq(users.status, 'active'),
   )!;
 }
@@ -53,8 +70,7 @@ export function isPubliclyVisible(
 ): boolean {
   return (
     listing.status === 'active' &&
-    listing.expiresAt !== null &&
-    listing.expiresAt.getTime() > Date.now() &&
+    (listing.expiresAt === null || listing.expiresAt.getTime() > Date.now()) &&
     owner.status === 'active'
   );
 }
@@ -71,7 +87,14 @@ const summaryColumns = {
   deliveryFeeCents: listings.deliveryFeeCents,
   parishSlug: parishes.slug,
   parishName: parishes.name,
+  ownerLastActiveAt: users.lastActiveAt,
 };
+
+/** Owners away this long rank after active ones (their listings stay up, see STALE_OWNER_DAYS). */
+function quietOwnersLast(): SQL {
+  const cutoff = new Date(Date.now() - STALE_OWNER_DAYS * 86_400_000);
+  return sql`CASE WHEN ${users.lastActiveAt} < ${cutoff} THEN 1 ELSE 0 END`;
+}
 
 /** Select from listings joined with the tables every public query needs. */
 function selectSummaries() {
@@ -289,8 +312,10 @@ export async function searchListings(params: ListingSearchParams): Promise<Listi
   // "cheapest first" is always honest.
   const boostedFirst = sql`CASE WHEN ${hasActivePromotion('boost')} THEN 0 ELSE 1 END`;
   const orderBy: SQL[] = {
-    relevance: relevance ? [boostedFirst, sql`${relevance} ASC`, desc(listings.activatedAt)] : [],
-    newest: [boostedFirst, desc(listings.activatedAt), desc(listings.id)],
+    relevance: relevance
+      ? [boostedFirst, quietOwnersLast(), sql`${relevance} ASC`, desc(listings.activatedAt)]
+      : [],
+    newest: [boostedFirst, quietOwnersLast(), desc(listings.activatedAt), desc(listings.id)],
     price_asc: [asc(listings.priceCents), desc(listings.id)],
     price_desc: [desc(listings.priceCents), desc(listings.id)],
   }[sort];
@@ -332,6 +357,26 @@ export async function similarListings(
   return withCoverPhotos(rows);
 }
 
+/**
+ * A listing that was live once but isn't any more (removed, paused or taken down), for its
+ * "No longer available" page. Null if the address never had a public listing.
+ */
+export async function findFormerListing(
+  slug: string,
+): Promise<Pick<Listing, 'id' | 'categoryId' | 'title'> | null> {
+  const [row] = await db
+    .select({
+      id: listings.id,
+      categoryId: listings.categoryId,
+      title: listings.title,
+      activatedAt: listings.activatedAt,
+    })
+    .from(listings)
+    .where(eq(listings.slug, slug))
+    .limit(1);
+  return row?.activatedAt ? row : null;
+}
+
 const parentCategories = alias(categories, 'parent_categories');
 
 /**
@@ -350,6 +395,7 @@ export async function getListingDetail(
         fullName: users.fullName,
         status: users.status,
         createdAt: users.createdAt,
+        lastActiveAt: users.lastActiveAt,
       },
       parish: { slug: parishes.slug, name: parishes.name },
       category: { slug: categories.slug, name: categories.name },
@@ -373,7 +419,12 @@ export async function getListingDetail(
   const photos = (await photosByListing([listing.id])).get(listing.id) ?? [];
   const promotions = (await promotionsByListing([listing.id])).get(listing.id);
   const summary = toSummary(
-    { ...listing, parishSlug: row.parish.slug, parishName: row.parish.name },
+    {
+      ...listing,
+      parishSlug: row.parish.slug,
+      parishName: row.parish.name,
+      ownerLastActiveAt: owner.lastActiveAt,
+    },
     photos,
     isPublic ? activePromotionType(promotions) : null,
   );

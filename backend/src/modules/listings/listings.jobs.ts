@@ -1,15 +1,18 @@
-import { and, eq, gt, inArray, isNull, lte } from 'drizzle-orm';
-import { EXPIRY_REMINDER_DAYS } from '@rentsource/shared';
+import { and, asc, eq, exists, inArray, isNull, lt, lte } from 'drizzle-orm';
+import { STALE_OWNER_DAYS, STALE_REMINDER_DAYS } from '@rentsource/shared';
 import { env } from '../../config/env.js';
 import { db } from '../../db/client.js';
 import { listings, users } from '../../db/schema/index.js';
 import { kickOutbox, queueEmail } from '../../lib/email/outbox.js';
-import { listingExpiringTemplate } from '../../lib/email/templates/listings.js';
+import { stillHaveItTemplate } from '../../lib/email/templates/listings.js';
 import { logger } from '../../lib/logger.js';
+import { issueToken } from '../auth/auth.service.js';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
- * Marks listings whose paid period has ended as expired. Public queries already hide them
- * (they check `expires_at > now`), so this job keeps statuses accurate for owners and admins.
+ * Listings no longer have an end date. This only tidies up very old rows that still carry one
+ * (from when listings ran for 60 days), so their status stays accurate for owners and admins.
  */
 export async function expireListings(): Promise<number> {
   const [result] = await db
@@ -22,48 +25,62 @@ export async function expireListings(): Promise<number> {
   return result.affectedRows;
 }
 
-export async function remindExpiringListings(): Promise<number> {
-  const now = new Date();
-  const soon = new Date(now.getTime() + EXPIRY_REMINDER_DAYS * 24 * 60 * 60 * 1000);
+/**
+ * "Still have your items?": one email to owners with live listings who haven't used the site
+ * for a while, STALE_REMINDER_DAYS before their listings get the "May no longer be available"
+ * tag. One click (no sign-in) marks them active again. Sent once per quiet spell: the marker is
+ * cleared as soon as they use the site again.
+ */
+export async function remindQuietOwners(now = new Date()): Promise<number> {
+  const quietSince = new Date(now.getTime() - (STALE_OWNER_DAYS - STALE_REMINDER_DAYS) * DAY_MS);
   const due = await db
-    .select({ listing: listings, email: users.email, fullName: users.fullName })
-    .from(listings)
-    .innerJoin(users, eq(users.id, listings.ownerId))
+    .select({ id: users.id, email: users.email, fullName: users.fullName })
+    .from(users)
     .where(
       and(
-        eq(listings.status, 'active'),
         eq(users.status, 'active'),
-        isNull(listings.expiryReminderSentAt),
-        gt(listings.expiresAt, now),
-        lte(listings.expiresAt, soon),
+        lt(users.lastActiveAt, quietSince),
+        isNull(users.staleReminderSentAt),
+        exists(
+          db
+            .select({ id: listings.id })
+            .from(listings)
+            .where(and(eq(listings.ownerId, users.id), eq(listings.status, 'active'))),
+        ),
       ),
     )
     .limit(200);
 
   let sent = 0;
-  for (const { listing, email, fullName } of due) {
+  for (const owner of due) {
     await db.transaction(async (tx) => {
       const [claimed] = await tx
-        .update(listings)
-        .set({ expiryReminderSentAt: now })
-        .where(and(eq(listings.id, listing.id), isNull(listings.expiryReminderSentAt)));
+        .update(users)
+        .set({ staleReminderSentAt: now })
+        .where(and(eq(users.id, owner.id), isNull(users.staleReminderSentAt)));
       if (claimed.affectedRows !== 1) return;
+      const live = await tx
+        .select({ title: listings.title })
+        .from(listings)
+        .where(and(eq(listings.ownerId, owner.id), eq(listings.status, 'active')))
+        .orderBy(asc(listings.id));
+      const token = await issueToken(tx, owner.id, 'keep_active');
       await queueEmail(
         tx,
-        email,
-        'listing_expiring',
-        listingExpiringTemplate({
-          ownerName: fullName.split(' ')[0] ?? fullName,
-          title: listing.title,
-          url: `${env.APP_URL}/my/listings/${listing.id}`,
-          expiresAt: listing.expiresAt!,
+        owner.email,
+        'still_have_it',
+        stillHaveItTemplate({
+          ownerName: owner.fullName.split(' ')[0] ?? owner.fullName,
+          titles: live.map((l) => l.title),
+          keepUrl: `${env.APP_URL}/keep-listings-up?token=${token}`,
+          manageUrl: `${env.APP_URL}/my/listings`,
         }),
       );
       sent++;
     });
   }
   if (sent > 0) {
-    logger.info({ count: sent }, 'Queued expiry reminders');
+    logger.info({ count: sent }, 'Queued "still have it?" reminders');
     kickOutbox();
   }
   return sent;

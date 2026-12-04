@@ -40,11 +40,6 @@ const schema = z
     EMAIL_REDIRECT_TO: z.email().optional(),
     /** Where uploaded photos are stored (local disk storage). Relative to backend/. */
     UPLOAD_DIR: z.string().default('uploads'),
-    /**
-     * Listing is free: an approved listing goes live for this many days, and the owner renews
-     * it free with one click (a reminder email goes out before it ends).
-     */
-    LISTING_DAYS: z.coerce.number().int().min(1).max(365).default(60),
     ADMIN_EMAIL: z
       .email()
       .transform((e) => e.toLowerCase())

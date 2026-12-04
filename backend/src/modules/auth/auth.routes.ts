@@ -64,6 +64,13 @@ authRouter.post('/verify-email', async (req, res) => {
   res.status(204).end();
 });
 
+/** One click from the "Still have your items?" email (no sign-in). */
+authRouter.post('/keep-listings-up', authLimiter, async (req, res) => {
+  const { token } = parseInput(verifyEmailSchema, req.body);
+  await auth.keepListingsUp(token);
+  res.status(204).end();
+});
+
 authRouter.post('/resend-verification', requireAuth, emailLimiter, async (req, res) => {
   await auth.resendVerification(currentUser(req));
   res.status(204).end();
