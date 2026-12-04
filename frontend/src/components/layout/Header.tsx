@@ -26,6 +26,7 @@ import {
   UserIcon,
   UsersIcon,
 } from '@/components/ui/icons';
+import { ConfirmEmailBanner } from '@/features/auth/ConfirmEmailBanner';
 import { ParishPicker } from '@/features/catalog/ParishPicker';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
@@ -505,6 +506,8 @@ export function Header() {
           </Container>
         </nav>
       )}
+      {/* Inside the sticky header, so it stays on screen on every page, even when scrolling. */}
+      <ConfirmEmailBanner />
     </header>
   );
 }
