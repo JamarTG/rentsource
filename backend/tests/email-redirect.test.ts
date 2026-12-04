@@ -19,6 +19,7 @@ describe('email safety switch (EMAIL_REDIRECT_TO)', () => {
   });
 
   it('leaves emails alone when the switch is off', () => {
-    expect(applyRedirect(email, undefined)).toBe(email);
+    // '' rather than undefined: undefined falls back to your local EMAIL_REDIRECT_TO setting.
+    expect(applyRedirect(email, '')).toBe(email);
   });
 });

@@ -161,8 +161,14 @@ export async function createLiveListing(
   if (created.status !== 201) throw new Error(`Create failed: ${JSON.stringify(created.body)}`);
   const id: number = created.body.listing.id;
   await owner.upload(`/api/my/listings/${id}/photos`, await testPng());
-  await owner.post(`/api/my/listings/${id}/submit`);
-  const approved = await admin.post(`/api/admin/listings/${id}/approve`);
-  if (approved.status !== 200) throw new Error(`Approve failed: ${JSON.stringify(approved.body)}`);
+  const submitted = await owner.post(`/api/my/listings/${id}/submit`);
+  // Clean listings go live on submit; flagged ones need `admin` to approve them.
+  if (submitted.body.listing?.status === 'pending_review') {
+    const approved = await admin.post(`/api/admin/listings/${id}/approve`);
+    if (approved.status !== 200)
+      throw new Error(`Approve failed: ${JSON.stringify(approved.body)}`);
+  } else if (submitted.body.listing?.status !== 'active') {
+    throw new Error(`Submit failed: ${JSON.stringify(submitted.body)}`);
+  }
   return { id, slug: created.body.listing.slug as string };
 }

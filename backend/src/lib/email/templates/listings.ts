@@ -79,3 +79,27 @@ export function listingExpiringTemplate(p: ListingRef & { expiresAt: Date }): Re
     text: `Hi ${p.ownerName},\n\n"${p.title}" will stop showing to renters on ${until}. Renewing is free and takes one click:\n\n${p.url}`,
   };
 }
+
+/** To staff: the automatic check flagged a listing, so it's waiting for a person to look. */
+export function listingFlaggedTemplate(p: {
+  title: string;
+  reasons: string[];
+  url: string;
+}): RenderedEmail {
+  const reasons = p.reasons.join(', ');
+  return {
+    subject: `Check this listing: ${p.title}`,
+    html: emailLayout({
+      label: 'Staff',
+      preheader: `Flagged: ${reasons}. It stays hidden until you approve it.`,
+      heading: 'A listing needs a look',
+      bodyHtml:
+        paragraph(`"${p.title}" was flagged by the automatic check: ${reasons}.`) +
+        paragraph(
+          'It stays hidden until you approve it. The owner is waiting, so the sooner the better.',
+        ),
+      action: { label: 'Review it', url: p.url },
+    }),
+    text: `"${p.title}" was flagged by the automatic check: ${reasons}.\n\nIt stays hidden until you approve it: ${p.url}`,
+  };
+}

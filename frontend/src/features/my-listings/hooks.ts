@@ -49,9 +49,20 @@ export function useCreateListing() {
   );
 }
 
+/** `sendToReview`: the owner chose to send a flagged edit for a person to check. */
+const reviewQuery = (sendToReview?: boolean) => (sendToReview ? '?sendToReview=1' : '');
+
 export function useUpdateListing(id: number) {
-  return useListingMutation((input: ListingInput) =>
-    api.put<ListingResponse>(`/my/listings/${id}`, input),
+  return useListingMutation(
+    ({ input, sendToReview }: { input: ListingInput; sendToReview?: boolean }) =>
+      api.put<ListingResponse>(`/my/listings/${id}${reviewQuery(sendToReview)}`, input),
+  );
+}
+
+/** Submits a draft. Clean listings go live; flagged ones fail with `auto_flagged` unless sent anyway. */
+export function useSubmitListing(id: number) {
+  return useListingMutation((sendToReview: boolean) =>
+    api.post<ListingResponse>(`/my/listings/${id}/submit${reviewQuery(sendToReview)}`),
   );
 }
 

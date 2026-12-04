@@ -135,27 +135,26 @@ describe('moderation', () => {
     expect(days).toBeLessThanOrEqual(env.LISTING_DAYS);
   });
 
-  it('rejection records the reason and lets the owner resubmit', async () => {
+  it('rejection records the reason and lets the owner fix it and resubmit', async () => {
     const { client: owner } = await registerVerifiedUser();
     const { client: admin } = await registerAdmin();
-    const { body } = await owner.post('/api/my/listings', await listingInput());
+    // A flagged listing the owner sent to staff anyway (a clean one would go live on submit).
+    const { body } = await owner.post('/api/my/listings', await listingInput({ priceCents: 100 }));
     const id = body.listing.id;
     await owner.upload(`/api/my/listings/${id}/photos`, await testPng());
-    await owner.post(`/api/my/listings/${id}/submit`);
+    await owner.post(`/api/my/listings/${id}/submit?sendToReview=1`);
 
     const rejected = await admin.post(`/api/admin/listings/${id}/reject`, {
-      reason: 'Please add a photo of the actual item.',
+      reason: 'Please check the price.',
     });
     expect(rejected.body.listing).toMatchObject({
       status: 'rejected',
-      moderationReason: 'Please add a photo of the actual item.',
+      moderationReason: 'Please check the price.',
     });
 
+    await owner.put(`/api/my/listings/${id}`, await listingInput());
     const resubmitted = await owner.post(`/api/my/listings/${id}/submit`);
-    expect(resubmitted.body.listing).toMatchObject({
-      status: 'pending_review',
-      moderationReason: null,
-    });
+    expect(resubmitted.body.listing).toMatchObject({ status: 'active', moderationReason: null });
   });
 });
 

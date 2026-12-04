@@ -4,6 +4,7 @@ import type { OwnerListing } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { PageSpinner } from '@/components/ui/Spinner';
+import { FlaggedNotice, flaggedProblems } from '@/features/my-listings/FlaggedNotice';
 import { ListingForm } from '@/features/my-listings/ListingForm';
 import { PhotoManager } from '@/features/my-listings/PhotoManager';
 import { ListingStatusLine } from '@/features/my-listings/ListingStatusLine';
@@ -11,8 +12,10 @@ import {
   useDeleteListing,
   useListingAction,
   useMyListing,
+  useSubmitListing,
   useUpdateListing,
 } from '@/features/my-listings/hooks';
+import type { ListingInput } from '@rentsource/shared';
 import { usePaymentsEnabled } from '@/features/payments/hooks';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import type { CreatedState } from './NewListingPage';
@@ -50,10 +53,15 @@ export function EditListingPage() {
 function StatusPanel({ listing }: { listing: OwnerListing }) {
   const created = useLocation().state as CreatedState | null;
   const action = useListingAction(listing.id);
+  const submit = useSubmitListing(listing.id);
+  // What the automatic check found: from submitting here, or from creating it on the last page.
+  const problems =
+    flaggedProblems(submit.error) ??
+    (!submit.isSuccess && canSubmitStatus(listing) ? (created?.flagged ?? null) : null);
   const paymentsEnabled = usePaymentsEnabled();
   const remove = useDeleteListing();
   const navigate = useNavigate();
-  const canSubmit = listing.status === 'draft' || listing.status === 'rejected';
+  const canSubmit = canSubmitStatus(listing);
   const canDelete =
     ['draft', 'pending_review', 'rejected'].includes(listing.status) && !listing.activatedAt;
 
@@ -64,12 +72,24 @@ function StatusPanel({ listing }: { listing: OwnerListing }) {
 
   return (
     <div className="mt-6 space-y-3">
-      {created?.created && (
+      {(created?.created || submit.isSuccess) && !problems && (
         <Alert tone="success">
-          {created.submitted
-            ? 'Listing created and submitted for review. We will email you when it is approved.'
-            : 'Listing saved as a draft. Submit it for review when you are ready.'}
+          {listing.status === 'active'
+            ? 'Your listing is live. Renters can find it now.'
+            : listing.status === 'pending_review'
+              ? "Sent for a person to check. It's hidden until they approve it, and we'll email you when it's live."
+              : 'Listing saved as a draft. Submit it when you are ready.'}
         </Alert>
+      )}
+      {problems && (
+        <FlaggedNotice
+          problems={problems}
+          sending={submit.isPending}
+          onSendAnyway={() => submit.mutate(true)}
+        />
+      )}
+      {submit.error && !flaggedProblems(submit.error) && (
+        <Alert tone="error">{submit.error.message}</Alert>
       )}
       {created && created.failedPhotos.length > 0 && (
         <Alert tone="error">
@@ -98,11 +118,11 @@ function StatusPanel({ listing }: { listing: OwnerListing }) {
         </ButtonLink>
         {canSubmit && (
           <Button
-            onClick={() => action.mutate('submit')}
-            loading={action.isPending}
+            onClick={() => submit.mutate(false)}
+            loading={submit.isPending}
             disabled={listing.photos.length === 0}
           >
-            Submit for review
+            Submit
           </Button>
         )}
         {(listing.status === 'expired' ||
@@ -151,9 +171,16 @@ function StatusPanel({ listing }: { listing: OwnerListing }) {
   );
 }
 
+function canSubmitStatus(listing: OwnerListing) {
+  return listing.status === 'draft' || listing.status === 'rejected';
+}
+
 function EditDetails({ listing }: { listing: OwnerListing }) {
   const update = useUpdateListing(listing.id);
   const [saved, setSaved] = useState(false);
+  // The edit the automatic check flagged, kept so it can be sent for a check as it is.
+  const [flagged, setFlagged] = useState<ListingInput | null>(null);
+  const problems = flagged ? flaggedProblems(update.error) : null;
 
   if (listing.status === 'suspended') return null;
 
@@ -162,7 +189,9 @@ function EditDetails({ listing }: { listing: OwnerListing }) {
       <h2 className="mb-6 text-lg font-semibold">Details</h2>
       {saved && (
         <Alert tone="success" className="mb-6">
-          Changes saved.
+          {listing.status === 'pending_review'
+            ? "Changes sent for a person to check. It's hidden until they approve it."
+            : 'Changes saved.'}
         </Alert>
       )}
       <ListingForm
@@ -172,10 +201,34 @@ function EditDetails({ listing }: { listing: OwnerListing }) {
         pending={update.isPending}
         onSubmit={async (input) => {
           setSaved(false);
-          await update.mutateAsync(input);
+          setFlagged(null);
+          try {
+            await update.mutateAsync({ input });
+          } catch (error) {
+            if (flaggedProblems(error)) setFlagged(input);
+            throw error; // the form shows each problem under its field
+          }
           setSaved(true);
         }}
       />
+      {problems && flagged && (
+        <FlaggedNotice
+          className="mt-6"
+          problems={problems}
+          sending={update.isPending}
+          onSendAnyway={() =>
+            update.mutate(
+              { input: flagged, sendToReview: true },
+              {
+                onSuccess: () => {
+                  setFlagged(null);
+                  setSaved(true);
+                },
+              },
+            )
+          }
+        />
+      )}
     </section>
   );
 }
