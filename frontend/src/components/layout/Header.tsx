@@ -264,6 +264,8 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-white">
+      {/* First thing in the sticky header: the top of the screen on every page, even when scrolling. */}
+      <ConfirmEmailBanner />
       <div className="hidden border-b border-line md:block">
         {isAdmin ? (
           <Container
@@ -506,8 +508,6 @@ export function Header() {
           </Container>
         </nav>
       )}
-      {/* Inside the sticky header, so it stays on screen on every page, even when scrolling. */}
-      <ConfirmEmailBanner />
     </header>
   );
 }
