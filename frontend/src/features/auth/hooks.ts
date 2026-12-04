@@ -57,8 +57,7 @@ export function useAuthConfig() {
 export function useGoogleSignIn() {
   const setUser = useSetCurrentUser();
   return useMutation({
-    mutationFn: (code: string) =>
-      api.post<UserResponse & { isNew: boolean }>('/auth/google', { code }),
+    mutationFn: (code: string) => api.post<UserResponse>('/auth/google', { code }),
     onSuccess: ({ user }) => setUser(user),
   });
 }

@@ -106,11 +106,11 @@ export function GoogleButton({
   const onCode = useRef<(code: string) => void>(() => {});
   onCode.current = (code) =>
     google.mutate(code, {
-      onSuccess: ({ user, isNew }) =>
+      onSuccess: ({ user }) =>
         navigate(
           user.role === 'admin' && !params.get('next')
             ? '/admin'
-            : safeRedirect(params.get('next'), isNew ? '/welcome' : '/'),
+            : safeRedirect(params.get('next')),
           { replace: true },
         ),
     });

@@ -41,9 +41,6 @@ describe('Continue with Google', () => {
       googleLinked: true,
     });
     expect((await c.get('/api/auth/me')).body.user.email).toBe('gina@gmail.com');
-    // New accounts are told apart so the app can show the welcome screen once.
-    expect(res.body.isNew).toBe(true);
-    expect((await signIn()).body.isNew).toBe(false);
   });
 
   it('links an existing email account, confirms it, and keeps the password working', async () => {
