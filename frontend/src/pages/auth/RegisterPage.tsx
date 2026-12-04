@@ -30,7 +30,8 @@ export function RegisterPage() {
   const onSubmit = handleSubmit((values) => {
     setFormError(null);
     registerUser.mutate(values, {
-      onSuccess: () => navigate(safeRedirect(params.get('next')), { replace: true }),
+      // New accounts see the welcome screen, unless they came here from a page (e.g. a listing).
+      onSuccess: () => navigate(safeRedirect(params.get('next'), '/welcome'), { replace: true }),
       onError: (error) =>
         setFormError(
           applyServerErrors(error, setError, ['fullName', 'email', 'password', 'acceptTerms']),

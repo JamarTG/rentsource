@@ -46,10 +46,11 @@ authRouter.get('/config', (_req, res) => {
 /** "Continue with Google": signs in, links, or creates the account (see google.service). */
 authRouter.post('/google', authLimiter, async (req, res) => {
   const { code } = parseInput(googleSignInSchema, req.body);
-  const user = await signInWithGoogle(code);
+  const { user, created } = await signInWithGoogle(code);
   if (req.sessionId) await endSession(req.sessionId);
   await startSession(req, res, user.id);
-  res.json({ user: toCurrentUser(user) });
+  // New accounts go to the welcome screen; returning people straight back to the site.
+  res.json({ user: toCurrentUser(user), isNew: created });
 });
 
 authRouter.post('/logout', async (req, res) => {
