@@ -50,6 +50,11 @@ const schema = z
       .transform((e) => e.toLowerCase())
       .optional(),
     ADMIN_PASSWORD: z.string().min(12, 'must be at least 12 characters').max(200).optional(),
+    /**
+     * "Continue with Google": the OAuth client ID from Google Cloud (Credentials → OAuth
+     * client ID, type Web application). Empty or unset = the Google button is hidden.
+     */
+    GOOGLE_CLIENT_ID: emptyAsUnset(z.string().endsWith('.apps.googleusercontent.com').optional()),
     /** Empty or unset = online payments off (paid extras are hidden). */
     PAYMENT_PROVIDER: emptyAsUnset(z.enum(['test', 'wipay']).optional()),
     PAYMENT_TEST_WEBHOOK_SECRET: z.string().min(16).optional(),

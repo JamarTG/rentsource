@@ -10,6 +10,8 @@ export function toCurrentUser(user: User): CurrentUser {
     phone: user.phone,
     role: user.role,
     emailVerified: user.emailVerifiedAt !== null,
+    hasPassword: user.hasPassword,
+    googleLinked: user.googleSub !== null,
     createdAt: user.createdAt.toISOString(),
   };
 }

@@ -19,6 +19,10 @@ export interface CurrentUser {
   phone: string | null;
   role: UserRole;
   emailVerified: boolean;
+  /** False for accounts made with Google that haven't set a password yet. */
+  hasPassword: boolean;
+  /** True once they've signed in with Google. */
+  googleLinked: boolean;
   createdAt: string;
 }
 

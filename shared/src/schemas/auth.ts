@@ -34,6 +34,9 @@ export const registerSchema = z.object({
   acceptTerms: z.literal(true, { error: 'Agree to the terms and privacy policy to continue' }),
 });
 
+/** The credential the "Continue with Google" button hands the browser. */
+export const googleSignInSchema = z.object({ credential: z.string().min(1).max(4096) });
+
 export const loginSchema = z.object({
   email: emailSchema,
   // Don't enforce the length policy on login, so policy changes never lock anyone out.

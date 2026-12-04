@@ -7,6 +7,7 @@ import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
 import { AuthCard } from '@/features/auth/AuthCard';
+import { GoogleButton } from '@/features/auth/GoogleButton';
 import { useLogin } from '@/features/auth/hooks';
 import { applyServerErrors, safeRedirect, withNext } from '@/lib/forms';
 
@@ -53,6 +54,9 @@ export function LoginPage() {
         </>
       }
     >
+      <div className="mb-4">
+        <GoogleButton />
+      </div>
       <form onSubmit={onSubmit} noValidate className="space-y-4">
         {params.get('deleted') === '1' && (
           <Alert tone="success">Your account and personal data have been deleted.</Alert>

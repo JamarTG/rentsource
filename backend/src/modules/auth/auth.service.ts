@@ -190,7 +190,7 @@ export async function resetPassword(input: ResetPasswordInput): Promise<void> {
     // Following the emailed link proves ownership of the address, so mark it verified.
     await tx
       .update(users)
-      .set({ passwordHash, emailVerifiedAt: new Date() })
+      .set({ passwordHash, hasPassword: true, emailVerifiedAt: new Date() })
       .where(eq(users.id, userId));
     await endAllSessions(tx, userId);
     const [updated] = await tx.select().from(users).where(eq(users.id, userId)).limit(1);
