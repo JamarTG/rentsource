@@ -201,12 +201,6 @@ export function NewListingPage() {
         description="Add photos and details. Your progress is saved automatically, so you can leave and finish later."
       />
 
-      {user && !user.emailVerified && (
-        <div className="mb-6">
-          <VerifyEmailNote action="list" />
-        </div>
-      )}
-
       {draft.restored && (
         <Alert tone="info" className="mb-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -241,6 +235,11 @@ export function NewListingPage() {
               </div>
             }
             onSubmit={handleSubmit}
+            blockedReason={
+              user && !user.emailVerified ? (
+                <VerifyEmailNote action="submit this listing. What you have typed stays saved on this device meanwhile" />
+              ) : undefined
+            }
           />
         )}
       </div>
