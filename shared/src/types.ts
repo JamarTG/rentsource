@@ -433,11 +433,23 @@ export interface AdminOverview {
 
 export interface ChatMessage {
   id: number;
-  kind: 'text' | 'request';
+  kind: MessageKind;
+  /** The text; for a photo, its optional caption (may be empty). */
   body: string;
   mine: boolean;
   createdAt: string;
   request: { startDate: string; endDate: string | null } | null;
+  photo: ChatPhoto | null;
+}
+
+export type MessageKind = 'text' | 'request' | 'photo';
+
+/** A photo sent in a chat. Only the two people in it (and staff, if it's reported) see it. */
+export interface ChatPhoto {
+  url: string;
+  thumbUrl: string;
+  width: number;
+  height: number;
 }
 
 export interface ConversationSummary {
@@ -511,8 +523,10 @@ export interface ListingReportGroup {
 export interface ReportedMessage {
   /** True when the reporter sent it. */
   fromReporter: boolean;
-  kind: 'text' | 'request';
+  kind: MessageKind;
   body: string;
+  /** For photo messages: the photo, so staff can see what was sent. */
+  photoUrl?: string | null;
   createdAt: string;
 }
 

@@ -72,6 +72,11 @@ export function createApp() {
   app.use('/api', api);
 
   // Uploaded photos. File names are random and never reused, so they can be cached forever.
+  // Chat photos are private to the people in the chat: never in search results.
+  app.use(`${UPLOADS_URL_PREFIX}/chat`, (_req, res, next) => {
+    res.set('X-Robots-Tag', 'noindex, noimageindex');
+    next();
+  });
   app.use(
     UPLOADS_URL_PREFIX,
     express.static(uploadRoot, { immutable: true, maxAge: '365d', index: false, dotfiles: 'deny' }),

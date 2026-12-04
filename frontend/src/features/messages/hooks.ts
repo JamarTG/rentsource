@@ -64,6 +64,7 @@ export function useSendMessage(id: number) {
         mine: true,
         createdAt: new Date().toISOString(),
         request: null,
+        photo: null,
       };
       queryClient.setQueryData<ConversationThread>(messageKeys.thread(id), (thread) =>
         thread ? { ...thread, messages: [...thread.messages, pending] } : thread,
@@ -85,6 +86,27 @@ export function useSendMessage(id: number) {
         thread
           ? { ...thread, messages: thread.messages.filter((m) => m.id !== context?.pendingId) }
           : thread,
+      );
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: messageKeys.list });
+    },
+  });
+}
+
+/** Sends a photo (with an optional caption) in a chat. */
+export function useSendPhoto(id: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ file, caption }: { file: File; caption: string }) => {
+      const form = new FormData();
+      form.append('photo', file);
+      if (caption) form.append('caption', caption);
+      return api.upload<{ message: ChatMessage }>(`/my/conversations/${id}/photos`, form);
+    },
+    onSuccess: ({ message }) => {
+      queryClient.setQueryData<ConversationThread>(messageKeys.thread(id), (thread) =>
+        thread ? { ...thread, messages: [...thread.messages, message] } : thread,
       );
     },
     onSettled: () => {

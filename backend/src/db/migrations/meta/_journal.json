@@ -232,6 +232,13 @@
       "when": 1796403011109,
       "tag": "0032_available_from",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "5",
+      "when": 1796403054648,
+      "tag": "0033_chat_photos",
+      "breakpoints": true
     }
   ]
 }

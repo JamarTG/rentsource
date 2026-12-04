@@ -410,6 +410,16 @@ export function HeartIcon({
   );
 }
 
+export function ImageIcon({ className = 'size-5' }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <rect x="3" y="5" width="18" height="15" rx="2" />
+      <circle cx="9" cy="11" r="2" />
+      <path d="m21 17-5-5-9 8" />
+    </OutlineIcon>
+  );
+}
+
 export function PlusIcon({ className = 'size-4' }: IconProps) {
   return (
     <OutlineIcon className={className}>

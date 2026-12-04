@@ -225,8 +225,18 @@ function ConversationReportCard({ report }: { report: ConversationReport }) {
               <span className="text-xs text-subtle">
                 {formatDate(m.createdAt)}
                 {m.kind === 'request' && ' · rental request'}
+                {m.kind === 'photo' && ' · photo'}
               </span>
-              <p className="whitespace-pre-wrap break-words">{m.body}</p>
+              {m.photoUrl && (
+                <a href={m.photoUrl} target="_blank" rel="noreferrer" className="mt-1 block">
+                  <img
+                    src={m.photoUrl}
+                    alt="Photo sent in the chat"
+                    className="max-h-48 rounded-lg"
+                  />
+                </a>
+              )}
+              {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
             </li>
           ))}
         </ol>

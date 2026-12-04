@@ -1,8 +1,11 @@
-import { and, asc, desc, eq, gt, inArray, isNull, lte, or, sql } from 'drizzle-orm';
+import { randomUUID } from 'node:crypto';
+import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, lte, or, sql } from 'drizzle-orm';
 import {
   formatJMD,
+  messagePreview,
   PRICE_PERIOD_LABELS,
   type ChatMessage,
+  type ChatPhoto,
   type ConversationSummary,
   type ConversationThread,
 } from '@rentsource/shared';
@@ -17,9 +20,11 @@ import {
   users,
   type Conversation,
   type Listing,
+  type Message,
   type User,
   wantedPosts,
 } from '../../db/schema/index.js';
+import { processListingPhoto } from '../../lib/images.js';
 import { badRequest, conflict, notFound } from '../../lib/errors.js';
 import { kickOutbox, queueEmail } from '../../lib/email/outbox.js';
 import {
@@ -173,7 +178,11 @@ async function appendMessage(
   senderId: number,
   body: string,
   now: Date,
-  extra: { kind?: 'text' | 'request'; enquiryId?: number } = {},
+  extra: {
+    kind?: 'text' | 'request' | 'photo';
+    enquiryId?: number;
+    photo?: { key: string; width: number; height: number };
+  } = {},
 ): Promise<number> {
   const [created] = await tx
     .insert(messages)
@@ -183,6 +192,9 @@ async function appendMessage(
       body,
       kind: extra.kind ?? 'text',
       enquiryId: extra.enquiryId ?? null,
+      photoKey: extra.photo?.key ?? null,
+      photoWidth: extra.photo?.width ?? null,
+      photoHeight: extra.photo?.height ?? null,
       createdAt: now,
     })
     .$returningId();
@@ -338,7 +350,7 @@ async function summaries(
       staff: staffChat ? { userId: viewerIsStaff ? r.conversation.renterId : null } : null,
       lastMessage: last
         ? {
-            body: last.body,
+            body: messagePreview(last.kind, last.body),
             mine: last.senderId === user.id,
             createdAt: last.createdAt.toISOString(),
           }
@@ -410,6 +422,7 @@ export async function getThread(
       r.message.kind === 'request' && r.startDate
         ? { startDate: r.startDate, endDate: r.endDate }
         : null,
+    photo: chatPhoto(r.message),
   }));
   const otherRead = role === 'owner' ? conversation.renterLastReadAt : conversation.ownerLastReadAt;
   return {
@@ -419,11 +432,8 @@ export async function getThread(
   };
 }
 
-export async function sendMessage(
-  user: User,
-  conversationId: number,
-  body: string,
-): Promise<ChatMessage> {
+/** The chat, if this person is in it and the other person can still receive messages. */
+async function conversationToSendIn(user: User, conversationId: number): Promise<Conversation> {
   const conversation = await ownConversation(user, conversationId);
   const otherId = conversation.ownerId === user.id ? conversation.renterId : conversation.ownerId;
   const [other] = await db
@@ -433,9 +443,19 @@ export async function sendMessage(
   if (!other || other.status !== 'active') {
     throw conflict('This person is no longer available on RentSource.', 'recipient_unavailable');
   }
-  const now = new Date();
-  const id = await db.transaction(async (tx) => {
-    const messageId = await appendMessage(tx, conversation, user.id, body, now);
+  return conversation;
+}
+
+/** Adds a message and, when the owner writes in a listing chat, counts it as their reply. */
+async function deliver(
+  user: User,
+  conversation: Conversation,
+  body: string,
+  now: Date,
+  extra: Parameters<typeof appendMessage>[5] = {},
+): Promise<number> {
+  return db.transaction(async (tx) => {
+    const messageId = await appendMessage(tx, conversation, user.id, body, now, extra);
     if (conversation.listingId && !conversation.isStaff && user.id === conversation.ownerId) {
       await markOwnerResponded(
         tx,
@@ -445,7 +465,93 @@ export async function sendMessage(
     }
     return messageId;
   });
-  return { id, kind: 'text', body, mine: true, createdAt: now.toISOString(), request: null };
+}
+
+export async function sendMessage(
+  user: User,
+  conversationId: number,
+  body: string,
+): Promise<ChatMessage> {
+  const conversation = await conversationToSendIn(user, conversationId);
+  const now = new Date();
+  const id = await deliver(user, conversation, body, now);
+  return {
+    id,
+    kind: 'text',
+    body,
+    mine: true,
+    createdAt: now.toISOString(),
+    request: null,
+    photo: null,
+  };
+}
+
+/** Photo files for a chat message: the full image and a small preview. */
+const chatPhotoKeys = (key: string) => ({ full: `${key}.webp`, thumb: `${key}-thumb.webp` });
+
+function chatPhoto(
+  m: Pick<Message, 'kind' | 'photoKey' | 'photoWidth' | 'photoHeight'>,
+): ChatPhoto | null {
+  if (m.kind !== 'photo' || !m.photoKey) return null;
+  const keys = chatPhotoKeys(m.photoKey);
+  return {
+    url: storage.publicUrl(keys.full),
+    thumbUrl: storage.publicUrl(keys.thumb),
+    width: m.photoWidth ?? 0,
+    height: m.photoHeight ?? 0,
+  };
+}
+
+/**
+ * A photo in a chat ("show me the scratch", handover photos). Re-encoded like listing photos,
+ * which also strips location data. Stored under a random name only the chat's members get.
+ */
+export async function sendPhoto(
+  user: User,
+  conversationId: number,
+  file: Buffer,
+  caption: string,
+): Promise<ChatMessage> {
+  const conversation = await conversationToSendIn(user, conversationId);
+  const processed = await processListingPhoto(file);
+  const key = `chat/${randomUUID()}`;
+  const keys = chatPhotoKeys(key);
+  await storage.put(keys.full, processed.full.data, 'image/webp');
+  await storage.put(keys.thumb, processed.thumb.data, 'image/webp');
+  const now = new Date();
+  const photo = { key, width: processed.full.width, height: processed.full.height };
+  const id = await deliver(user, conversation, caption, now, { kind: 'photo', photo });
+  return {
+    id,
+    kind: 'photo',
+    body: caption,
+    mine: true,
+    createdAt: now.toISOString(),
+    request: null,
+    photo: chatPhoto({
+      kind: 'photo',
+      photoKey: key,
+      photoWidth: photo.width,
+      photoHeight: photo.height,
+    }),
+  };
+}
+
+/** Deletes a person's chat photos (account deletion). */
+export async function deleteChatPhotosBy(userId: number): Promise<void> {
+  const rows = await db
+    .select({ key: messages.photoKey })
+    .from(messages)
+    .where(and(eq(messages.senderId, userId), isNotNull(messages.photoKey)));
+  for (const { key } of rows) {
+    const keys = chatPhotoKeys(key!);
+    await storage.delete(keys.full);
+    await storage.delete(keys.thumb);
+  }
+  await db
+    .update(messages)
+    .set({ photoKey: null })
+    .where(and(eq(messages.senderId, userId), isNotNull(messages.photoKey)));
 }
 
 export async function unreadCount(user: User): Promise<number> {
@@ -551,12 +657,12 @@ export async function emailUnreadMessages(): Promise<number> {
               ? staffMessageTemplate({
                   recipientName: recipient.fullName.split(' ')[0] ?? recipient.fullName,
                   count: unread.length,
-                  latest: latest.body,
+                  latest: messagePreview(latest.kind, latest.body),
                   url: `${env.APP_URL}/messages/${conversation.id}`,
                 })
               : staffReplyTemplate({
                   senderName: publicDisplayName(sender.fullName),
-                  latest: latest.body,
+                  latest: messagePreview(latest.kind, latest.body),
                   url: `${env.APP_URL}/messages/${conversation.id}`,
                 }),
           );
@@ -573,7 +679,7 @@ export async function emailUnreadMessages(): Promise<number> {
             listingTitle: subjectTitle,
             listing,
             count: unread.length,
-            latest: latest.body,
+            latest: messagePreview(latest.kind, latest.body),
             url: `${env.APP_URL}/messages/${conversation.id}`,
           }),
         );
