@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/Button';
 import { Checkbox, SelectField, TextAreaField } from '@/components/ui/fields';
 import { TextField } from '@/components/ui/TextField';
 import { useCategories, useParishes } from '@/features/catalog/hooks';
+import { CategoryPicker } from './CategoryPicker';
 import { ApiError } from '@/lib/api';
 import { FieldError } from '@/components/ui/FieldError';
 import { AmountField } from '@/components/ui/SpecialFields';
@@ -156,6 +157,7 @@ export function ListingForm({
   const [formError, setFormError] = useState<string | null>(null);
   const {
     register,
+    control,
     handleSubmit,
     setError,
     watch,
@@ -203,28 +205,20 @@ export function ListingForm({
           error={errors.title?.message}
           {...register('title')}
         />
-        <SelectField
-          label="Category"
-          error={errors.categoryId?.message}
-          {...register('categoryId')}
-        >
-          <option value="">Choose a category</option>
-          {categories?.map((category) =>
-            category.children.length ? (
-              <optgroup key={category.id} label={category.name}>
-                {category.children.map((sub) => (
-                  <option key={sub.id} value={sub.id}>
-                    {sub.name}
-                  </option>
-                ))}
-              </optgroup>
-            ) : (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ),
+        <Controller
+          control={control}
+          name="categoryId"
+          render={({ field }) => (
+            <CategoryPicker
+              categories={categories}
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              title={watch('title') ?? ''}
+              error={errors.categoryId?.message}
+            />
           )}
-        </SelectField>
+        />
         <TextAreaField
           label="Description"
           rows={6}

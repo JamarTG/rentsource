@@ -23,3 +23,4 @@ export * from './schemas/reports.js';
 export * from './schemas/wanted.js';
 export * from './schemas/verification.js';
 export * from './seo.js';
+export * from './category-search.js';
