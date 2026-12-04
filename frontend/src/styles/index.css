@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* The plain-HTML page copies the server writes for search engines use these classes too. */
+@source '../../../backend/src/modules/seo';
+
 /* Dark mode follows a `dark` class on <html> (set by the theme script in index.html). */
 @custom-variant dark (&:where(.dark, .dark *));
 

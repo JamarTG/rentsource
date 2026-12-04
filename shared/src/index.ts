@@ -22,3 +22,4 @@ export * from './constants/reports.js';
 export * from './schemas/reports.js';
 export * from './schemas/wanted.js';
 export * from './schemas/verification.js';
+export * from './seo.js';

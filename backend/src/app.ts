@@ -24,14 +24,18 @@ import { reportsRouter } from './modules/reports/reports.routes.js';
 import { wantedRouter } from './modules/wanted/wanted.routes.js';
 import { savedSearchesRouter } from './modules/saved-searches/saved-searches.routes.js';
 import { favouritesRouter } from './modules/favourites/favourites.routes.js';
+import { seoRouter } from './modules/seo/seo.routes.js';
 
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', env.TRUST_PROXY);
 
-  app.use(helmet());
   app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => req.url === '/api/health' } }));
+  // Website pages (with their search-engine <head>), robots.txt and the sitemap. Before helmet:
+  // its strict API security policy would block the website's own scripts and Google sign-in.
+  app.use(seoRouter);
+  app.use(helmet());
 
   const api = Router();
   api.use('/health', healthRouter);
@@ -44,6 +48,9 @@ export function createApp() {
   api.use((_req, res, next) => {
     // API responses are per-user unless a route says otherwise.
     res.set('Cache-Control', 'no-store');
+    // Raw data, not pages: keep it out of search results (crawlers may still fetch it to
+    // render pages, which is why robots.txt doesn't block /api).
+    res.set('X-Robots-Tag', 'noindex');
     next();
   });
 

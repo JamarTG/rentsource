@@ -47,6 +47,8 @@ COPY --from=build /app/shared/package.json shared/
 COPY --from=build /app/shared/dist shared/dist
 COPY --from=build /app/backend/package.json backend/
 COPY --from=build /app/backend/dist backend/dist
+# The built page template: the API fills in each page's title, description and content for search engines.
+COPY --from=build /app/frontend/dist/index.html frontend/dist/index.html
 RUN mkdir -p /data/uploads && chown node:node /data/uploads
 USER node
 WORKDIR /app/backend

@@ -20,17 +20,40 @@
 		reverse_proxy api:4000
 	}
 
-	# Everything else is the website. Built assets have hashed names, so they can be cached
-	# forever; other files (index.html, icons) are re-checked so updates show up straight away.
+	# Everything else is the website.
 	handle {
 		root * /srv
-		@assets path /assets/*
-		header @assets Cache-Control "public, max-age=31536000, immutable"
-		@other not path /assets/*
-		header @other Cache-Control "no-cache"
-		# Any page address (e.g. /listings/generator-123) gets index.html, so the app can show it.
-		try_files {path} /index.html
-		file_server
+
+		# Real files of the built site (scripts, styles, icons). Built assets have hashed names,
+		# so they can be cached forever; other files are re-checked so updates show up at once.
+		@file {
+			file
+			not path / /index.html
+		}
+		handle @file {
+			@assets path /assets/*
+			header @assets Cache-Control "public, max-age=31536000, immutable"
+			@other not path /assets/*
+			header @other Cache-Control "no-cache"
+			file_server
+		}
+
+		# Page addresses (/, /listings/..., /rent/...), robots.txt and sitemap.xml come from the
+		# API: it sends the same app, plus each page's title, description, link preview and
+		# readable content, so Google and WhatsApp see the real page straight away.
+		reverse_proxy api:4000
+	}
+
+	# If the API can't be reached, pages still load as the plain app (search engines are told
+	# to come back later by the error status).
+	handle_errors 502 503 504 {
+		@page not path /api/* /uploads/*
+		handle @page {
+			root * /srv
+			rewrite * /index.html
+			header Cache-Control "no-cache"
+			file_server
+		}
 	}
 }
 

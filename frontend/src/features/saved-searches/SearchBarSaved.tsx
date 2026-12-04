@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { searchHref } from '@/features/listings/useSearchFilters';
 import { BellIcon, BookmarkIcon, XIcon } from '@/components/ui/icons';
 import { useCurrentUser } from '@/features/auth/hooks';
 import {
@@ -50,7 +51,7 @@ export function SavedSearchesMenu({ onPick }: { onPick: () => void }) {
         {saved.data.map((s) => (
           <li key={s.id} className="flex items-center gap-1 px-2 hover:bg-surface">
             <Link
-              to={`/?${new URLSearchParams(s.query)}`}
+              to={searchHref(s.query)}
               onMouseDown={(e) => e.preventDefault()}
               onClick={onPick}
               className="min-w-0 flex-1 truncate px-3 py-2 text-sm"

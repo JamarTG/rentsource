@@ -6,8 +6,11 @@ import {
   PRICE_PERIOD_LABELS,
   formatDate,
   formatJMD,
+  listingPageTitle,
+  searchPath,
   type ListingDetail,
 } from '@rentsource/shared';
+import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
@@ -31,6 +34,7 @@ export function ListingPage() {
   const { slug = '' } = useParams();
   const { data, isPending, error } = useListing(slug);
   const isAdmin = useIsAdmin();
+  useDocumentTitle(data ? listingPageTitle(data.listing) : null);
 
   if (isPending) return <PageSpinner />;
   if (error) {
@@ -69,14 +73,21 @@ export function ListingPage() {
           <>
             {' '}
             <span aria-hidden="true">/</span>{' '}
-            <Link to={`/?category=${listing.category.parent.slug}`} className="hover:underline">
+            <Link to={searchPath(listing.category.parent.slug)} className="hover:underline">
               {listing.category.parent.name}
             </Link>
           </>
         )}{' '}
         <span aria-hidden="true">/</span>{' '}
-        <Link to={`/?category=${listing.category.slug}`} className="hover:underline">
+        <Link to={searchPath(listing.category.slug)} className="hover:underline">
           {listing.category.name}
+        </Link>{' '}
+        <span aria-hidden="true">/</span>{' '}
+        <Link
+          to={searchPath(listing.category.slug, listing.parish.slug)}
+          className="hover:underline"
+        >
+          {listing.parish.name}
         </Link>
       </nav>
 

@@ -42,6 +42,10 @@ export const router = createBrowserRouter([
     element: <RootLayout />,
     children: [
       { index: true, element: <HomePage />, handle: { fullHeight: true } },
+      // Category / parish landing pages (the ones Google lists): same browse page, filters in the path.
+      { path: 'rent/in/:parish', element: <HomePage />, handle: { fullHeight: true } },
+      { path: 'rent/:category', element: <HomePage />, handle: { fullHeight: true } },
+      { path: 'rent/:category/:parish', element: <HomePage />, handle: { fullHeight: true } },
       { path: 'listings/:slug', element: <ListingPage /> },
       { path: 'wanted', element: <WantedPage /> },
       { path: 'terms', element: <TermsPage /> },
