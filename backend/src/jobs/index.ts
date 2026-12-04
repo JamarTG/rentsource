@@ -7,7 +7,7 @@ import {
   reopenListingsOnReturnDate,
 } from '../modules/listings/listings.jobs.js';
 import { deleteExpiredSessions } from '../modules/auth/session.service.js';
-import { emailUnreadMessages } from '../modules/messages/messages.service.js';
+import { emailUnreadMessages, purgeDeletedMessages } from '../modules/messages/messages.service.js';
 import { sendSavedSearchAlerts } from '../modules/saved-searches/saved-searches.service.js';
 import { syncAllListings, syncRecentListings } from '../modules/listings/search-engine.js';
 import { sendWantedDigests } from '../modules/wanted/wanted.service.js';
@@ -39,6 +39,7 @@ const jobs: JobDefinition[] = [
   },
   { name: 'email-unread-messages', schedule: '* * * * *', run: emailUnreadMessages },
   { name: 'saved-search-alerts', schedule: '*/30 * * * *', run: sendSavedSearchAlerts },
+  { name: 'purge-deleted-messages', schedule: '27 3 * * *', run: purgeDeletedMessages },
   { name: 'cleanup-sessions', schedule: '17 3 * * *', run: deleteExpiredSessions },
   // Search index: catch up on recent edits every minute, rebuild fully every night.
   { name: 'search-index-sync', schedule: '* * * * *', run: () => syncRecentListings() },

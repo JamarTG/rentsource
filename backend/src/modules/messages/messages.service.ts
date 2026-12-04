@@ -4,6 +4,7 @@ import {
   formatJMD,
   messagePreview,
   PRICE_PERIOD_LABELS,
+  UNSEND_WINDOW_MS,
   type ChatMessage,
   type ChatPhoto,
   type ConversationSummary,
@@ -260,6 +261,7 @@ function unreadFor(userId: number) {
     SELECT COUNT(*) FROM ${messages} m
     WHERE m.conversation_id = ${conversations.id}
       AND m.sender_id <> ${userId}
+      AND m.deleted_at IS NULL
       AND m.created_at > COALESCE(
         CASE WHEN ${conversations.ownerId} = ${userId} THEN ${conversations.ownerLastReadAt} ELSE ${conversations.renterLastReadAt} END,
         '1970-01-01')
@@ -350,7 +352,7 @@ async function summaries(
       staff: staffChat ? { userId: viewerIsStaff ? r.conversation.renterId : null } : null,
       lastMessage: last
         ? {
-            body: messagePreview(last.kind, last.body),
+            body: messagePreview(last.kind, last.body, last.deletedAt !== null),
             mine: last.senderId === user.id,
             createdAt: last.createdAt.toISOString(),
           }
@@ -412,18 +414,22 @@ export async function getThread(
   }
 
   const [summary] = await summaries(user, eq(conversations.id, conversation.id));
-  const chat: ChatMessage[] = rows.reverse().map((r) => ({
-    id: r.message.id,
-    kind: r.message.kind,
-    body: r.message.body,
-    mine: r.message.senderId === user.id,
-    createdAt: r.message.createdAt.toISOString(),
-    request:
-      r.message.kind === 'request' && r.startDate
-        ? { startDate: r.startDate, endDate: r.endDate }
-        : null,
-    photo: chatPhoto(r.message),
-  }));
+  const chat: ChatMessage[] = rows.reverse().map((r) => {
+    const deleted = r.message.deletedAt !== null;
+    return {
+      id: r.message.id,
+      kind: r.message.kind,
+      body: deleted ? '' : r.message.body,
+      mine: r.message.senderId === user.id,
+      createdAt: r.message.createdAt.toISOString(),
+      request:
+        r.message.kind === 'request' && r.startDate
+          ? { startDate: r.startDate, endDate: r.endDate }
+          : null,
+      photo: deleted ? null : chatPhoto(r.message),
+      deleted,
+    };
+  });
   const otherRead = role === 'owner' ? conversation.renterLastReadAt : conversation.ownerLastReadAt;
   return {
     conversation: { ...summary!, unread: 0 },
@@ -483,6 +489,7 @@ export async function sendMessage(
     createdAt: now.toISOString(),
     request: null,
     photo: null,
+    deleted: false,
   };
 }
 
@@ -534,7 +541,53 @@ export async function sendPhoto(
       photoWidth: photo.width,
       photoHeight: photo.height,
     }),
+    deleted: false,
   };
+}
+
+/**
+ * Unsend: the sender hides their own text or photo within 15 minutes. The other person sees
+ * "Message deleted". The content is kept for 30 days so staff can still see it in a report.
+ */
+export async function deleteMessage(
+  user: User,
+  conversationId: number,
+  messageId: number,
+): Promise<void> {
+  const conversation = await ownConversation(user, conversationId);
+  const [message] = await db
+    .select()
+    .from(messages)
+    .where(and(eq(messages.id, messageId), eq(messages.conversationId, conversation.id)));
+  if (!message || message.senderId !== user.id) throw notFound('Message not found.');
+  if (message.deletedAt) return;
+  if (message.kind === 'request') {
+    throw badRequest('Rental requests can’t be unsent. Cancel the request instead.', 'request');
+  }
+  if (Date.now() - message.createdAt.getTime() > UNSEND_WINDOW_MS) {
+    throw badRequest('Messages can only be unsent within 15 minutes.', 'unsend_window');
+  }
+  await db.update(messages).set({ deletedAt: new Date() }).where(eq(messages.id, message.id));
+}
+
+const KEEP_DELETED_MS = 30 * 24 * 60 * 60 * 1000;
+
+/** Wipes the text and photo of messages unsent more than 30 days ago. */
+export async function purgeDeletedMessages(): Promise<number> {
+  const cutoff = new Date(Date.now() - KEEP_DELETED_MS);
+  const old = and(
+    lte(messages.deletedAt, cutoff),
+    or(isNotNull(messages.photoKey), sql`${messages.body} <> ''`),
+  );
+  const rows = await db.select({ key: messages.photoKey }).from(messages).where(old);
+  for (const { key } of rows) {
+    if (!key) continue;
+    const keys = chatPhotoKeys(key);
+    await storage.delete(keys.full);
+    await storage.delete(keys.thumb);
+  }
+  if (rows.length) await db.update(messages).set({ body: '', photoKey: null }).where(old);
+  return rows.length;
 }
 
 /** Deletes a person's chat photos (account deletion). */
@@ -591,7 +644,9 @@ export async function emailUnreadMessages(): Promise<number> {
       recipientId === conversation.ownerId
         ? conversation.ownerLastReadAt
         : conversation.renterLastReadAt;
-    const unread = rows.filter((r) => !readAt || r.message.createdAt > readAt);
+    const unread = rows.filter(
+      (r) => !r.message.deletedAt && (!readAt || r.message.createdAt > readAt),
+    );
     const ids = rows.map((r) => r.message.id);
 
     try {

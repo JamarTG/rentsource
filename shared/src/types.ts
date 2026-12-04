@@ -440,6 +440,8 @@ export interface ChatMessage {
   createdAt: string;
   request: { startDate: string; endDate: string | null } | null;
   photo: ChatPhoto | null;
+  /** The sender unsent it: body is empty and photo null. */
+  deleted: boolean;
 }
 
 export type MessageKind = 'text' | 'request' | 'photo';
@@ -528,6 +530,8 @@ export interface ReportedMessage {
   /** For photo messages: the photo, so staff can see what was sent. */
   photoUrl?: string | null;
   createdAt: string;
+  /** The sender unsent it before the report; staff still see what it said. */
+  deleted?: boolean;
 }
 
 /** A reported conversation, as staff review it. */
