@@ -31,6 +31,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { ReportConversation } from '@/features/reports/ReportConversation';
 import { priceParts } from '@/features/listings/format';
 import { chatSubject } from './subject';
+import { ApiError } from '@/lib/api';
 import { useSendMessage, useThread } from './hooks';
 import { dayLabel, sameDay, timeOfDay } from './time';
 
@@ -50,7 +51,7 @@ const QUICK_REPLIES = {
 };
 
 export function ChatThread({ id, onBack }: { id: number; onBack?: () => void }) {
-  const { data, isPending, isError } = useThread(id);
+  const { data, isPending, isError, error } = useThread(id);
 
   if (isPending) {
     return (
@@ -62,7 +63,11 @@ export function ChatThread({ id, onBack }: { id: number; onBack?: () => void }) 
   if (isError || !data) {
     return (
       <div className="p-6">
-        <Alert tone="error">This conversation couldn't be loaded.</Alert>
+        <Alert tone="error">
+          {error instanceof ApiError && error.status === 404
+            ? "This chat isn't available. It may belong to another account, or it was deleted."
+            : "This conversation couldn't be loaded."}
+        </Alert>
       </div>
     );
   }

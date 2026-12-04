@@ -45,7 +45,8 @@ export function useThread(id: number | null) {
       void queryClient.invalidateQueries({ queryKey: messageKeys.unread });
       return thread;
     },
-    refetchInterval: 3_000,
+    // Stop asking once it fails (e.g. a chat this account isn't part of), instead of every 3s.
+    refetchInterval: (query) => (query.state.status === 'error' ? false : 3_000),
   });
 }
 
