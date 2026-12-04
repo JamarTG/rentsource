@@ -1,17 +1,11 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import type {
-  ListingContact,
-  ListingDetail,
-  ListingSearchResults,
-  ListingSummary,
-} from '@rentsource/shared';
+import type { ListingDetail, ListingSearchResults, ListingSummary } from '@rentsource/shared';
 import { api } from '@/lib/api';
 
 export const listingKeys = {
   all: ['listings'] as const,
   search: (query: string) => ['listings', 'search', query] as const,
   detail: (slug: string) => ['listings', 'detail', slug] as const,
-  contact: (slug: string) => ['listings', 'contact', slug] as const,
   similar: (slug: string) => ['listings', 'similar', slug] as const,
 };
 
@@ -42,16 +36,5 @@ export function useSimilarToGone(slug: string, enabled: boolean) {
       (await api.get<{ items: ListingSummary[] }>(`/listings/${encodeURIComponent(slug)}/similar`))
         .items,
     enabled,
-  });
-}
-
-export function useListingContact(slug: string, enabled: boolean) {
-  return useQuery({
-    queryKey: listingKeys.contact(slug),
-    queryFn: async () =>
-      (await api.get<{ contact: ListingContact }>(`/listings/${encodeURIComponent(slug)}/contact`))
-        .contact,
-    enabled,
-    staleTime: 10 * 60 * 1000,
   });
 }

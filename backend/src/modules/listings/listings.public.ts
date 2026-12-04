@@ -38,7 +38,6 @@ import {
   type User,
 } from '../../db/schema/index.js';
 import { categoryGroupIds, categoryIdsForSlug } from '../catalog/catalog.service.js';
-import { availableContactMethods, getContactSettings } from './contact.service.js';
 import { photosByListing } from './photos.queries.js';
 import {
   activePromotionType,
@@ -442,7 +441,6 @@ export async function getListingDetail(
       conditions: listing.conditions,
       availabilityUpdatedAt: listing.availabilityUpdatedAt.toISOString(),
       photos: photos.map(toPhoto),
-      contactMethods: availableContactMethods(await getContactSettings(owner.id)),
       owner: {
         displayName: publicDisplayName(owner.fullName),
         memberSince: owner.createdAt.toISOString(),

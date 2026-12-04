@@ -1,11 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type {
-  ContactSettings,
-  AvailabilityStatus,
-  ContactSettingsInput,
-  ListingInput,
-  OwnerListing,
-} from '@rentsource/shared';
+import type { AvailabilityStatus, ListingInput, OwnerListing } from '@rentsource/shared';
 import { api } from '@/lib/api';
 import { listingKeys } from '@/features/listings/hooks';
 
@@ -97,25 +91,6 @@ export function useDeleteListing() {
   return useMutation({
     mutationFn: (id: number) => api.delete(`/my/listings/${id}`),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: myListingKeys.all }),
-  });
-}
-
-export function useContactSettings() {
-  return useQuery({
-    queryKey: ['account', 'contact'],
-    queryFn: async () => (await api.get<{ contact: ContactSettings }>('/account/contact')).contact,
-  });
-}
-
-export function useSaveContactSettings() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (input: ContactSettingsInput) =>
-      api.put<{ contact: ContactSettings }>('/account/contact', input),
-    onSuccess: ({ contact }) => {
-      queryClient.setQueryData(['account', 'contact'], contact);
-      void queryClient.invalidateQueries({ queryKey: ['listings', 'contact'] });
-    },
   });
 }
 

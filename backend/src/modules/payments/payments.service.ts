@@ -17,7 +17,6 @@ import {
   listings,
   orderItems,
   orders,
-  ownerContactSettings,
   parishes,
   paymentEvents,
   payments,
@@ -128,13 +127,10 @@ export async function createCheckout(
     return { orderId: order!.id, paymentId: payment!.id };
   });
 
-  const [[parish], [contact]] = await Promise.all([
-    db.select({ slug: parishes.slug }).from(parishes).where(eq(parishes.id, listing.parishId)),
-    db
-      .select({ phoneNumber: ownerContactSettings.phoneNumber })
-      .from(ownerContactSettings)
-      .where(eq(ownerContactSettings.userId, owner.id)),
-  ]);
+  const [parish] = await db
+    .select({ slug: parishes.slug })
+    .from(parishes)
+    .where(eq(parishes.id, listing.parishId));
 
   try {
     const { checkoutUrl } = await provider.createCheckout({
@@ -145,7 +141,7 @@ export async function createCheckout(
       customerEmail: owner.email,
       customer: {
         fullName: owner.fullName,
-        phone: owner.phone ?? contact?.phoneNumber ?? null,
+        phone: owner.phone ?? owner.phone ?? null,
         parishSlug: parish?.slug ?? null,
       },
       returnUrl: `${env.APP_URL}/checkout/orders/${orderId}`,

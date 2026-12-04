@@ -6,7 +6,6 @@ export * from './schemas/account.js';
 export * from './types.js';
 export * from './constants/listings.js';
 export * from './schemas/listings.js';
-export * from './schemas/contact.js';
 export * from './dates.js';
 export * from './constants/enquiries.js';
 export * from './schemas/enquiries.js';

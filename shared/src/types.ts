@@ -149,8 +149,6 @@ export interface ListingDetail extends ListingSummary {
   availabilityUpdatedAt: string;
   photos: ListingPhoto[];
   owner: PublicOwner;
-  /** Which ways the owner can be contacted. The details themselves need a signed-in user. */
-  contactMethods: ContactMethod[];
   /** True when the viewer is the owner or an admin previewing a listing that isn't public. */
   isPreview: boolean;
   /** True when the signed-in viewer owns this listing. */
@@ -223,29 +221,6 @@ export interface ListingSearchResults extends Paginated<ListingSummary> {
   categoryCounts: Record<string, number>;
   /** Featured listings matching the same filters (first page only). */
   featured: ListingSummary[];
-}
-
-// ---------------------------------------------------------------- Contact
-
-export type ContactMethod = 'whatsapp' | 'phone' | 'email';
-
-export interface ContactSettings {
-  showEmail: boolean;
-  phoneNumber: string | null;
-  showPhone: boolean;
-  whatsappNumber: string | null;
-  showWhatsapp: boolean;
-}
-
-/** Contact details for a listing's owner. Only returned to signed-in users. */
-export interface ListingContact {
-  ownerName: string;
-  email: string | null;
-  phone: string | null;
-  /** The WhatsApp number as the owner entered it, for display. */
-  whatsappNumber: string | null;
-  /** wa.me link (digits only), or null if the owner doesn't share WhatsApp. */
-  whatsappUrl: string | null;
 }
 
 // ---------------------------------------------------------------- Enquiries

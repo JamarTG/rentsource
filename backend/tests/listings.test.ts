@@ -290,87 +290,20 @@ describe('public browsing', () => {
   });
 });
 
-describe('contact details', () => {
-  it('require login', async () => {
+describe('contact', () => {
+  it('is through messages only: listings never expose phone, email or WhatsApp', async () => {
     const { client: owner } = await registerVerifiedUser();
     const { client: admin } = await registerAdmin();
-    const { slug } = await createLiveListing(owner, admin);
-    const res = await client().get(`/api/listings/${slug}/contact`);
-    expect(res.status).toBe(401);
-  });
-
-  it('show only the methods the owner chose', async () => {
-    const { client: owner } = await registerVerifiedUser();
-    const { client: admin } = await registerAdmin();
-    const { client: renter } = await registerUser('renter@example.com', 'Renter Person');
+    await owner.patch('/api/account', { fullName: 'Test Owner', phone: '876-555-0199' });
     const { slug } = await createLiveListing(owner, admin);
 
-    const defaults = await renter.get(`/api/listings/${slug}/contact`);
-    expect(defaults.body.contact).toEqual({
-      ownerName: 'Test O.',
-      email: 'owner@example.com',
-      phone: null,
-      whatsappNumber: null,
-      whatsappUrl: null,
-    });
-
-    const saved = await owner.put('/api/account/contact', {
-      showEmail: false,
-      phoneNumber: '',
-      showPhone: false,
-      whatsappNumber: '876-555-1234',
-      showWhatsapp: true,
-    });
-    expect(saved.status).toBe(200);
-
-    const updated = await renter.get(`/api/listings/${slug}/contact`);
-    expect(updated.body.contact).toEqual({
-      ownerName: 'Test O.',
-      email: null,
-      phone: null,
-      whatsappNumber: '876-555-1234',
-      whatsappUrl: 'https://wa.me/18765551234',
-    });
-  });
-
-  it('tells everyone which methods exist, but never the details themselves', async () => {
-    const { client: owner } = await registerVerifiedUser();
-    const { client: admin } = await registerAdmin();
-    const { slug } = await createLiveListing(owner, admin);
-    await owner.put('/api/account/contact', {
-      showEmail: true,
-      phoneNumber: '876-555-0101',
-      showPhone: true,
-      whatsappNumber: '876-555-0102',
-      showWhatsapp: true,
-    });
-
-    const res = await client().get(`/api/listings/${slug}`);
-    expect(res.body.listing.contactMethods).toEqual(['whatsapp', 'phone', 'email']);
-    const body = JSON.stringify(res.body);
-    expect(body).not.toContain('555-0101');
-    expect(body).not.toContain('555-0102');
+    const res = await registerVerifiedUser('renter@example.com', 'Renter');
+    const page = await res.client.get(`/api/listings/${slug}`);
+    const body = JSON.stringify(page.body);
+    expect(body).not.toContain('876-555-0199');
     expect(body).not.toContain('owner@example.com');
-  });
-
-  it('offers email only until the owner adds other methods', async () => {
-    const { client: owner } = await registerVerifiedUser();
-    const { client: admin } = await registerAdmin();
-    const { slug } = await createLiveListing(owner, admin);
-    const res = await client().get(`/api/listings/${slug}`);
-    expect(res.body.listing.contactMethods).toEqual(['email']);
-  });
-
-  it('owners must keep at least one contact method', async () => {
-    const { client: owner } = await registerVerifiedUser();
-    const res = await owner.put('/api/account/contact', {
-      showEmail: false,
-      phoneNumber: null,
-      showPhone: false,
-      whatsappNumber: null,
-      showWhatsapp: false,
-    });
-    expect(res.status).toBe(400);
+    expect(page.body.listing.contactMethods).toBeUndefined();
+    expect((await res.client.get(`/api/listings/${slug}/contact`)).status).toBe(404);
   });
 });
 

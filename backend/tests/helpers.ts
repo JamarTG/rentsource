@@ -36,7 +36,6 @@ const TABLES = [
   'moderation_actions',
   'listing_photos',
   'listings',
-  'owner_contact_settings',
   'email_outbox',
   'auth_tokens',
   'sessions',

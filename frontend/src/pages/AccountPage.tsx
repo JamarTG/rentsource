@@ -20,7 +20,6 @@ import {
   useForgotPassword,
   useUpdateProfile,
 } from '@/features/auth/hooks';
-import { ContactSettingsCard } from '@/features/my-listings/ContactSettingsForm';
 import { applyServerErrors } from '@/lib/forms';
 import { Link, useNavigate } from 'react-router';
 import { Container } from '@/components/ui/Container';
@@ -38,7 +37,6 @@ export function AccountPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <ProfileForm user={user} />
         <PasswordForm />
-        {user.role !== 'admin' && <ContactSettingsCard className="lg:col-span-2" />}
         {user.role !== 'admin' && <VerificationCard className="lg:col-span-2" />}
         {user.role !== 'admin' && <YourDataCard />}
       </div>
@@ -86,7 +84,7 @@ function ProfileForm({ user }: { user: CurrentUser }) {
         />
         <PhoneField
           label="Phone (optional)"
-          hint="Only used to contact you about your account. It's never shown publicly unless you choose to."
+          hint="Private: never shown on your listings. Renters reach you through messages; share it in a chat if you want to."
           error={errors.phone?.message}
           {...register('phone')}
         />

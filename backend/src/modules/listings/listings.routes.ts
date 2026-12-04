@@ -1,12 +1,7 @@
 import { Router } from 'express';
-import { eq } from 'drizzle-orm';
 import { listingSearchSchema } from '@rentsource/shared';
-import { db } from '../../db/client.js';
-import { users } from '../../db/schema/index.js';
-import { HttpError, notFound, unauthorized } from '../../lib/errors.js';
+import { HttpError, notFound } from '../../lib/errors.js';
 import { parseInput, routeSlug } from '../../lib/validation.js';
-import { contactLimiter } from '../../middleware/rateLimit.js';
-import { getListingContact } from './contact.service.js';
 import {
   findFormerListing,
   getListingDetail,
@@ -15,7 +10,7 @@ import {
   similarListings,
 } from './listings.public.js';
 
-/** Public listing pages and search. No login needed, except for owner contact details. */
+/** Public listing pages and search. No login needed. Owners are reached through messages only. */
 export const listingsRouter = Router();
 
 listingsRouter.get('/', async (req, res) => {
@@ -44,22 +39,4 @@ listingsRouter.get('/:slug', async (req, res) => {
 listingsRouter.get('/:slug/similar', async (req, res) => {
   const former = await findFormerListing(routeSlug(req.params.slug));
   res.json({ items: former ? await similarListings(former, 8) : [] });
-});
-
-/**
- * Owner contact details, deliberately kept out of the public listing response so they
- * can't be scraped by anonymous visitors. Signed-in users only, and rate limited.
- */
-listingsRouter.get('/:slug/contact', contactLimiter, async (req, res) => {
-  if (!req.user) throw unauthorized('Sign in to see contact details.');
-  const result = await getListingDetail(routeSlug(req.params.slug), req.user);
-  if (!result) throw notFound('This listing is not available.');
-
-  const [owner] = await db
-    .select({ id: users.id, fullName: users.fullName, email: users.email })
-    .from(users)
-    .where(eq(users.id, result.listing.ownerId))
-    .limit(1);
-  if (!owner) throw notFound('This listing is not available.');
-  res.json({ contact: await getListingContact(owner) });
 });

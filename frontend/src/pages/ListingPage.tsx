@@ -17,7 +17,6 @@ import { ButtonLink } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { CheckCircleIcon } from '@/components/ui/icons';
 import { PageSpinner } from '@/components/ui/Spinner';
-import { ContactPanel } from '@/features/listings/ContactPanel';
 import { OwnerResponse } from '@/features/listings/OwnerResponse';
 import { useCurrentUser, useIsAdmin } from '@/features/auth/hooks';
 import { AdminListingPanel } from '@/features/admin/AdminListingPanel';
@@ -152,13 +151,6 @@ export function ListingPage() {
                 {!listing.viewerIsOwner && !listing.isPreview && (
                   <MessageOwner slug={listing.slug} ownerName={listing.owner.displayName} />
                 )}
-                <div className="mt-5 border-t border-line pt-5">
-                  <ContactPanel
-                    slug={listing.slug}
-                    title={listing.title}
-                    methods={listing.contactMethods}
-                  />
-                </div>
               </>
             )}
           </div>
