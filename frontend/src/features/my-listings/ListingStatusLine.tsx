@@ -18,7 +18,7 @@ function describe(listing: OwnerListing): {
     case 'draft':
       return {
         word: 'Draft',
-        detail: listing.photos.length ? 'ready to submit for review' : 'add photos, then submit',
+        detail: listing.photos.length ? 'ready to post' : 'add photos, then submit',
         tone: 'plain',
       };
     case 'pending_review':

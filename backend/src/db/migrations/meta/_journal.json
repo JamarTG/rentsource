@@ -197,6 +197,20 @@
       "when": 1796305756562,
       "tag": "0027_search_alert_daily",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "5",
+      "when": 1796352618473,
+      "tag": "0028_auto_moderation",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "5",
+      "when": 1796355506759,
+      "tag": "0029_google_sign_in",
+      "breakpoints": true
     }
   ]
 }

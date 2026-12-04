@@ -1,10 +1,18 @@
-import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
-import { listingInputSchema, type ListingStatus, type OwnerListing } from '@rentsource/shared';
+import { and, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
+import {
+  listingInputSchema,
+  type AutoFlag,
+  type ListingStatus,
+  type OwnerListing,
+} from '@rentsource/shared';
 import type { z } from 'zod';
 import { env } from '../../config/env.js';
 import { db, isDuplicateKeyError } from '../../db/client.js';
-import { listingPhotos, listings, type Listing, type User } from '../../db/schema/index.js';
-import { badRequest, conflict, notFound, validationError } from '../../lib/errors.js';
+import { listingPhotos, listings, users, type Listing, type User } from '../../db/schema/index.js';
+import { HttpError, badRequest, conflict, notFound, validationError } from '../../lib/errors.js';
+import { kickOutbox, queueEmail } from '../../lib/email/outbox.js';
+import { listingFlaggedTemplate } from '../../lib/email/templates/listings.js';
+import { checkListing, type CheckResult } from '../moderation/auto-check.js';
 import { logger } from '../../lib/logger.js';
 import { uniqueSlug } from '../../lib/slug.js';
 import { storage } from '../../lib/storage.js';
@@ -28,6 +36,8 @@ const EDITABLE: ListingStatus[] = [
   'expired',
   'rejected',
 ];
+/** Statuses that have been approved; editing one re-runs the automatic check. */
+const APPROVED: ListingStatus[] = ['active', 'paused', 'expired'];
 /** Listings that never went live can be deleted outright; others keep their history. */
 const DELETABLE: ListingStatus[] = ['draft', 'pending_review', 'rejected'];
 
@@ -69,7 +79,13 @@ export async function listOwnerListings(ownerId: number): Promise<OwnerListing[]
   return rows.map((row) => toOwnerListing(row, photos.get(row.id) ?? [], promotions.get(row.id)));
 }
 
-export async function createListing(owner: User, data: ListingData): Promise<Listing> {
+export async function createListing(
+  owner: User,
+  data: ListingData,
+  sendToReview = false,
+): Promise<Listing> {
+  // Checked on creation too (e.g. "Save as draft"), so problems show before anything is saved.
+  stopUnlessSentToReview(checkListing(data), sendToReview);
   await assertReferences(data);
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
@@ -91,6 +107,7 @@ export async function updateListing(
   owner: User,
   listingId: number,
   data: ListingData,
+  sendToReview = false,
 ): Promise<Listing> {
   const listing = await getOwnedListing(owner.id, listingId);
   if (!EDITABLE.includes(listing.status)) {
@@ -102,11 +119,25 @@ export async function updateListing(
   await assertReferences(data);
 
   const availabilityChanged = data.availabilityStatus !== listing.availabilityStatus;
+  // Re-check what the public sees. Otherwise someone could get a clean listing live, then edit
+  // the words in. A flagged edit takes an approved listing back to staff review.
+  // Every save is checked, drafts included, so problems show while editing, not only on posting.
+  const result = await runCheck({ ...listing, ...data });
+  const flags = result.flags;
+  // Changes only save if they're clean, or the owner chose to send them to staff anyway.
+  if (listing.status !== 'pending_review') stopUnlessSentToReview(result, sendToReview);
+  const backToReview = APPROVED.includes(listing.status) && flags.length > 0;
   await db
     .update(listings)
-    .set({ ...data, ...(availabilityChanged ? { availabilityUpdatedAt: new Date() } : {}) })
+    .set({
+      ...data,
+      ...(availabilityChanged ? { availabilityUpdatedAt: new Date() } : {}),
+      autoFlags: flags.length ? flags : null,
+      ...(backToReview ? { status: 'pending_review' as const, submittedAt: new Date() } : {}),
+    })
     .where(and(eq(listings.id, listing.id), inArray(listings.status, EDITABLE)));
   await indexListings([listing.id]);
+  if (backToReview) await notifyStaffOfFlaggedListing({ ...listing, ...data }, flags);
   return getOwnedListing(owner.id, listingId);
 }
 
@@ -154,22 +185,103 @@ async function transition(
   return result.affectedRows === 1;
 }
 
-export async function submitForReview(owner: User, listingId: number): Promise<Listing> {
+/** The automatic check, plus "the same owner already has a listing with this title". */
+async function runCheck(listing: Listing): Promise<CheckResult> {
+  const result = checkListing(listing);
+  const [duplicate] = await db
+    .select({ id: listings.id })
+    .from(listings)
+    .where(
+      and(
+        eq(listings.ownerId, listing.ownerId),
+        ne(listings.id, listing.id),
+        sql`lower(${listings.title}) = ${listing.title.trim().toLowerCase()}`,
+        inArray(listings.status, ['pending_review', 'active', 'paused']),
+      ),
+    )
+    .limit(1);
+  if (duplicate) {
+    result.flags.push({
+      kind: 'duplicate',
+      label: 'Same title as another of their listings',
+      words: [],
+    });
+    (result.fieldErrors.title ??= []).push('You already have a listing with this title.');
+  }
+  return result;
+}
+
+/**
+ * Stops the save and shows the owner what looks off, under each field, unless they chose to
+ * send it to staff anyway.
+ */
+function stopUnlessSentToReview(result: CheckResult, sendToReview: boolean) {
+  if (result.flags.length === 0 || sendToReview) return;
+  throw new HttpError(
+    422,
+    'auto_flagged',
+    'Fix the marked fields, or send it to us to check.',
+    result.fieldErrors,
+  );
+}
+
+/** Emails every active admin that a listing is waiting because the check flagged it. */
+async function notifyStaffOfFlaggedListing(listing: Listing, flags: AutoFlag[]): Promise<void> {
+  const staff = await db
+    .select({ email: users.email })
+    .from(users)
+    .where(and(eq(users.role, 'admin'), eq(users.status, 'active')));
+  if (staff.length === 0) return;
+  const email = listingFlaggedTemplate({
+    title: listing.title,
+    reasons: flags.map((f) => f.label),
+    url: `${env.APP_URL}/admin/listings?status=pending_review`,
+  });
+  for (const { email: to } of staff) await queueEmail(db, to, 'listing_flagged', email);
+  kickOutbox();
+}
+
+/**
+ * Sends a listing in. Clean listings go live straight away. If the automatic check finds
+ * something, the owner is shown what (`auto_flagged`) and can fix it, or send it anyway
+ * (`sendToReview`), in which case it waits for staff, who see why it was flagged.
+ */
+export async function submitForReview(
+  owner: User,
+  listingId: number,
+  sendToReview = false,
+): Promise<Listing> {
   const listing = await getOwnedListing(owner.id, listingId);
   const photos = (await photosByListing([listing.id])).get(listing.id) ?? [];
   if (photos.length === 0)
     throw badRequest('Add at least one photo before submitting.', 'photo_required');
 
-  const ok = await transition(listing.id, owner.id, ['draft', 'rejected'], {
-    status: 'pending_review',
-    submittedAt: new Date(),
-    moderationReason: null,
-  });
+  const { flags, ...result } = await runCheck(listing);
+  stopUnlessSentToReview({ flags, ...result }, sendToReview);
+  const now = new Date();
+  const ok = await transition(
+    listing.id,
+    owner.id,
+    ['draft', 'rejected'],
+    flags.length
+      ? { status: 'pending_review', submittedAt: now, moderationReason: null, autoFlags: flags }
+      : {
+          status: 'active',
+          submittedAt: now,
+          approvedAt: now,
+          activatedAt: now,
+          expiresAt: new Date(now.getTime() + env.LISTING_DAYS * DAY_MS),
+          moderationReason: null,
+          autoFlags: null,
+        },
+  );
   if (!ok)
     throw conflict(
       'Only drafts or listings that need changes can be submitted for review.',
       'invalid_status',
     );
+  if (flags.length) await notifyStaffOfFlaggedListing(listing, flags);
+  else await indexListings([listing.id]);
   return getOwnedListing(owner.id, listingId);
 }
 

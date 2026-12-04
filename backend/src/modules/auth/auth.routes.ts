@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   forgotPasswordSchema,
+  googleSignInSchema,
   loginSchema,
   registerSchema,
   resetPasswordSchema,
@@ -11,6 +12,8 @@ import { authLimiter, emailLimiter } from '../../middleware/rateLimit.js';
 import { parseInput } from '../../lib/validation.js';
 import { toCurrentUser } from '../account/account.serializer.js';
 import * as auth from './auth.service.js';
+import { signInWithGoogle } from './google.service.js';
+import { env } from '../../config/env.js';
 import { clearSessionCookie, endSession, startSession } from './session.service.js';
 
 export const authRouter = Router();
@@ -31,6 +34,20 @@ authRouter.post('/login', authLimiter, async (req, res) => {
   const input = parseInput(loginSchema, req.body);
   const user = await auth.authenticate(input);
   if (req.sessionId) await endSession(req.sessionId); // don't keep an old session alive
+  await startSession(req, res, user.id);
+  res.json({ user: toCurrentUser(user) });
+});
+
+/** What the sign-in pages need to know: whether "Continue with Google" is switched on. */
+authRouter.get('/config', (_req, res) => {
+  res.json({ googleClientId: env.GOOGLE_CLIENT_ID ?? null });
+});
+
+/** "Continue with Google": signs in, links, or creates the account (see google.service). */
+authRouter.post('/google', authLimiter, async (req, res) => {
+  const { credential } = parseInput(googleSignInSchema, req.body);
+  const user = await signInWithGoogle(credential);
+  if (req.sessionId) await endSession(req.sessionId);
   await startSession(req, res, user.id);
   res.json({ user: toCurrentUser(user) });
 });

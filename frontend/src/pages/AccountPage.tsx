@@ -17,6 +17,7 @@ import {
   useChangePassword,
   useCurrentUser,
   useDeleteAccount,
+  useForgotPassword,
   useUpdateProfile,
 } from '@/features/auth/hooks';
 import { ContactSettingsCard } from '@/features/my-listings/ContactSettingsForm';
@@ -98,6 +99,44 @@ function ProfileForm({ user }: { user: CurrentUser }) {
 }
 
 function PasswordForm() {
+  const { data: user } = useCurrentUser();
+  if (user && !user.hasPassword) return <SetPasswordCard email={user.email} />;
+  return <ChangePasswordForm />;
+}
+
+/** Accounts made with Google: set a password through the reset email (proves it's them). */
+function SetPasswordCard({ email }: { email: string }) {
+  const send = useForgotPassword();
+  return (
+    <Card>
+      <h2 className="text-lg font-semibold">Password</h2>
+      <p className="mt-1 text-sm text-subtle">
+        You sign in with Google. Want a password too? We'll email you a link to set one.
+      </p>
+      {send.isSuccess ? (
+        <Alert tone="success" className="mt-4">
+          Check your inbox for the link.
+        </Alert>
+      ) : (
+        <Button
+          variant="secondary"
+          className="mt-4"
+          loading={send.isPending}
+          onClick={() => send.mutate({ email })}
+        >
+          Email me a link
+        </Button>
+      )}
+      {send.error && (
+        <Alert tone="error" className="mt-3">
+          {send.error.message}
+        </Alert>
+      )}
+    </Card>
+  );
+}
+
+function ChangePasswordForm() {
   const change = useChangePassword();
   const [formError, setFormError] = useState<string | null>(null);
   const {
@@ -150,8 +189,11 @@ function PasswordForm() {
   );
 }
 
-/** Data rights: delete the account (password required). */
+/** Data rights: delete the account (password, or DELETE for Google-only accounts). */
 function YourDataCard() {
+  const { data: user } = useCurrentUser();
+  // Accounts made with Google have no password to confirm with, so they type DELETE.
+  const usesPassword = user?.hasPassword !== false;
   const remove = useDeleteAccount();
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
@@ -166,16 +208,20 @@ function YourDataCard() {
 
   const onSubmit = handleSubmit((values) => {
     setFormError(null);
+    if (usesPassword && !values.password) {
+      setError('password', { message: 'Enter your password' });
+      return;
+    }
     remove.mutate(values, {
       onSuccess: () => navigate('/login?deleted=1', { replace: true }),
-      onError: (error) => setFormError(applyServerErrors(error, setError, ['password'])),
+      onError: (error) => setFormError(applyServerErrors(error, setError, ['password', 'confirm'])),
     });
   });
 
   const cancel = () => {
     setConfirming(false);
     setFormError(null);
-    reset({ password: '' });
+    reset({ password: '', confirm: '' });
   };
 
   return (
@@ -214,14 +260,24 @@ function YourDataCard() {
               </li>
             </ul>
             {formError && <Alert tone="error">{formError}</Alert>}
-            <TextField
-              label="Enter your password to confirm"
-              type="password"
-              autoComplete="current-password"
-              autoFocus
-              error={errors.password?.message}
-              {...register('password')}
-            />
+            {usesPassword ? (
+              <TextField
+                label="Enter your password to confirm"
+                type="password"
+                autoComplete="current-password"
+                autoFocus
+                error={errors.password?.message}
+                {...register('password')}
+              />
+            ) : (
+              <TextField
+                label="Type DELETE to confirm"
+                autoComplete="off"
+                autoFocus
+                error={errors.confirm?.message}
+                {...register('confirm')}
+              />
+            )}
             <div className="flex gap-2">
               <Button type="submit" variant="danger" loading={remove.isPending}>
                 Delete my account

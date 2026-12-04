@@ -119,7 +119,6 @@ describe('admin user management', () => {
         'user_joined',
         'listing_submitted',
         'request_sent',
-        'listing_moderated',
         'user_moderated',
       ]),
     );

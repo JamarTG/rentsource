@@ -19,6 +19,10 @@ export interface CurrentUser {
   phone: string | null;
   role: UserRole;
   emailVerified: boolean;
+  /** False for accounts made with Google that haven't set a password yet. */
+  hasPassword: boolean;
+  /** True once they've signed in with Google. */
+  googleLinked: boolean;
   createdAt: string;
 }
 
@@ -179,10 +183,23 @@ export interface OwnerListing {
   promotions: ListingPromotion[];
 }
 
+/**
+ * Why the automatic check sent a listing to staff review. Staff-only: posters just see
+ * "being checked", so they can't learn how to get round it.
+ */
+export interface AutoFlag {
+  kind: 'language' | 'contact' | 'shouting' | 'price' | 'duplicate';
+  label: string;
+  /** The exact words or details found, for highlighting. Empty when not about words. */
+  words: string[];
+}
+
 export interface AdminListing extends OwnerListing {
   owner: { id: number; fullName: string; email: string; status: UserStatus };
   categoryName: string;
   parishName: string;
+  /** Set when the automatic check flagged it; empty when it was clean. */
+  autoFlags: AutoFlag[];
 }
 
 export interface Paginated<T> {

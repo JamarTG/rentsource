@@ -3,6 +3,7 @@ import {
   boolean,
   index,
   int,
+  json,
   mysqlEnum,
   mysqlTable,
   text,
@@ -10,7 +11,12 @@ import {
   varchar,
 } from 'drizzle-orm/mysql-core';
 import { sql } from 'drizzle-orm';
-import { AVAILABILITY_STATUSES, LISTING_STATUSES, PRICE_PERIODS } from '@rentsource/shared';
+import {
+  AVAILABILITY_STATUSES,
+  LISTING_STATUSES,
+  PRICE_PERIODS,
+  type AutoFlag,
+} from '@rentsource/shared';
 import { id, ref, timestamps, utcDatetime } from './_columns.js';
 import { users } from './users.js';
 import { categories, parishes } from './catalog.js';
@@ -51,6 +57,8 @@ export const listings = mysqlTable(
     conditions: text('conditions'),
     status: mysqlEnum('status', LISTING_STATUSES).notNull().default('draft'),
     moderationReason: varchar('moderation_reason', { length: 500 }),
+    /** What the automatic check found when it was submitted or edited; null when clean. */
+    autoFlags: json('auto_flags').$type<AutoFlag[]>(),
     submittedAt: utcDatetime('submitted_at'),
     approvedAt: utcDatetime('approved_at'),
     activatedAt: utcDatetime('activated_at'),

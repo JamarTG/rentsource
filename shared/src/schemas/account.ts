@@ -18,8 +18,13 @@ export const changePasswordSchema = z.object({
 });
 
 /** Deleting an account needs the password, so a borrowed session can't do it. */
+/**
+ * Accounts with a password confirm with it. Accounts made with Google (no password yet)
+ * type DELETE instead.
+ */
 export const deleteAccountSchema = z.object({
-  password: z.string().min(1, 'Enter your password').max(128),
+  password: z.string().max(128).optional(),
+  confirm: z.string().max(20).optional(),
 });
 
 export type UpdateProfileInput = z.input<typeof updateProfileSchema>;

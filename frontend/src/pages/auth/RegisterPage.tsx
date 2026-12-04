@@ -9,10 +9,13 @@ import { Checkbox } from '@/components/ui/fields';
 import { FieldError } from '@/components/ui/FieldError';
 import { TextField } from '@/components/ui/TextField';
 import { AuthCard } from '@/features/auth/AuthCard';
+import { GoogleButton } from '@/features/auth/GoogleButton';
+import { useAuthConfig } from '@/features/auth/hooks';
 import { useRegister } from '@/features/auth/hooks';
 import { applyServerErrors, safeRedirect, withNext } from '@/lib/forms';
 
 export function RegisterPage() {
+  const googleOn = Boolean(useAuthConfig().data?.googleClientId);
   const registerUser = useRegister();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -51,6 +54,22 @@ export function RegisterPage() {
         </>
       }
     >
+      {googleOn && (
+        <div className="mb-4">
+          <p className="mb-3 text-center text-xs text-subtle">
+            By continuing with Google you agree to the{' '}
+            <Link to="/terms" target="_blank" className="underline">
+              terms
+            </Link>{' '}
+            and{' '}
+            <Link to="/privacy" target="_blank" className="underline">
+              privacy policy
+            </Link>
+            .
+          </p>
+          <GoogleButton text="signup_with" />
+        </div>
+      )}
       <form onSubmit={onSubmit} noValidate className="space-y-4">
         {formError && <Alert tone="error">{formError}</Alert>}
         <TextField

@@ -227,6 +227,8 @@ async function activityFeed(): Promise<ActivityItem[]> {
           id: listings.id,
           title: listings.title,
           at: listings.submittedAt,
+          approvedAt: listings.approvedAt,
+          autoFlags: listings.autoFlags,
           ownerId: users.id,
           ownerName: users.fullName,
         })
@@ -314,7 +316,11 @@ async function activityFeed(): Promise<ActivityItem[]> {
     ...submitted.map((r) => ({
       kind: 'listing_submitted' as const,
       at: r.at!.toISOString(),
-      text: `${r.ownerName} submitted "${r.title}" for review`,
+      text: r.autoFlags?.length
+        ? `${r.ownerName} sent "${r.title}" for a check (${r.autoFlags.map((f) => f.label.toLowerCase()).join(', ')})`
+        : r.approvedAt && r.approvedAt.getTime() === r.at!.getTime()
+          ? `${r.ownerName} posted "${r.title}". It passed the automatic check and went live`
+          : `${r.ownerName} submitted "${r.title}" for review`,
       userId: r.ownerId,
       link: `/admin/users/${r.ownerId}`,
     })),

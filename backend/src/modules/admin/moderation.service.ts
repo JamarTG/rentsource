@@ -51,6 +51,7 @@ async function toAdminListings(rows: AdminRow[]): Promise<AdminListing[]> {
     owner: r.owner,
     categoryName: r.categoryName,
     parishName: r.parishName,
+    autoFlags: r.listing.autoFlags ?? [],
   }));
 }
 
@@ -151,6 +152,7 @@ export function approveListing(admin: User, listingId: number) {
         activatedAt: now,
         expiresAt: new Date(now.getTime() + env.LISTING_DAYS * DAY_MS),
         moderationReason: null,
+        autoFlags: null,
       };
     },
     null,

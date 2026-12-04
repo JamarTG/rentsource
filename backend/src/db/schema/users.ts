@@ -1,4 +1,12 @@
-import { char, index, mysqlEnum, mysqlTable, uniqueIndex, varchar } from 'drizzle-orm/mysql-core';
+import {
+  boolean,
+  char,
+  index,
+  mysqlEnum,
+  mysqlTable,
+  uniqueIndex,
+  varchar,
+} from 'drizzle-orm/mysql-core';
 import { id, ref, timestamps, utcDatetime } from './_columns.js';
 
 export const users = mysqlTable(
@@ -7,6 +15,13 @@ export const users = mysqlTable(
     id: id(),
     email: varchar('email', { length: 254 }).notNull(),
     passwordHash: varchar('password_hash', { length: 255 }).notNull(),
+    /**
+     * False for accounts made with Google: the stored hash is random and unusable until they
+     * set a password through the reset-password email.
+     */
+    hasPassword: boolean('has_password').notNull().default(true),
+    /** Google's id for the person, once they've signed in with Google. */
+    googleSub: varchar('google_sub', { length: 255 }),
     fullName: varchar('full_name', { length: 120 }).notNull(),
     phone: varchar('phone', { length: 32 }),
     role: mysqlEnum('role', ['user', 'admin']).notNull().default('user'),
@@ -22,7 +37,10 @@ export const users = mysqlTable(
     deletedAt: utcDatetime('deleted_at'),
     ...timestamps,
   },
-  (t) => [uniqueIndex('users_email_uq').on(t.email)],
+  (t) => [
+    uniqueIndex('users_email_uq').on(t.email),
+    uniqueIndex('users_google_sub_uq').on(t.googleSub),
+  ],
 );
 
 export const userModerationActions = mysqlTable(

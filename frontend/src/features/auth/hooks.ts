@@ -44,6 +44,24 @@ export function useLogin() {
   });
 }
 
+/** Whether "Continue with Google" is switched on (the server has a Google client ID). */
+export function useAuthConfig() {
+  return useQuery({
+    queryKey: ['auth', 'config'],
+    queryFn: () => api.get<{ googleClientId: string | null }>('/auth/config'),
+    staleTime: Infinity,
+  });
+}
+
+/** Signs in (or up) with the credential Google's button returns. */
+export function useGoogleSignIn() {
+  const setUser = useSetCurrentUser();
+  return useMutation({
+    mutationFn: (credential: string) => api.post<UserResponse>('/auth/google', { credential }),
+    onSuccess: ({ user }) => setUser(user),
+  });
+}
+
 export function useRegister() {
   const setUser = useSetCurrentUser();
   return useMutation({

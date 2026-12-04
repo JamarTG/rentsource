@@ -47,10 +47,9 @@ accountRouter.put('/contact', async (req, res) => {
   res.json({ contact: await saveContactSettings(currentUser(req).id, input) });
 });
 
-/** Erases the account. Needs the password; signs the user out everywhere. */
+/** Erases the account. Needs the password (or DELETE for Google-only accounts); signs out everywhere. */
 accountRouter.post('/delete', authLimiter, async (req, res) => {
-  const { password } = parseInput(deleteAccountSchema, req.body);
-  await deleteAccount(currentUser(req), password);
+  await deleteAccount(currentUser(req), parseInput(deleteAccountSchema, req.body));
   clearSessionCookie(res);
   res.status(204).end();
 });

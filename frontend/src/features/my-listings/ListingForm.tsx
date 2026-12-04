@@ -133,7 +133,7 @@ export function ListingForm({
   listing?: OwnerListing;
   /** Label for the single submit button, when `actions` isn't given. */
   submitLabel?: string;
-  /** Several submit buttons, e.g. "Submit for review" and "Save as draft". */
+  /** Several submit buttons, e.g. "Post listing" and "Save as draft". */
   actions?: FormAction[];
   /** The intent currently being processed, or null. */
   pending: string | null | boolean;

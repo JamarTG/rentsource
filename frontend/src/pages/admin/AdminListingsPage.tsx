@@ -15,6 +15,7 @@ import { PageSpinner, Spinner } from '@/components/ui/Spinner';
 import { CheckIcon, XIcon } from '@/components/ui/icons';
 import { useAdminListings, useModerate } from '@/features/admin/hooks';
 import { Pagination } from '@/features/listings/SearchFilters';
+import { Highlight } from '@/features/admin/Highlight';
 import { PromotePanel } from '@/features/admin/PromotePanel';
 import { StatusBadge } from '@/features/my-listings/StatusBadge';
 import { Container } from '@/components/ui/Container';
@@ -96,6 +97,9 @@ function ModerationCard({ listing }: { listing: AdminListing }) {
     );
 
   const canSuspend = !['draft', 'rejected', 'suspended'].includes(listing.status);
+  // Flagged by the automatic check: say why, show the full text, and mark the words it found.
+  const flags = listing.autoFlags;
+  const flaggedWords = flags.flatMap((f) => f.words);
 
   return (
     <li className="rounded-2xl bg-surface p-4 sm:p-5">
@@ -108,6 +112,19 @@ function ModerationCard({ listing }: { listing: AdminListing }) {
           ))}
         </div>
         <div className="min-w-0 flex-1 space-y-1 text-sm">
+          {flags.length > 0 && (
+            <div className="mb-2 border-l-2 border-accent-400 pl-3 text-[0.8125rem]">
+              <p className="font-semibold text-ink">Flagged by the automatic check</p>
+              <ul className="mt-0.5 text-subtle">
+                {flags.map((flag) => (
+                  <li key={flag.kind}>
+                    {flag.label}
+                    {flag.words.length > 0 && <>: {flag.words.join(', ')}</>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={listing.status} />
             <span className="text-subtle">
@@ -118,12 +135,27 @@ function ModerationCard({ listing }: { listing: AdminListing }) {
             to={`/listings/${listing.slug}`}
             className="block text-base font-semibold hover:underline"
           >
-            {listing.title}
+            <Highlight text={listing.title} words={flaggedWords} />
           </Link>
           <p>
             {formatJMD(listing.priceCents)} {PRICE_PERIOD_LABELS[listing.pricePeriod]}
           </p>
-          <p className="line-clamp-3 whitespace-pre-line text-subtle">{listing.description}</p>
+          <p className={`whitespace-pre-line text-subtle ${flags.length ? '' : 'line-clamp-3'}`}>
+            <Highlight text={listing.description} words={flaggedWords} />
+          </p>
+          {flags.length > 0 &&
+            [
+              ['Rental conditions', listing.conditions],
+              ['Delivery notes', listing.deliveryNotes],
+            ].map(
+              ([label, text]) =>
+                text && (
+                  <p key={label} className="whitespace-pre-line text-subtle">
+                    <span className="font-semibold text-ink">{label}:</span>{' '}
+                    <Highlight text={text} words={flaggedWords} />
+                  </p>
+                ),
+            )}
           <p className="text-subtle">
             Owner:{' '}
             <Link

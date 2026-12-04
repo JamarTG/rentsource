@@ -8,6 +8,7 @@ import { PageSpinner } from '@/components/ui/Spinner';
 import { useCurrentUser } from '@/features/auth/hooks';
 import { VerifyEmailNote } from '@/features/auth/VerifyEmailNote';
 import { listingKeys } from '@/features/listings/hooks';
+import { flaggedProblems } from '@/features/my-listings/FlaggedNotice';
 import { ListingForm, type ListingFormValues } from '@/features/my-listings/ListingForm';
 import { PhotoPicker } from '@/features/my-listings/PhotoPicker';
 import { myListingKeys } from '@/features/my-listings/hooks';
@@ -23,6 +24,8 @@ export interface CreatedState {
   created: true;
   submitted: boolean;
   failedPhotos: string[];
+  /** What the automatic check found, if it stopped the listing going live. */
+  flagged?: Record<string, string[]>;
 }
 
 /** An unfinished listing, saved in this browser while the owner fills in the form. */
@@ -146,7 +149,7 @@ export function NewListingPage() {
 
   const handleSubmit = async (input: ListingInput, intent: string) => {
     if (intent === 'submit' && photos.length === 0) {
-      setPhotoError('Add at least one photo to submit for review, or save it as a draft.');
+      setPhotoError('Add at least one photo to post it, or save it as a draft.');
       document.getElementById('photos')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
@@ -175,17 +178,26 @@ export function NewListingPage() {
         }
       }
 
-      // 3. Submit for review if asked and at least one photo made it.
+      // 3. Post it if asked and at least one photo made it.
+      // Clean listings go live; if the automatic check finds something, the edit page shows
+      // what, with the choice to fix it or send it for a person to check.
       let submitted = false;
+      let flagged: Record<string, string[]> | undefined;
       if (intent === 'submit' && failedPhotos.length < photos.length) {
         setProgress('Submitting…');
-        await api.post(`/my/listings/${listing.id}/submit`);
-        submitted = true;
+        try {
+          await api.post(`/my/listings/${listing.id}/submit`);
+          submitted = true;
+        } catch (error) {
+          const problems = flaggedProblems(error);
+          if (!problems) throw error;
+          flagged = problems;
+        }
       }
 
       void queryClient.invalidateQueries({ queryKey: myListingKeys.all });
       void queryClient.invalidateQueries({ queryKey: listingKeys.all });
-      const state: CreatedState = { created: true, submitted, failedPhotos };
+      const state: CreatedState = { created: true, submitted, failedPhotos, flagged };
       navigate(`/my/listings/${listing.id}`, { replace: true, state });
     } finally {
       setPending(null);
@@ -226,7 +238,7 @@ export function NewListingPage() {
             pending={pending}
             pendingLabel={progress}
             actions={[
-              { intent: 'submit', label: 'Submit for review' },
+              { intent: 'submit', label: 'Post listing' },
               { intent: 'draft', label: 'Save as draft', variant: 'secondary' },
             ]}
             header={

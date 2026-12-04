@@ -43,15 +43,23 @@ const photoUrl = (storageKey: string) =>
  *   person's messages in other people's chats (text replaced with a notice).
  * - Kept: orders and payments, reports they filed, moderation history.
  */
-export async function deleteAccount(user: User, password: string): Promise<void> {
+export async function deleteAccount(
+  user: User,
+  confirmation: { password?: string; confirm?: string },
+): Promise<void> {
   if (user.role === 'admin') {
     throw forbidden(
       'Admin accounts are managed by the site owner and can’t be deleted here.',
       'admin_account',
     );
   }
-  if (!(await verifyPassword(user.passwordHash, password))) {
-    throw badRequest('That password is incorrect.', 'wrong_password');
+  if (user.hasPassword) {
+    if (!(await verifyPassword(user.passwordHash, confirmation.password ?? ''))) {
+      throw badRequest('That password is incorrect.', 'wrong_password');
+    }
+  } else if (confirmation.confirm?.trim().toUpperCase() !== 'DELETE') {
+    // Made with Google and never given a password: typing DELETE confirms instead.
+    throw badRequest('Type DELETE to confirm.', 'confirm_required');
   }
 
   const uid = user.id;
@@ -134,6 +142,8 @@ export async function deleteAccount(user: User, password: string): Promise<void>
         fullName: DELETED_USER_NAME,
         phone: null,
         passwordHash: unusableHash,
+        hasPassword: false,
+        googleSub: null,
         status: 'deleted',
         suspensionReason: null,
         deletedAt: new Date(),

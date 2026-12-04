@@ -34,17 +34,29 @@ myListingsRouter.get('/:id', async (req, res) => {
   res.json(await respond(listing));
 });
 
+/** `?sendToReview=1`: the owner chose to send a flagged listing to staff instead of fixing it. */
+const sendToReview = (req: { query: Record<string, unknown> }) => req.query.sendToReview === '1';
+
 // Creating and changing listings requires a confirmed email address.
 myListingsRouter.post('/', requireVerifiedEmail, async (req, res) => {
   const data = parseInput(listingInputSchema, req.body);
-  res.status(201).json(await respond(await listingsService.createListing(currentUser(req), data)));
+  res
+    .status(201)
+    .json(
+      await respond(await listingsService.createListing(currentUser(req), data, sendToReview(req))),
+    );
 });
 
 myListingsRouter.put('/:id', requireVerifiedEmail, async (req, res) => {
   const data = parseInput(listingInputSchema, req.body);
   res.json(
     await respond(
-      await listingsService.updateListing(currentUser(req), routeId(req.params.id), data),
+      await listingsService.updateListing(
+        currentUser(req),
+        routeId(req.params.id),
+        data,
+        sendToReview(req),
+      ),
     ),
   );
 });
@@ -56,7 +68,13 @@ myListingsRouter.delete('/:id', async (req, res) => {
 
 myListingsRouter.post('/:id/submit', requireVerifiedEmail, async (req, res) => {
   res.json(
-    await respond(await listingsService.submitForReview(currentUser(req), routeId(req.params.id))),
+    await respond(
+      await listingsService.submitForReview(
+        currentUser(req),
+        routeId(req.params.id),
+        sendToReview(req),
+      ),
+    ),
   );
 });
 

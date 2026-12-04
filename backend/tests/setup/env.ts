@@ -22,6 +22,7 @@ process.env.DATABASE_URL = testUrl;
 process.env.APP_URL = 'http://localhost:5173';
 process.env.EMAIL_TRANSPORT = 'console';
 process.env.RUN_JOBS = 'false';
+process.env.GOOGLE_CLIENT_ID = ''; // Google sign-in is tested with a stand-in, never the real one
 process.env.LISTING_DAYS = '60';
 process.env.PROMOTION_FEATURED_SLOTS = '2';
 // Keep test uploads out of the real uploads folder.

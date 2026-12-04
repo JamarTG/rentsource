@@ -41,7 +41,8 @@ import {
   type User,
   type WantedPostRow,
 } from '../../db/schema/index.js';
-import { badRequest, conflict, notFound } from '../../lib/errors.js';
+import { HttpError, badRequest, conflict, notFound } from '../../lib/errors.js';
+import { checkText } from '../moderation/auto-check.js';
 import { kickOutbox, queueEmail } from '../../lib/email/outbox.js';
 import { logger } from '../../lib/logger.js';
 import { wantedDigestTemplate } from '../../lib/email/templates/wanted.js';
@@ -237,6 +238,10 @@ async function assertCategory(categoryId: number) {
 }
 
 export async function createWanted(user: User, data: WantedData): Promise<WantedPost> {
+  // Wanted posts go live at once (no review queue), so anything the check finds must be fixed.
+  const check = checkText({ title: data.title, description: data.description });
+  if (check.flags.length)
+    throw new HttpError(422, 'auto_flagged', 'Fix the marked fields to post.', check.fieldErrors);
   await assertCategory(data.categoryId);
   if (!(await parishExists(data.parishId)))
     throw badRequest('Choose a valid parish.', 'invalid_parish');

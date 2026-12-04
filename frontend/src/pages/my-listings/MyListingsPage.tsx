@@ -5,6 +5,7 @@ import { Button, ButtonLink } from '@/components/ui/Button';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { useListingAction, useMyListings } from '@/features/my-listings/hooks';
 import { ListingStatusLine } from '@/features/my-listings/ListingStatusLine';
+import { ListingStatusPhotoLabel } from '@/features/my-listings/ListingStatusPhotoLabel';
 import { AvailabilitySwitch } from '@/features/my-listings/AvailabilitySwitch';
 import { PhotoLabels } from '@/features/listings/PhotoLabels';
 import { Container } from '@/components/ui/Container';
@@ -67,11 +68,19 @@ function MyListingCard({ listing }: { listing: OwnerListing }) {
         href={href}
         title={listing.title}
         dimmed={listing.availabilityStatus === 'unavailable'}
-        overlay={<PhotoLabels status={listing.availabilityStatus} />}
+        overlay={
+          <>
+            {/* Available/unavailable only matters once renters can see it. */}
+            {(listing.status === 'active' || listing.status === 'paused') && (
+              <PhotoLabels status={listing.availabilityStatus} />
+            )}
+            <ListingStatusPhotoLabel status={listing.status} />
+          </>
+        }
       />
       <Link to={href} className="flex flex-1 flex-col pt-2.5">
         <h3
-          className="line-clamp-2 text-[0.9375rem] leading-snug text-ink group-hover:underline"
+          className="line-clamp-2 text-[0.9375rem] font-semibold leading-snug text-ink group-hover:underline"
           title={listing.title}
         >
           {listing.title}
