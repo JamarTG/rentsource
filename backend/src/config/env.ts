@@ -55,6 +55,12 @@ const schema = z
      * client ID, type Web application). Empty or unset = the Google button is hidden.
      */
     GOOGLE_CLIENT_ID: emptyAsUnset(z.string().endsWith('.apps.googleusercontent.com').optional()),
+    /**
+     * The same OAuth client's secret (starts with GOCSPX-). Our own "Continue with Google" button
+     * gets a one-time code from Google, and the server needs this to swap it for the person's
+     * details. Without it the Google button stays hidden.
+     */
+    GOOGLE_CLIENT_SECRET: emptyAsUnset(z.string().min(10).optional()),
     /** Empty or unset = online payments off (paid extras are hidden). */
     PAYMENT_PROVIDER: emptyAsUnset(z.enum(['test', 'wipay']).optional()),
     PAYMENT_TEST_WEBHOOK_SECRET: z.string().min(16).optional(),

@@ -16,17 +16,24 @@ export interface GoogleProfile {
   name: string;
 }
 
-const client = new OAuth2Client();
+/** Both halves of the Google OAuth client are needed; with only one the button stays hidden. */
+export function googleSignInEnabled(): boolean {
+  return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+}
 
 /**
- * Checks the credential the "Continue with Google" button gave the browser: signed by Google,
- * meant for our app (GOOGLE_CLIENT_ID), not expired. Anything else is refused.
+ * Swaps the one-time code from Google's sign-in popup for the person's ID token, then checks
+ * it: signed by Google, meant for our app (GOOGLE_CLIENT_ID), not expired. Anything else is
+ * refused. "postmessage" is the redirect address Google uses for popup sign-in.
  */
-async function verifyCredential(credential: string): Promise<GoogleProfile> {
-  if (!env.GOOGLE_CLIENT_ID) throw badRequest('Google sign-in is not set up.', 'google_off');
+async function verifyCode(code: string): Promise<GoogleProfile> {
+  if (!googleSignInEnabled()) throw badRequest('Google sign-in is not set up.', 'google_off');
   try {
+    const client = new OAuth2Client(env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET, 'postmessage');
+    const { tokens } = await client.getToken(code);
+    if (!tokens.id_token) throw new Error('Google sent no ID token');
     const ticket = await client.verifyIdToken({
-      idToken: credential,
+      idToken: tokens.id_token,
       audience: env.GOOGLE_CLIENT_ID,
     });
     const p = ticket.getPayload();
@@ -43,10 +50,10 @@ async function verifyCredential(credential: string): Promise<GoogleProfile> {
   }
 }
 
-/** For tests: swap how credentials are checked. */
-let verify = verifyCredential;
-export function setGoogleVerifier(fn: typeof verifyCredential | null) {
-  verify = fn ?? verifyCredential;
+/** For tests: swap how codes are checked (the real check needs Google's servers). */
+let verify = verifyCode;
+export function setGoogleVerifier(fn: typeof verifyCode | null) {
+  verify = fn ?? verifyCode;
 }
 
 async function findBy(column: typeof users.googleSub | typeof users.email, value: string) {
@@ -61,8 +68,8 @@ async function findBy(column: typeof users.googleSub | typeof users.email, value
  * - no account: create one, already confirmed, with no password until they set one.
  * Using the button counts as agreeing to the terms (the page says so next to it).
  */
-export async function signInWithGoogle(credential: string): Promise<User> {
-  const profile = await verify(credential);
+export async function signInWithGoogle(code: string): Promise<User> {
+  const profile = await verify(code);
   // Google only vouches for emails it has confirmed; never link or create on anything less.
   if (!profile.emailVerified) {
     throw forbidden(

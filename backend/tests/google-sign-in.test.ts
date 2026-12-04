@@ -25,7 +25,7 @@ function googleSays(profile: Partial<GoogleProfile> = {}) {
   }));
 }
 
-const signIn = (c = client()) => c.post('/api/auth/google', { credential: 'from-google' });
+const signIn = (c = client()) => c.post('/api/auth/google', { code: 'from-google' });
 
 describe('Continue with Google', () => {
   it('creates a confirmed account with no password, and signs them in', async () => {
@@ -84,7 +84,7 @@ describe('Continue with Google', () => {
     expect(res.body.error.code).toBe('account_suspended');
   });
 
-  it('is switched off when GOOGLE_CLIENT_ID is not set', async () => {
+  it('is switched off until both the client ID and secret are set', async () => {
     expect((await client().get('/api/auth/config')).body).toEqual({ googleClientId: null });
     const res = await signIn();
     expect(res.status).toBe(400);

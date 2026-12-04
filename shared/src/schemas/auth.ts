@@ -34,8 +34,8 @@ export const registerSchema = z.object({
   acceptTerms: z.literal(true, { error: 'Agree to the terms and privacy policy to continue' }),
 });
 
-/** The credential the "Continue with Google" button hands the browser. */
-export const googleSignInSchema = z.object({ credential: z.string().min(1).max(4096) });
+/** The one-time code Google's sign-in popup hands the browser after "Continue with Google". */
+export const googleSignInSchema = z.object({ code: z.string().min(1).max(2048) });
 
 export const loginSchema = z.object({
   email: emailSchema,
