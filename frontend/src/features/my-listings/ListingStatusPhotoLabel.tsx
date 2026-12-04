@@ -2,14 +2,14 @@ import { LISTING_STATUS_LABELS, type ListingStatus } from '@rentsource/shared';
 
 /** Band colour per status: green live, gold waiting, slate off, coral/red needs action. */
 const BAND: Record<ListingStatus, string> = {
-  active: 'bg-[#117e74]/75 text-white',
-  pending_review: 'bg-gold-500/75 text-[#1a1300]',
-  pending_payment: 'bg-gold-500/75 text-[#1a1300]',
-  draft: 'bg-[#334155]/75 text-white',
-  paused: 'bg-[#64748b]/75 text-white',
-  expired: 'bg-accent-600/75 text-white',
-  rejected: 'bg-accent-600/75 text-white',
-  suspended: 'bg-[#b42318]/75 text-white',
+  active: 'bg-[#117e74]/55 text-white',
+  pending_review: 'bg-gold-500/55 text-[#1a1300]',
+  pending_payment: 'bg-gold-500/55 text-[#1a1300]',
+  draft: 'bg-[#334155]/55 text-white',
+  paused: 'bg-[#64748b]/55 text-white',
+  expired: 'bg-accent-600/55 text-white',
+  rejected: 'bg-accent-600/55 text-white',
+  suspended: 'bg-[#b42318]/55 text-white',
 };
 
 /**
