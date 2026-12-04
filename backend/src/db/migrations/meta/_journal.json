@@ -211,6 +211,13 @@
       "when": 1796355506759,
       "tag": "0029_google_sign_in",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "5",
+      "when": 1796402614465,
+      "tag": "0030_chat_photos",
+      "breakpoints": true
     }
   ]
 }

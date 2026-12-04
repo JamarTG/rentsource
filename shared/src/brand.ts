@@ -16,7 +16,7 @@ export const LEGAL = {
   /** Where people get help: shown in the footer, the terms and emails. */
   supportEmail: 'support@rentsourceja.com',
   /** The date shown as "Last updated" on both pages (YYYY-MM-DD). */
-  updated: '2026-12-03',
+  updated: '2026-12-04',
   /** How long payment records are kept after an account is deleted (tax and accounting). */
   paymentRecordYears: 7,
 } as const;

@@ -15,6 +15,7 @@ import {
   wantedPosts,
   type User,
 } from '../../db/schema/index.js';
+import { storage } from '../../lib/storage.js';
 import { badRequest, notFound } from '../../lib/errors.js';
 import { ownConversation } from '../messages/messages.service.js';
 
@@ -74,6 +75,7 @@ export async function reportConversation(
       senderId: messages.senderId,
       kind: messages.kind,
       body: messages.body,
+      photoKey: messages.photoKey,
       createdAt: messages.createdAt,
     })
     .from(messages)
@@ -84,6 +86,7 @@ export async function reportConversation(
     fromReporter: m.senderId === reporter.id,
     kind: m.kind,
     body: m.body,
+    photoUrl: m.photoKey ? storage.publicUrl(`${m.photoKey}.webp`) : null,
     createdAt: m.createdAt.toISOString(),
   }));
 

@@ -10,6 +10,8 @@ import { Link } from 'react-router';
 import {
   formatDate,
   formatJMD,
+  ACCEPTED_PHOTO_TYPES,
+  MAX_PHOTO_BYTES,
   MESSAGE_MAX_LENGTH,
   type ChatMessage,
   type ConversationSummary,
@@ -22,6 +24,7 @@ import {
   CheckCircleIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  ImageIcon,
   SearchIcon,
   SendIcon,
   ShieldIcon,
@@ -32,7 +35,7 @@ import { ReportConversation } from '@/features/reports/ReportConversation';
 import { priceParts } from '@/features/listings/format';
 import { chatSubject } from './subject';
 import { ApiError } from '@/lib/api';
-import { useSendMessage, useThread } from './hooks';
+import { useSendMessage, useSendPhoto, useThread } from './hooks';
 import { dayLabel, sameDay, timeOfDay } from './time';
 
 const QUICK_REPLIES = {
@@ -85,6 +88,8 @@ function Thread({
 }) {
   const { conversation, messages, otherLastReadAt } = thread;
   const send = useSendMessage(id);
+  const sendPhoto = useSendPhoto(id);
+  const [photoProblem, setPhotoProblem] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
   const lastId = messages.at(-1)?.id;
@@ -223,12 +228,17 @@ function Thread({
         </ol>
       </div>
 
-      {send.error && (
+      {(send.error || sendPhoto.error || photoProblem) && (
         <div className="px-3 sm:px-5">
           <Alert tone="error" className="mb-2">
-            {send.error.message}
+            {photoProblem ?? (send.error ?? sendPhoto.error)!.message}
           </Alert>
         </div>
+      )}
+      {sendPhoto.isPending && (
+        <p className="flex items-center justify-end gap-2 px-5 pb-1 text-xs text-subtle">
+          <Spinner className="size-3.5" /> Sending photo…
+        </p>
       )}
       {conversation.otherParty.available ? (
         <div className="border-t border-line px-3 pb-3 pt-2 sm:px-5">
@@ -246,7 +256,15 @@ function Thread({
               ))}
             </div>
           )}
-          <Composer onSend={sendBody} />
+          <Composer
+            onSend={sendBody}
+            onPhoto={(file, caption) => {
+              setPhotoProblem(null);
+              sendPhoto.mutate({ file, caption });
+            }}
+            onPhotoProblem={setPhotoProblem}
+            sendingPhoto={sendPhoto.isPending}
+          />
         </div>
       ) : (
         <p className="border-t border-line px-5 py-4 text-center text-sm text-subtle">
@@ -398,6 +416,23 @@ function Bubble({
               : 'rounded-bl-md bg-surface text-ink'
         } ${pending ? 'opacity-60' : ''}`}
       >
+        {message.photo && (
+          <a
+            href={message.photo.url}
+            target="_blank"
+            rel="noreferrer"
+            className={`-mx-2 -mt-1 block overflow-hidden rounded-xl ${message.body ? 'mb-1.5' : '-mb-1'}`}
+          >
+            <img
+              src={message.photo.url}
+              alt={message.body || 'Photo'}
+              width={message.photo.width}
+              height={message.photo.height}
+              loading="lazy"
+              className="max-h-80 w-auto max-w-full bg-line object-contain"
+            />
+          </a>
+        )}
         {message.body}
       </div>
       {showTime && (
@@ -409,9 +444,35 @@ function Bubble({
   );
 }
 
-function Composer({ onSend }: { onSend: (body: string) => void }) {
+function Composer({
+  onSend,
+  onPhoto,
+  onPhotoProblem,
+  sendingPhoto,
+}: {
+  onSend: (body: string) => void;
+  /** A chosen photo; whatever is typed goes with it as a caption. */
+  onPhoto: (file: File, caption: string) => void;
+  onPhotoProblem: (message: string | null) => void;
+  sendingPhoto: boolean;
+}) {
   const [text, setText] = useState('');
   const input = useRef<HTMLTextAreaElement>(null);
+  const picker = useRef<HTMLInputElement>(null);
+
+  const choosePhoto = (file: File | undefined) => {
+    if (!file) return;
+    if (!(ACCEPTED_PHOTO_TYPES as readonly string[]).includes(file.type)) {
+      onPhotoProblem('Send a JPEG, PNG or WebP photo.');
+      return;
+    }
+    if (file.size > MAX_PHOTO_BYTES) {
+      onPhotoProblem(`Photos must be ${MAX_PHOTO_BYTES / 1024 / 1024} MB or smaller.`);
+      return;
+    }
+    onPhoto(file, text.trim());
+    setText('');
+  };
 
   useEffect(() => {
     const el = input.current;
@@ -439,6 +500,27 @@ function Composer({ onSend }: { onSend: (body: string) => void }) {
 
   return (
     <form onSubmit={submit} className="flex items-end gap-2">
+      <input
+        ref={picker}
+        type="file"
+        accept={ACCEPTED_PHOTO_TYPES.join(',')}
+        className="sr-only"
+        tabIndex={-1}
+        onChange={(e) => {
+          choosePhoto(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
+      <button
+        type="button"
+        onClick={() => picker.current?.click()}
+        disabled={sendingPhoto}
+        aria-label="Send a photo"
+        title="Send a photo (anything you type goes with it)"
+        className="flex size-11 shrink-0 items-center justify-center rounded-full text-subtle transition-colors hover:bg-surface hover:text-ink disabled:opacity-50"
+      >
+        <ImageIcon className="size-5" />
+      </button>
       <label htmlFor="chat-input" className="sr-only">
         Message
       </label>

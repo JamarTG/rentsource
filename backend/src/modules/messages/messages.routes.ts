@@ -1,9 +1,11 @@
 import { Router } from 'express';
+import multer from 'multer';
 import { z } from 'zod';
-import { messageInputSchema } from '@rentsource/shared';
+import { MAX_PHOTO_BYTES, messageInputSchema } from '@rentsource/shared';
+import { badRequest } from '../../lib/errors.js';
 import { parseInput, routeId, routeSlug } from '../../lib/validation.js';
 import { currentUser, requireAuth, requireVerifiedEmail } from '../../middleware/auth.js';
-import { messageLimiter } from '../../middleware/rateLimit.js';
+import { messageLimiter, uploadLimiter } from '../../middleware/rateLimit.js';
 import * as messagesService from './messages.service.js';
 
 export const messagesRouter = Router();
@@ -56,6 +58,33 @@ messagesRouter.post(
       currentUser(req),
       routeId(req.params.id),
       body,
+    );
+    res.status(201).json({ message });
+  },
+);
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_PHOTO_BYTES, files: 1, fields: 1, parts: 2 },
+});
+const captionSchema = z.object({ caption: z.string().trim().max(2000).optional() });
+
+/** A photo in a chat, with an optional caption (multipart: "photo" and "caption"). */
+messagesRouter.post(
+  '/my/conversations/:id/photos',
+  requireAuth,
+  requireVerifiedEmail,
+  messageLimiter,
+  uploadLimiter,
+  upload.single('photo'),
+  async (req, res) => {
+    if (!req.file) throw badRequest('Choose a photo to send.', 'photo_missing');
+    const { caption } = parseInput(captionSchema, req.body ?? {});
+    const message = await messagesService.sendPhoto(
+      currentUser(req),
+      routeId(req.params.id),
+      req.file.buffer,
+      caption ?? '',
     );
     res.status(201).json({ message });
   },

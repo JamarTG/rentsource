@@ -35,8 +35,9 @@ export function PrivacyPage() {
             renters.
           </li>
           <li>
-            <strong>Messages and rental requests</strong> you send or receive on the site, including
-            the dates and details you include.
+            <strong>Messages, photos and rental requests</strong> you send or receive on the site,
+            including the dates and details you include. Photos sent in a chat are only shown to the
+            people in it (and to our staff if the chat is reported), with location data removed.
           </li>
           <li>
             <strong>Things you save:</strong> saved listings, saved searches and their email alerts,

@@ -1,4 +1,13 @@
-import { boolean, index, mysqlEnum, mysqlTable, text, uniqueIndex } from 'drizzle-orm/mysql-core';
+import {
+  boolean,
+  index,
+  int,
+  mysqlEnum,
+  mysqlTable,
+  text,
+  uniqueIndex,
+  varchar,
+} from 'drizzle-orm/mysql-core';
 import { id, ref, timestamps, utcDatetime } from './_columns.js';
 import { enquiries } from './enquiries.js';
 import { listings } from './listings.js';
@@ -45,8 +54,13 @@ export const messages = mysqlTable(
     senderId: ref('sender_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    kind: mysqlEnum('kind', ['text', 'request']).notNull().default('text'),
+    kind: mysqlEnum('kind', ['text', 'request', 'photo']).notNull().default('text'),
+    /** The text; for a photo, its optional caption (may be empty). */
     body: text('body').notNull(),
+    /** Photo messages: storage key (without extension) and size of the full image. */
+    photoKey: varchar('photo_key', { length: 80 }),
+    photoWidth: int('photo_width'),
+    photoHeight: int('photo_height'),
     enquiryId: ref('enquiry_id').references(() => enquiries.id, { onDelete: 'set null' }),
     emailedAt: utcDatetime('emailed_at'),
     createdAt: timestamps.createdAt,

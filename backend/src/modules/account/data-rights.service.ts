@@ -25,6 +25,7 @@ import { storage } from '../../lib/storage.js';
 import { hashPassword, verifyPassword } from '../auth/password.js';
 import { removeListings } from '../listings/search-engine.js';
 import { DELETED_USER_NAME, photoKeys } from '../listings/listings.serializer.js';
+import { deleteChatPhotosBy } from '../messages/messages.service.js';
 
 /** Shown in place of messages written by someone who has since deleted their account. */
 export const DELETED_MESSAGE_BODY =
@@ -66,6 +67,9 @@ export async function deleteAccount(
   const unusableHash = await hashPassword(randomUUID());
   const photoKeysToDelete: string[] = [];
   const unpaidListingIds: number[] = [];
+
+  // Photos they sent in chats go too (their messages' text is replaced below).
+  await deleteChatPhotosBy(uid);
 
   await db.transaction(async (tx) => {
     const ownListings = await tx
