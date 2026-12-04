@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/Button';
 import { ApiError } from '@/lib/api';
 
@@ -31,13 +32,23 @@ export function FlaggedNotice({
   sending: boolean;
   className?: string;
 }) {
+  // Bring it into view (the owner may be at the bottom of a long form) whenever it appears.
+  const ref = useRef<HTMLDivElement>(null);
+  const key = JSON.stringify(problems);
+  useEffect(() => {
+    ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [key]);
+
   return (
-    <div className={`rounded-2xl bg-surface p-4 text-sm sm:p-5 ${className}`} role="status">
-      <p className="font-semibold">Fix before posting</p>
-      <ul className="mt-3 divide-y divide-line border-y border-line">
+    <div
+      ref={ref}
+      role="status"
+      className={`scroll-mt-28 rounded-2xl border border-accent-400 bg-accent-100/50 p-4 text-sm motion-safe:animate-pop sm:p-5 ${className}`}
+    >
+      <ul className="divide-y divide-accent-400/30">
         {Object.entries(problems).flatMap(([field, messages]) =>
           messages.map((message) => (
-            <li key={field + message} className="py-2.5">
+            <li key={field + message} className="py-2.5 first:pt-0">
               <p className="text-[0.8125rem] text-subtle">{FIELD_LABELS[field] ?? field}</p>
               <p className="mt-0.5">{message}</p>
             </li>

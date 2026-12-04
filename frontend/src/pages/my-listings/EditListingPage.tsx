@@ -194,6 +194,24 @@ function EditDetails({ listing }: { listing: OwnerListing }) {
             : 'Changes saved.'}
         </Alert>
       )}
+      {problems && flagged && (
+        <FlaggedNotice
+          className="mb-6"
+          problems={problems}
+          sending={update.isPending}
+          onSendAnyway={() =>
+            update.mutate(
+              { input: flagged, sendToReview: true },
+              {
+                onSuccess: () => {
+                  setFlagged(null);
+                  setSaved(true);
+                },
+              },
+            )
+          }
+        />
+      )}
       <ListingForm
         key={listing.updatedAt}
         listing={listing}
@@ -211,24 +229,6 @@ function EditDetails({ listing }: { listing: OwnerListing }) {
           setSaved(true);
         }}
       />
-      {problems && flagged && (
-        <FlaggedNotice
-          className="mt-6"
-          problems={problems}
-          sending={update.isPending}
-          onSendAnyway={() =>
-            update.mutate(
-              { input: flagged, sendToReview: true },
-              {
-                onSuccess: () => {
-                  setFlagged(null);
-                  setSaved(true);
-                },
-              },
-            )
-          }
-        />
-      )}
     </section>
   );
 }
