@@ -81,6 +81,8 @@ export interface ListingSummary {
    * listing then shows "May no longer be available". Null for active owners.
    */
   ownerInactiveSince: string | null;
+  /** When "Currently unavailable" and the owner gave a date: the day it's free again. */
+  availableFrom: string | null;
 }
 
 /** Public owner details. Never includes email or phone. */
@@ -172,6 +174,8 @@ export interface OwnerListing {
   deliveryFeeCents: number | null;
   availabilityStatus: AvailabilityStatus;
   availabilityUpdatedAt: string;
+  /** "YYYY-MM-DD" the item is free again; only with "Currently unavailable". */
+  availableFrom: string | null;
   conditions: string | null;
   status: ListingStatus;
   /** Shown to the owner when a listing is rejected or suspended. */

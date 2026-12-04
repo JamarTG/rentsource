@@ -7,6 +7,7 @@ import {
   PRICE_PERIODS,
   SEARCH_SORTS,
 } from '../constants/listings.js';
+import { addDays, jamaicaToday } from '../dates.js';
 
 /** Optional free text: trims, and stores empty strings as null. */
 const optionalText = (max: number) =>
@@ -55,7 +56,23 @@ export const listingInputSchema = z
       .optional()
       .transform((v) => v ?? null),
     availabilityStatus: z.enum(AVAILABILITY_STATUSES),
+    /**
+     * For "Currently unavailable" only, optional: the day it's free again ("YYYY-MM-DD").
+     * Renters see "Available from …"; on that day it switches to "Ask owner about dates".
+     */
+    availableFrom: z
+      .union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Pick a date'), z.literal(''), z.null()])
+      .optional()
+      .transform((v) => (v ? v : null)),
     conditions: optionalText(2000),
+  })
+  .refine((l) => !l.availableFrom || l.availableFrom > jamaicaToday(), {
+    path: ['availableFrom'],
+    message: 'Pick a date after today',
+  })
+  .refine((l) => !l.availableFrom || l.availableFrom <= addDays(jamaicaToday(), 365), {
+    path: ['availableFrom'],
+    message: 'Pick a date within the next year',
   })
   .refine((l) => l.pickupAvailable || l.deliveryAvailable, {
     path: ['pickupAvailable'],

@@ -24,6 +24,11 @@ import { indexListings, removeListings } from './search-engine.js';
 
 type ListingData = z.output<typeof listingInputSchema>;
 
+/** A return date only makes sense while the item is "Currently unavailable". */
+function withReturnDate(data: ListingData): ListingData {
+  return data.availabilityStatus === 'unavailable' ? data : { ...data, availableFrom: null };
+}
+
 /** Statuses an owner may still edit. Suspended listings are frozen pending admin review. */
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -87,6 +92,7 @@ export async function createListing(
   // Checked on creation too (e.g. "Save as draft"), so problems show before anything is saved.
   stopUnlessSentToReview(checkListing(data), sendToReview);
   await assertReferences(data);
+  data = withReturnDate(data);
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const [created] = await db
@@ -117,6 +123,7 @@ export async function updateListing(
     );
   }
   await assertReferences(data);
+  data = withReturnDate(data);
 
   const availabilityChanged = data.availabilityStatus !== listing.availabilityStatus;
   // Re-check what the public sees. Otherwise someone could get a clean listing live, then edit
@@ -156,7 +163,8 @@ export async function setAvailability(
   if (listing.availabilityStatus !== availabilityStatus) {
     await db
       .update(listings)
-      .set({ availabilityStatus, availabilityUpdatedAt: new Date() })
+      // A quick status change from My listings has no date: any old return date goes.
+      .set({ availabilityStatus, availabilityUpdatedAt: new Date(), availableFrom: null })
       .where(and(eq(listings.id, listing.id), inArray(listings.status, EDITABLE)));
   }
   return getOwnedListing(owner.id, listingId);

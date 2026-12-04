@@ -12,6 +12,8 @@ import {
   dollarsToCents,
   type ListingInput,
   type OwnerListing,
+  addDays,
+  jamaicaToday,
 } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -55,6 +57,8 @@ const formSchema = z
       .trim()
       .refine((v) => v === '' || dollarsToCents(v) !== null, 'Enter an amount, e.g. 1500'),
     availabilityStatus: z.enum(AVAILABILITY_STATUSES),
+    /** "YYYY-MM-DD" from the date picker, or '' (optional, "Currently unavailable" only). */
+    availableFrom: z.string(),
     conditions: z.string().trim().max(2000),
   })
   .refine((v) => v.pickupAvailable || v.deliveryAvailable, {
@@ -80,6 +84,8 @@ function toInput(v: FormValues): ListingInput {
     deliveryFeeCents:
       v.deliveryAvailable && v.deliveryFee !== '' ? dollarsToCents(v.deliveryFee) : null,
     availabilityStatus: v.availabilityStatus,
+    availableFrom:
+      v.availabilityStatus === 'unavailable' && v.availableFrom ? v.availableFrom : null,
     conditions: v.conditions || null,
   };
 }
@@ -102,6 +108,7 @@ function toFormValues(listing?: OwnerListing): FormValues {
         ? ''
         : String(listing.deliveryFeeCents / 100),
     availabilityStatus: listing?.availabilityStatus ?? 'available',
+    availableFrom: listing?.availableFrom ?? '',
     conditions: listing?.conditions ?? '',
   };
 }
@@ -306,6 +313,17 @@ export function ListingForm({
             </option>
           ))}
         </SelectField>
+        {watch('availabilityStatus') === 'unavailable' && (
+          <TextField
+            type="date"
+            label="Available again on (optional)"
+            hint="Renters see “Available from …” and can save it for later. On that day it changes to “Ask owner about dates”."
+            min={addDays(jamaicaToday(), 1)}
+            max={addDays(jamaicaToday(), 365)}
+            error={errors.availableFrom?.message}
+            {...register('availableFrom')}
+          />
+        )}
         <TextAreaField
           label="Rental conditions (optional)"
           rows={3}

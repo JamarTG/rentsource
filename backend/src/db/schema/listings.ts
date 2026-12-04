@@ -1,6 +1,7 @@
 import {
   bigint,
   boolean,
+  date,
   index,
   int,
   json,
@@ -54,6 +55,8 @@ export const listings = mysqlTable(
     availabilityUpdatedAt: utcDatetime('availability_updated_at')
       .notNull()
       .default(sql`CURRENT_TIMESTAMP(3)`),
+    /** Optional, with "Currently unavailable": the day it's free again (calendar date). */
+    availableFrom: date('available_from', { mode: 'string' }),
     conditions: text('conditions'),
     status: mysqlEnum('status', LISTING_STATUSES).notNull().default('draft'),
     moderationReason: varchar('moderation_reason', { length: 500 }),

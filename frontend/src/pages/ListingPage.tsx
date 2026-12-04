@@ -6,6 +6,7 @@ import {
   PRICE_PERIOD_LABELS,
   formatDate,
   formatJMD,
+  formatLongDay,
   listingPageTitle,
   searchPath,
   timeAgo,
@@ -107,7 +108,11 @@ export function ListingPage() {
             title={listing.title}
             overlay={
               <>
-                <PhotoLabels status={listing.availabilityStatus} className="left-3 top-3" />
+                <PhotoLabels
+                  status={listing.availabilityStatus}
+                  availableFrom={listing.availableFrom}
+                  className="left-3 top-3"
+                />
                 {!listing.viewerIsOwner && !listing.isPreview && (
                   <FavouriteButton
                     listingId={listing.id}
@@ -137,6 +142,12 @@ export function ListingPage() {
               <p className="mt-2 rounded-lg bg-accent-100 px-3 py-2 text-sm text-accent-600 dark:bg-accent-600/15">
                 <strong>May no longer be available.</strong> The owner was last active{' '}
                 {timeAgo(listing.ownerInactiveSince)}. You can still message them.
+              </p>
+            )}
+            {listing.availableFrom && (
+              <p className="mt-2 text-sm font-semibold text-brand-strong">
+                Available from {formatLongDay(listing.availableFrom)}. Save it with the heart to
+                find it later.
               </p>
             )}
             {listing.deliveryAvailable && (

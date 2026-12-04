@@ -1,5 +1,5 @@
 import { and, asc, eq, exists, inArray, isNull, lt, lte } from 'drizzle-orm';
-import { STALE_OWNER_DAYS, STALE_REMINDER_DAYS } from '@rentsource/shared';
+import { STALE_OWNER_DAYS, STALE_REMINDER_DAYS, jamaicaToday } from '@rentsource/shared';
 import { env } from '../../config/env.js';
 import { db } from '../../db/client.js';
 import { listings, users } from '../../db/schema/index.js';
@@ -84,4 +84,22 @@ export async function remindQuietOwners(now = new Date()): Promise<number> {
     kickOutbox();
   }
   return sent;
+}
+
+/**
+ * "Available from 6 April": on that day the item switches to "Ask owner about dates", never
+ * straight to "Available", since only the owner can say it's really free.
+ */
+export async function reopenListingsOnReturnDate(today = jamaicaToday()): Promise<number> {
+  const [result] = await db
+    .update(listings)
+    .set({
+      availabilityStatus: 'check_with_owner',
+      availableFrom: null,
+      availabilityUpdatedAt: new Date(),
+    })
+    .where(and(eq(listings.availabilityStatus, 'unavailable'), lte(listings.availableFrom, today)));
+  if (result.affectedRows > 0)
+    logger.info({ count: result.affectedRows }, 'Listings past their return date');
+  return result.affectedRows;
 }
