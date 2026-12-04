@@ -6,6 +6,7 @@ import {
   clip,
   deliveryLabel,
   formatJMD,
+  formatLongDay,
   listingPageDescription,
   listingPageTitle,
   placeName,
@@ -323,6 +324,7 @@ function listingLd(listing: ListingDetail, url: string): object {
       price: amount,
       priceCurrency: 'JMD',
       availability: SCHEMA_AVAILABILITY[listing.availabilityStatus],
+      ...(listing.availableFrom ? { availabilityStarts: listing.availableFrom } : {}),
       // A rental, not a sale.
       businessFunction: 'http://purl.org/goodrelations/v1#LeaseOut',
       priceSpecification: {
@@ -398,7 +400,7 @@ export async function listingPage(slug: string): Promise<PageMeta> {
       `<div>`,
       `<h1 class="text-xl font-bold">${e(listing.title)}</h1>`,
       `<p class="mt-3 text-2xl font-bold">${e(price(listing))}</p>`,
-      `<p class="mt-3 text-sm">${e(placeName(parish.name))} · ${e(AVAILABILITY_LABELS[listing.availabilityStatus])}</p>`,
+      `<p class="mt-3 text-sm">${e(placeName(parish.name))} · ${e(listing.availableFrom ? `Available from ${formatLongDay(listing.availableFrom)}` : AVAILABILITY_LABELS[listing.availabilityStatus])}</p>`,
       handover.length ? `<p class="mt-1 text-sm">${e(handover.join(' · '))}</p>` : '',
       `<section class="mt-6"><h2 class="font-bold">About this item</h2>${paragraphs(listing.description)}</section>`,
       listing.conditions

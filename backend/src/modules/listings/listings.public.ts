@@ -69,6 +69,7 @@ const summaryColumns = {
   activatedAt: listings.activatedAt,
   deliveryAvailable: listings.deliveryAvailable,
   deliveryFeeCents: listings.deliveryFeeCents,
+  availableFrom: listings.availableFrom,
   parishSlug: parishes.slug,
   parishName: parishes.name,
 };

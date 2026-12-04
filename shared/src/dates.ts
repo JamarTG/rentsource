@@ -23,6 +23,29 @@ export function formatRelativeDays(value: string | Date, now: Date = new Date())
   return `on ${formatDate(date)}`;
 }
 
+const longDayFormatter = new Intl.DateTimeFormat('en-JM', {
+  timeZone: 'UTC',
+  weekday: 'long',
+  month: 'long',
+  day: 'numeric',
+});
+
+/** A calendar date ("2027-04-06") as "Tuesday, April 6". */
+export function formatLongDay(day: string): string {
+  return longDayFormatter.format(new Date(`${day}T00:00:00Z`));
+}
+
+const shortDayFormatter = new Intl.DateTimeFormat('en-JM', {
+  timeZone: 'UTC',
+  month: 'short',
+  day: 'numeric',
+});
+
+/** A calendar date ("2027-04-06") as "6 Apr". */
+export function formatShortDay(day: string): string {
+  return shortDayFormatter.format(new Date(`${day}T00:00:00Z`));
+}
+
 const dayKeyFormatter = new Intl.DateTimeFormat('en-CA', {
   timeZone: JAMAICA_TIME_ZONE,
   year: 'numeric',

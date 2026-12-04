@@ -38,7 +38,11 @@ const photoProps = (listing: ListingSummary) => ({
   dimmed: listing.availabilityStatus === 'unavailable',
   overlay: (
     <>
-      <PhotoLabels featured={listing.promotion !== null} status={listing.availabilityStatus} />
+      <PhotoLabels
+        featured={listing.promotion !== null}
+        status={listing.availabilityStatus}
+        availableFrom={listing.availableFrom}
+      />
       <FavouriteButton listingId={listing.id} title={listing.title} />
     </>
   ),

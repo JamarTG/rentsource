@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { AvailabilityStatus } from '@rentsource/shared';
+import { formatShortDay, type AvailabilityStatus } from '@rentsource/shared';
 import { StarIcon } from '@/components/ui/icons';
 
 const STATUS_LABELS: Partial<Record<AvailabilityStatus, string>> = {
@@ -10,13 +10,19 @@ const STATUS_LABELS: Partial<Record<AvailabilityStatus, string>> = {
 export function PhotoLabels({
   featured = false,
   status,
+  availableFrom = null,
   className = 'left-2.5 top-2.5',
 }: {
   featured?: boolean;
   status: AvailabilityStatus;
+  /** With "unavailable": the day it's free again, shown as "Back 6 Apr". */
+  availableFrom?: string | null;
   className?: string;
 }) {
-  const statusLabel = STATUS_LABELS[status];
+  const statusLabel =
+    status === 'unavailable' && availableFrom
+      ? `Back ${formatShortDay(availableFrom)}`
+      : STATUS_LABELS[status];
   if (!featured && !statusLabel) return null;
   return (
     <span className={`pointer-events-none absolute flex flex-wrap gap-1.5 ${className}`}>

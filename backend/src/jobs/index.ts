@@ -1,7 +1,11 @@
 import cron, { type ScheduledTask } from 'node-cron';
 import { logger } from '../lib/logger.js';
 import { processOutbox } from '../lib/email/outbox.js';
-import { expireListings, remindExpiringListings } from '../modules/listings/listings.jobs.js';
+import {
+  expireListings,
+  remindExpiringListings,
+  reopenListingsOnReturnDate,
+} from '../modules/listings/listings.jobs.js';
 import { deleteExpiredSessions } from '../modules/auth/session.service.js';
 import { emailUnreadMessages } from '../modules/messages/messages.service.js';
 import { sendSavedSearchAlerts } from '../modules/saved-searches/saved-searches.service.js';
@@ -20,6 +24,13 @@ const jobs: JobDefinition[] = [
   { name: 'email-outbox', schedule: '* * * * *', run: processOutbox },
   { name: 'expire-listings', schedule: '*/5 * * * *', run: expireListings },
   { name: 'remind-expiring-listings', schedule: '17 * * * *', run: remindExpiringListings },
+  // Just after midnight in Jamaica: items whose "available from" day has come.
+  {
+    name: 'reopen-on-return-date',
+    schedule: '5 0 * * *',
+    run: () => reopenListingsOnReturnDate(),
+    timezone: 'America/Jamaica',
+  },
   { name: 'email-unread-messages', schedule: '* * * * *', run: emailUnreadMessages },
   { name: 'saved-search-alerts', schedule: '*/30 * * * *', run: sendSavedSearchAlerts },
   { name: 'cleanup-sessions', schedule: '17 3 * * *', run: deleteExpiredSessions },

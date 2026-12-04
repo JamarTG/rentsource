@@ -45,6 +45,7 @@ export interface SummaryRow {
   activatedAt: Date | null;
   deliveryAvailable: boolean;
   deliveryFeeCents: number | null;
+  availableFrom: string | null;
   parishSlug: string;
   parishName: string;
 }
@@ -69,6 +70,7 @@ export function toSummary(
     promotion,
     deliveryAvailable: row.deliveryAvailable,
     deliveryFeeCents: row.deliveryAvailable ? row.deliveryFeeCents : null,
+    availableFrom: row.availabilityStatus === 'unavailable' ? row.availableFrom : null,
   };
 }
 
@@ -92,6 +94,7 @@ export function toOwnerListing(
     deliveryFeeCents: row.deliveryFeeCents,
     availabilityStatus: row.availabilityStatus,
     availabilityUpdatedAt: row.availabilityUpdatedAt.toISOString(),
+    availableFrom: row.availableFrom,
     conditions: row.conditions,
     status: row.status,
     moderationReason: row.moderationReason,

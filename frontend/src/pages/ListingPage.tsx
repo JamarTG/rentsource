@@ -6,6 +6,7 @@ import {
   PRICE_PERIOD_LABELS,
   formatDate,
   formatJMD,
+  formatLongDay,
   listingPageTitle,
   searchPath,
   type ListingDetail,
@@ -98,7 +99,11 @@ export function ListingPage() {
             title={listing.title}
             overlay={
               <>
-                <PhotoLabels status={listing.availabilityStatus} className="left-3 top-3" />
+                <PhotoLabels
+                  status={listing.availabilityStatus}
+                  availableFrom={listing.availableFrom}
+                  className="left-3 top-3"
+                />
                 {!listing.viewerIsOwner && !listing.isPreview && (
                   <FavouriteButton
                     listingId={listing.id}
@@ -121,6 +126,12 @@ export function ListingPage() {
               </span>
             </p>
             <p className="mt-3 text-sm">{listing.parish.name}</p>
+            {listing.availableFrom && (
+              <p className="mt-2 text-sm font-semibold text-brand-strong">
+                Available from {formatLongDay(listing.availableFrom)}. Save it with the heart to
+                find it later.
+              </p>
+            )}
             {listing.deliveryAvailable && (
               <p className="mt-1 text-sm">{deliveryLabel(listing.deliveryFeeCents)}</p>
             )}
