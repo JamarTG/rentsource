@@ -65,6 +65,7 @@ export function useSendMessage(id: number) {
         createdAt: new Date().toISOString(),
         request: null,
         photo: null,
+        deleted: false,
       };
       queryClient.setQueryData<ConversationThread>(messageKeys.thread(id), (thread) =>
         thread ? { ...thread, messages: [...thread.messages, pending] } : thread,
@@ -110,6 +111,28 @@ export function useSendPhoto(id: number) {
       );
     },
     onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: messageKeys.list });
+    },
+  });
+}
+
+/** Unsends one of your own messages (within 15 minutes). */
+export function useUnsendMessage(id: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (messageId: number) =>
+      api.delete(`/my/conversations/${id}/messages/${messageId}`),
+    onSuccess: (_data, messageId) => {
+      queryClient.setQueryData<ConversationThread>(messageKeys.thread(id), (thread) =>
+        thread
+          ? {
+              ...thread,
+              messages: thread.messages.map((m) =>
+                m.id === messageId ? { ...m, body: '', photo: null, deleted: true } : m,
+              ),
+            }
+          : thread,
+      );
       void queryClient.invalidateQueries({ queryKey: messageKeys.list });
     },
   });

@@ -63,6 +63,16 @@ messagesRouter.post(
   },
 );
 
+/** Unsend one of your own messages (within 15 minutes). */
+messagesRouter.delete('/my/conversations/:id/messages/:messageId', requireAuth, async (req, res) => {
+  await messagesService.deleteMessage(
+    currentUser(req),
+    routeId(req.params.id),
+    routeId(req.params.messageId),
+  );
+  res.status(204).end();
+});
+
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: MAX_PHOTO_BYTES, files: 1, fields: 1, parts: 2 },

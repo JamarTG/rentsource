@@ -226,6 +226,7 @@ function ConversationReportCard({ report }: { report: ConversationReport }) {
                 {formatDate(m.createdAt)}
                 {m.kind === 'request' && ' · rental request'}
                 {m.kind === 'photo' && ' · photo'}
+                {m.deleted && ' · unsent by sender'}
               </span>
               {m.photoUrl && (
                 <a href={m.photoUrl} target="_blank" rel="noreferrer" className="mt-1 block">

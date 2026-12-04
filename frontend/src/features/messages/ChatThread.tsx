@@ -12,7 +12,9 @@ import {
   formatJMD,
   ACCEPTED_PHOTO_TYPES,
   MAX_PHOTO_BYTES,
+  MESSAGE_DELETED_TEXT,
   MESSAGE_MAX_LENGTH,
+  UNSEND_WINDOW_MS,
   type ChatMessage,
   type ConversationSummary,
   type ConversationThread,
@@ -35,7 +37,7 @@ import { ReportConversation } from '@/features/reports/ReportConversation';
 import { priceParts } from '@/features/listings/format';
 import { chatSubject } from './subject';
 import { ApiError } from '@/lib/api';
-import { useSendMessage, useSendPhoto, useThread } from './hooks';
+import { useSendMessage, useSendPhoto, useThread, useUnsendMessage } from './hooks';
 import { dayLabel, sameDay, timeOfDay } from './time';
 
 const QUICK_REPLIES = {
@@ -89,6 +91,7 @@ function Thread({
   const { conversation, messages, otherLastReadAt } = thread;
   const send = useSendMessage(id);
   const sendPhoto = useSendPhoto(id);
+  const unsend = useUnsendMessage(id);
   const [photoProblem, setPhotoProblem] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
@@ -218,6 +221,19 @@ function Thread({
                   message={message}
                   showTime={groupEnd}
                   official={subject.official && !message.mine}
+                  onUnsend={
+                    canUnsend(message)
+                      ? () => {
+                          const seenIt =
+                            otherLastReadAt &&
+                            new Date(otherLastReadAt) >= new Date(message.createdAt);
+                          const question = seenIt
+                            ? `${conversation.otherParty.name} has already seen this message. Unsend it anyway?`
+                            : 'Unsend this message? They’ll see “Message deleted”.';
+                          if (window.confirm(question)) unsend.mutate(message.id);
+                        }
+                      : undefined
+                  }
                 />
                 {message.id === lastMine?.id && seen && (
                   <p className="mt-0.5 text-right text-xs text-subtle">Seen</p>
@@ -228,10 +244,10 @@ function Thread({
         </ol>
       </div>
 
-      {(send.error || sendPhoto.error || photoProblem) && (
+      {(send.error || sendPhoto.error || unsend.error || photoProblem) && (
         <div className="px-3 sm:px-5">
           <Alert tone="error" className="mb-2">
-            {photoProblem ?? (send.error ?? sendPhoto.error)!.message}
+            {photoProblem ?? (send.error ?? sendPhoto.error ?? unsend.error)!.message}
           </Alert>
         </div>
       )}
@@ -392,17 +408,44 @@ function RequestEvent({
   );
 }
 
+/** Your own text or photo, sent in the last 15 minutes and not already unsent. */
+function canUnsend(message: ChatMessage): boolean {
+  return (
+    message.mine &&
+    message.id > 0 &&
+    !message.deleted &&
+    message.kind !== 'request' &&
+    Date.now() - new Date(message.createdAt).getTime() < UNSEND_WINDOW_MS
+  );
+}
+
 function Bubble({
   message,
   showTime,
   official = false,
+  onUnsend,
 }: {
   message: ChatMessage;
   showTime: boolean;
   /** From the RentSource team, as the user sees it: tinted, outlined, with the logo. */
   official?: boolean;
+  onUnsend?: () => void;
 }) {
   const pending = message.id < 0;
+  if (message.deleted) {
+    return (
+      <div className={`flex flex-col ${message.mine ? 'items-end' : 'items-start'}`}>
+        <div className="rounded-2xl px-3.5 py-2 text-sm italic text-subtle ring-1 ring-line">
+          {MESSAGE_DELETED_TEXT}
+        </div>
+        {showTime && (
+          <span className="mb-2 mt-0.5 px-1 text-[0.6875rem] text-subtle">
+            {timeOfDay(message.createdAt)}
+          </span>
+        )}
+      </div>
+    );
+  }
   return (
     <div
       className={`flex flex-col motion-safe:animate-message-in ${message.mine ? 'items-end' : 'items-start'}`}
@@ -439,6 +482,15 @@ function Bubble({
         <span className="mb-2 mt-0.5 px-1 text-[0.6875rem] text-subtle">
           {pending ? 'Sending…' : timeOfDay(message.createdAt)}
         </span>
+      )}
+      {onUnsend && (
+        <button
+          type="button"
+          onClick={onUnsend}
+          className="mb-1 px-1 text-[0.6875rem] font-semibold text-subtle underline-offset-2 hover:text-ink hover:underline"
+        >
+          Unsend
+        </button>
       )}
     </div>
   );

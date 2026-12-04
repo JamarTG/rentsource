@@ -1,0 +1,1 @@
+ALTER TABLE `messages` ADD `deleted_at` datetime(3);

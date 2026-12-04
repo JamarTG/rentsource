@@ -76,6 +76,7 @@ export async function reportConversation(
       kind: messages.kind,
       body: messages.body,
       photoKey: messages.photoKey,
+      deletedAt: messages.deletedAt,
       createdAt: messages.createdAt,
     })
     .from(messages)
@@ -88,6 +89,7 @@ export async function reportConversation(
     body: m.body,
     photoUrl: m.photoKey ? storage.publicUrl(`${m.photoKey}.webp`) : null,
     createdAt: m.createdAt.toISOString(),
+    deleted: m.deletedAt !== null,
   }));
 
   await db.insert(conversationReports).values({

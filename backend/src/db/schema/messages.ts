@@ -63,6 +63,11 @@ export const messages = mysqlTable(
     photoHeight: int('photo_height'),
     enquiryId: ref('enquiry_id').references(() => enquiries.id, { onDelete: 'set null' }),
     emailedAt: utcDatetime('emailed_at'),
+    /**
+     * When the sender unsent it. The text and photo are kept for staff (reports) for 30 days,
+     * then wiped by a job.
+     */
+    deletedAt: utcDatetime('deleted_at'),
     createdAt: timestamps.createdAt,
   },
   (t) => [
