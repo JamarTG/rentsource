@@ -12,7 +12,7 @@ import { Alert } from '@/components/ui/Alert';
 import { PillRow, PillToggle } from '@/components/ui/PillToggle';
 import { Button } from '@/components/ui/Button';
 import { PageSpinner, Spinner } from '@/components/ui/Spinner';
-import { CheckIcon, WarningIcon, XIcon } from '@/components/ui/icons';
+import { CheckIcon, XIcon } from '@/components/ui/icons';
 import { useAdminListings, useModerate } from '@/features/admin/hooks';
 import { Pagination } from '@/features/listings/SearchFilters';
 import { Highlight } from '@/features/admin/Highlight';
@@ -113,17 +113,17 @@ function ModerationCard({ listing }: { listing: AdminListing }) {
         </div>
         <div className="min-w-0 flex-1 space-y-1 text-sm">
           {flags.length > 0 && (
-            <ul className="mb-2 space-y-0.5 rounded-lg bg-accent-100 px-3 py-2 text-[0.8125rem] text-ink">
-              {flags.map((flag) => (
-                <li key={flag.kind} className="flex items-start gap-1.5">
-                  <WarningIcon className="mt-0.5 size-3.5 shrink-0 text-accent-600" />
-                  <span>
-                    <strong className="font-semibold">{flag.label}</strong>
+            <div className="mb-2 border-l-2 border-accent-400 pl-3 text-[0.8125rem]">
+              <p className="font-semibold text-ink">Flagged by the automatic check</p>
+              <ul className="mt-0.5 text-subtle">
+                {flags.map((flag) => (
+                  <li key={flag.kind}>
+                    {flag.label}
                     {flag.words.length > 0 && <>: {flag.words.join(', ')}</>}
-                  </span>
-                </li>
-              ))}
-            </ul>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={listing.status} />

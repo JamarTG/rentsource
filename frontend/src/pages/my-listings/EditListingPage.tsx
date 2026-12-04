@@ -75,9 +75,9 @@ function StatusPanel({ listing }: { listing: OwnerListing }) {
       {(created?.created || submit.isSuccess) && !problems && (
         <Alert tone="success">
           {listing.status === 'active'
-            ? 'Your listing is live. Renters can find it now.'
+            ? 'Your listing is live.'
             : listing.status === 'pending_review'
-              ? "Sent for a person to check. It's hidden until they approve it, and we'll email you when it's live."
+              ? "Sent for a check. We'll email you when it's live."
               : 'Listing saved as a draft. Submit it when you are ready.'}
         </Alert>
       )}
@@ -190,7 +190,7 @@ function EditDetails({ listing }: { listing: OwnerListing }) {
       {saved && (
         <Alert tone="success" className="mb-6">
           {listing.status === 'pending_review'
-            ? "Changes sent for a person to check. It's hidden until they approve it."
+            ? 'Sent for a check. Hidden until approved.'
             : 'Changes saved.'}
         </Alert>
       )}

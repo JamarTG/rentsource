@@ -153,7 +153,7 @@ describe('editing a live listing', () => {
     // Not saved: the owner is told what to fix.
     const res = await owner.put(`/api/my/listings/${id}`, dirty);
     expect(res.status).toBe(422);
-    expect(res.body.error.fieldErrors.description[0]).toMatch(/offensive language/);
+    expect(res.body.error.fieldErrors.description[0]).toMatch(/offensive words/);
     expect((await client().get(`/api/listings/${slug}`)).body.listing.description).not.toMatch(
       /Rass/,
     );

@@ -100,25 +100,25 @@ export function checkListing(listing: CheckableListing): CheckResult {
     const bad = findBadWords(text);
     if (bad.length) {
       allBad.push(...bad);
-      add(field, `Please remove offensive language: ${quote(bad)}.`);
+      add(field, `Remove offensive words: ${quote(bad)}.`);
     }
     const contact = findContactDetails(text);
     if (contact.length) {
       allContact.push(...contact);
       add(
         field,
-        `Remove phone numbers, emails and links (${quote(contact)}). Renters message you on the site, and you can show your WhatsApp in your contact settings.`,
+        `Remove contact details: ${quote(contact)}. Add them in your contact settings instead.`,
       );
     }
   }
 
   const shoutingTitle = isShouting(listing.title, 8);
   const shoutingDescription = isShouting(listing.description, 40);
-  if (shoutingTitle) add('title', "Please don't write mostly in capital letters.");
-  if (shoutingDescription) add('description', "Please don't write mostly in capital letters.");
+  if (shoutingTitle) add('title', 'Avoid writing in all capitals.');
+  if (shoutingDescription) add('description', 'Avoid writing in all capitals.');
 
   const lowPrice = listing.priceCents < MIN_SENSIBLE_PRICE_CENTS;
-  if (lowPrice) add('priceCents', 'This price looks too low. Check the amount.');
+  if (lowPrice) add('priceCents', 'This price looks too low.');
 
   const flags: AutoFlag[] = [];
   if (allBad.length)

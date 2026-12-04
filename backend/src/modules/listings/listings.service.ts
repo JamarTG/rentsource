@@ -200,9 +200,7 @@ async function runCheck(listing: Listing): Promise<CheckResult> {
       label: 'Same title as another of their listings',
       words: [],
     });
-    (result.fieldErrors.title ??= []).push(
-      'You already have a listing with this title. Edit that one, or give this one a different title.',
-    );
+    (result.fieldErrors.title ??= []).push('You already have a listing with this title.');
   }
   return result;
 }
@@ -216,7 +214,7 @@ function stopUnlessSentToReview(result: CheckResult, sendToReview: boolean) {
   throw new HttpError(
     422,
     'auto_flagged',
-    'Some things in your listing look off. Fix them, or send it for a person to check.',
+    'Fix the marked fields, or send it to us to check.',
     result.fieldErrors,
   );
 }

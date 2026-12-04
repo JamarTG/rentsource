@@ -1,4 +1,3 @@
-import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { ApiError } from '@/lib/api';
 
@@ -33,29 +32,30 @@ export function FlaggedNotice({
   className?: string;
 }) {
   return (
-    <Alert tone="warning" title="Some things look off" className={className}>
-      <ul className="mt-1 list-disc space-y-1 pl-5">
+    <div className={`rounded-2xl bg-surface p-4 text-sm sm:p-5 ${className}`} role="status">
+      <p className="font-semibold">Fix before posting</p>
+      <ul className="mt-3 divide-y divide-line border-y border-line">
         {Object.entries(problems).flatMap(([field, messages]) =>
           messages.map((message) => (
-            <li key={field + message}>
-              <strong className="font-semibold">{FIELD_LABELS[field] ?? field}:</strong> {message}
+            <li key={field + message} className="py-2.5">
+              <p className="text-[0.8125rem] text-subtle">{FIELD_LABELS[field] ?? field}</p>
+              <p className="mt-0.5">{message}</p>
             </li>
           )),
         )}
       </ul>
-      <p className="mt-3">
-        Fix these and it goes live straight away. Think it's fine as it is? Send it for a person to
-        check. It stays hidden until they approve it.
-      </p>
-      <Button
-        variant="secondary"
-        size="sm"
-        className="mt-3"
-        onClick={onSendAnyway}
-        loading={sending}
-      >
-        Send for a person to check
-      </Button>
-    </Alert>
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-subtle">Or send it to us to check. It stays hidden until approved.</p>
+        <Button
+          variant="secondary"
+          size="sm"
+          className="shrink-0 self-start sm:self-auto"
+          onClick={onSendAnyway}
+          loading={sending}
+        >
+          Send for a check
+        </Button>
+      </div>
+    </div>
   );
 }
