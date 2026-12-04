@@ -12,7 +12,6 @@ import {
   listings,
   messages,
   orders,
-  ownerContactSettings,
   savedSearches,
   sessions,
   users,
@@ -112,7 +111,6 @@ export async function deleteAccount(
     await tx.update(messages).set({ body: DELETED_MESSAGE_BODY }).where(eq(messages.senderId, uid));
     await tx.delete(favourites).where(eq(favourites.userId, uid));
     await tx.delete(savedSearches).where(eq(savedSearches.userId, uid));
-    await tx.delete(ownerContactSettings).where(eq(ownerContactSettings.userId, uid));
     // Verification: drop requests that never became a payment; keep approved ones as the
     // payment record (business name and fee), without the contact details.
     await tx

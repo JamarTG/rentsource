@@ -31,8 +31,8 @@ export function PrivacyPage() {
             and photos. We remove location data (GPS) from photos when you upload them.
           </li>
           <li>
-            <strong>Contact settings:</strong> the phone or WhatsApp number you choose to show
-            renters.
+            <strong>Phone number</strong> (optional): kept private for your account and payments. It
+            is never shown on your listings.
           </li>
           <li>
             <strong>Messages and rental requests</strong> you send or receive on the site, including
@@ -86,11 +86,9 @@ export function PrivacyPage() {
             initial and the date you joined.
           </li>
           <li>
-            <strong>Signed-in members:</strong> the contact methods you switch on for your listings.
-          </li>
-          <li>
             <strong>The person you're dealing with:</strong> your messages and rental requests,
-            including the details you put in them.
+            including the details you put in them. Your email and phone number are only shared if
+            you write them in a message yourself.
           </li>
           <li>
             <strong>Our staff:</strong> to review listings, handle reports and support you. If
@@ -134,7 +132,7 @@ export function PrivacyPage() {
             from the address on your account and we'll send it within 30 days.
           </li>
           <li>
-            <strong>Correct it.</strong> Edit your profile, listings and contact settings yourself.
+            <strong>Correct it.</strong> Edit your profile and listings yourself.
           </li>
           <li>
             <strong>Delete it.</strong> Delete your account from{' '}

@@ -2,7 +2,6 @@ import { Router } from 'express';
 import { eq } from 'drizzle-orm';
 import {
   changePasswordSchema,
-  contactSettingsSchema,
   deleteAccountSchema,
   verificationApplicationSchema,
   updateProfileSchema,
@@ -16,7 +15,6 @@ import { changePassword } from '../auth/auth.service.js';
 import { clearSessionCookie } from '../auth/session.service.js';
 import { deleteAccount } from './data-rights.service.js';
 import { applyForVerification, getMyVerification } from '../verification/verification.service.js';
-import { getContactSettings, saveContactSettings } from '../listings/contact.service.js';
 import { toCurrentUser } from './account.serializer.js';
 
 export const accountRouter = Router();
@@ -36,15 +34,6 @@ accountRouter.post('/password', authLimiter, async (req, res) => {
   const input = parseInput(changePasswordSchema, req.body);
   await changePassword(currentUser(req), req.sessionId!, input.currentPassword, input.newPassword);
   res.status(204).end();
-});
-
-accountRouter.get('/contact', async (req, res) => {
-  res.json({ contact: await getContactSettings(currentUser(req).id) });
-});
-
-accountRouter.put('/contact', async (req, res) => {
-  const input = parseInput(contactSettingsSchema, req.body);
-  res.json({ contact: await saveContactSettings(currentUser(req).id, input) });
 });
 
 /** Erases the account. Needs the password (or DELETE for Google-only accounts); signs out everywhere. */

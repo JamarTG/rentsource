@@ -13,14 +13,7 @@ import { and, inArray, like } from 'drizzle-orm';
 import sharp from 'sharp';
 import { isProduction } from '../../config/env.js';
 import { db, pool } from '../client.js';
-import {
-  categories,
-  listingPhotos,
-  listings,
-  ownerContactSettings,
-  parishes,
-  users,
-} from '../schema/index.js';
+import { categories, listingPhotos, listings, parishes, users } from '../schema/index.js';
 import { processListingPhoto } from '../../lib/images.js';
 import { logger } from '../../lib/logger.js';
 import { uniqueSlug } from '../../lib/slug.js';
@@ -117,47 +110,8 @@ async function removeDemoData(): Promise<number> {
   return listingIds.length;
 }
 
-/**
- * A mix of contact preferences so every combination appears on listing pages.
- * 876-555-01xx numbers are in the range reserved for fictional use, so they reach nobody.
- */
-const DEMO_CONTACTS = [
-  {
-    showEmail: true,
-    phoneNumber: '876-555-0101',
-    showPhone: true,
-    whatsappNumber: '876-555-0101',
-    showWhatsapp: true,
-  },
-  {
-    showEmail: true,
-    phoneNumber: null,
-    showPhone: false,
-    whatsappNumber: '876-555-0102',
-    showWhatsapp: true,
-  },
-  {
-    showEmail: true,
-    phoneNumber: '876-555-0103',
-    showPhone: true,
-    whatsappNumber: null,
-    showWhatsapp: false,
-  },
-  {
-    showEmail: true,
-    phoneNumber: null,
-    showPhone: false,
-    whatsappNumber: null,
-    showWhatsapp: false,
-  },
-  {
-    showEmail: false,
-    phoneNumber: '876-555-0105',
-    showPhone: true,
-    whatsappNumber: '876-555-0106',
-    showWhatsapp: true,
-  },
-];
+/** 876-555-01xx numbers are reserved for fictional use, so they reach nobody. */
+const demoPhone = (index: number) => `876-555-01${String(index + 1).padStart(2, '0')}`;
 
 async function createDemoOwners(): Promise<number[]> {
   const ids: number[] = [];
@@ -170,13 +124,11 @@ async function createDemoOwners(): Promise<number[]> {
         // Random password nobody knows: demo accounts can't be logged into.
         passwordHash: await hashPassword(randomBytes(32).toString('hex')),
         emailVerifiedAt: new Date(),
+        phone: demoPhone(index),
         createdAt: new Date(Date.now() - (200 + index * 90) * DAY_MS),
       })
       .$returningId();
     ids.push(created!.id);
-    await db
-      .insert(ownerContactSettings)
-      .values({ userId: created!.id, ...DEMO_CONTACTS[index % DEMO_CONTACTS.length]! });
   }
   return ids;
 }

@@ -39,9 +39,6 @@ export const authLimiter = limiter(
 /** Endpoints that send email: stops them being used to spam inboxes. */
 export const emailLimiter = limiter(60, 5, 'Too many emails requested. Please try again later.');
 
-/** Revealing owner contact details: generous for real use, but stops bulk harvesting. */
-export const contactLimiter = limiter(60, 60, 'Too many contact requests. Please try again later.');
-
 /** Photo uploads (each is CPU-heavy to process). */
 export const uploadLimiter = limiter(60, 120, 'Too many uploads. Please try again later.');
 
