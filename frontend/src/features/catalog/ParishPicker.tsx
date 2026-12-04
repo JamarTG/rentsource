@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router';
+import { searchPath } from '@rentsource/shared';
 import { DropdownMenu, menuItemClass, menuTriggerClass } from '@/components/ui/DropdownMenu';
 import { CheckIcon, MapPinIcon } from '@/components/ui/icons';
 import { setPreferredParish, usePreferredParish } from '@/lib/preferredParish';
@@ -13,7 +14,7 @@ export function ParishPicker() {
   const choose = (slug: string | null, close: () => void) => {
     setPreferredParish(slug);
     close();
-    navigate(slug ? `/?parish=${slug}` : '/');
+    navigate(searchPath(null, slug));
   };
 
   return (

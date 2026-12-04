@@ -1,20 +1,23 @@
 import type { Category } from '@rentsource/shared';
+import { Link } from 'react-router';
 import { useCategories } from '@/features/catalog/hooks';
 
 /**
  * "Browse by category" tree. With nothing selected it lists every category; once one is
  * chosen it shows that category (bold when selected) with its subcategories indented.
- * Each shows how many listings match the current search, e.g. "Generators (4)".
+ * Each shows how many listings match the current search, e.g. "Generators (4)". They're
+ * real links (to /rent/<category>/...), so Google can follow them to every category page.
  */
 export function CategorySidebar({
   active,
   counts,
-  onSelect,
+  hrefFor,
 }: {
   active?: string;
   /** Matching listings per category slug; omitted while results load. */
   counts?: Record<string, number>;
-  onSelect: (slug: string) => void;
+  /** The address for this category with the current filters ('' = all categories). */
+  hrefFor: (slug: string) => string;
 }) {
   const { data: categories } = useCategories();
   if (!categories) return null;
@@ -27,9 +30,9 @@ export function CategorySidebar({
     const count = slug && counts ? (counts[slug] ?? 0) : null;
     return (
       <li key={slug || 'all'}>
-        <button
-          type="button"
-          onClick={() => onSelect(slug)}
+        <Link
+          to={hrefFor(slug)}
+          preventScrollReset
           aria-current={selected || undefined}
           className={`group block w-full py-1 text-left lowercase ${level ? 'pl-4' : ''} ${selected ? 'font-bold' : ''} ${count === 0 && !selected ? 'text-muted' : ''}`}
         >
@@ -37,7 +40,7 @@ export function CategorySidebar({
           {count !== null && (
             <span className="font-normal text-subtle"> ({count.toLocaleString('en-JM')})</span>
           )}
-        </button>
+        </Link>
       </li>
     );
   };

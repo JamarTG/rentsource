@@ -3,6 +3,7 @@ import {
   formatJMD,
   MAX_SAVED_SEARCHES,
   PRICE_PERIOD_LABELS,
+  searchPath,
   type SavedSearch,
   type SavedSearchQuery,
 } from '@rentsource/shared';
@@ -36,8 +37,11 @@ export function toParams(query: SavedSearchQuery): Record<string, string> {
   return Object.fromEntries(Object.entries(clean(query)).map(([k, v]) => [k, String(v)]));
 }
 
+/** Clean address (category and parish in the path), e.g. /rent/generators/st-ann?q=honda. */
 export function resultsUrl(query: SavedSearchQuery): string {
-  return `${env.APP_URL}/?${new URLSearchParams(toParams(query))}`;
+  const { category, parish, ...rest } = toParams(query);
+  const search = new URLSearchParams(rest).toString();
+  return `${env.APP_URL}${searchPath(category, parish)}${search ? `?${search}` : ''}`;
 }
 
 async function labelFor(query: SavedSearchQuery): Promise<string> {

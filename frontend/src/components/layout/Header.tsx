@@ -5,6 +5,7 @@ import { Container } from '@/components/ui/Container';
 import { DropdownMenu, menuItemClass, menuTriggerClass } from '@/components/ui/DropdownMenu';
 import { useAdminQueue } from '@/features/admin/hooks';
 import { useCurrentUser, useIsAdmin, useLogout } from '@/features/auth/hooks';
+import { parseSearchPath, readFilters, searchHref } from '@/features/listings/useSearchFilters';
 import { MessagesIndicator } from '@/features/messages/MessagesIndicator';
 import { useUnreadMessages } from '@/features/messages/hooks';
 import { SavedSearchesMenu, SaveSearchToggle } from '@/features/saved-searches/SearchBarSaved';
@@ -174,27 +175,23 @@ function HeaderSearch({ className = '' }: { className?: string }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [params] = useSearchParams();
-  const onBrowse = location.pathname === '/';
-  const currentQ = onBrowse ? (params.get('q') ?? '') : '';
+  const onBrowse = parseSearchPath(location.pathname) !== null;
+  const filters = onBrowse ? readFilters(location.pathname, params) : {};
+  const currentQ = filters.q ?? '';
   const [text, setText] = useState(currentQ);
   const [focused, setFocused] = useState(false);
   const isAdmin = useIsAdmin();
   useEffect(() => setText(currentQ), [currentQ]);
   const savable =
     onBrowse && !isAdmin
-      ? Object.fromEntries(
-          [...params.entries()].filter(([key, value]) => value && key !== 'sort' && key !== 'page'),
-        )
+      ? (Object.fromEntries(
+          Object.entries(filters).filter(([key]) => key !== 'sort' && key !== 'page'),
+        ) as Record<string, string>)
       : {};
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    const next = new URLSearchParams(onBrowse ? params : undefined);
-    const q = text.trim();
-    if (q) next.set('q', q);
-    else next.delete('q');
-    next.delete('page');
-    navigate({ pathname: '/', search: next.toString() });
+    navigate(searchHref({ ...filters, q: text.trim() || undefined, page: undefined }));
   };
 
   return (

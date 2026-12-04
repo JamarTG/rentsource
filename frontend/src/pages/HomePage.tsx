@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { HOME_TITLE, searchPageTitle } from '@rentsource/shared';
 import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
@@ -13,7 +14,9 @@ import {
 import { useListingSearch } from '@/features/listings/hooks';
 import { ListingGrid, ListingGridSkeleton, ListingList } from '@/features/listings/ListingCard';
 import { FilterDrawer, Pagination } from '@/features/listings/SearchFilters';
-import { useSearchFilters } from '@/features/listings/useSearchFilters';
+import { searchHref, useSearchFilters } from '@/features/listings/useSearchFilters';
+import { useCategories, useParishes } from '@/features/catalog/hooks';
+import { useDocumentTitle } from '@/lib/useDocumentTitle';
 
 const VIEW_KEY = 'rentsource:view';
 
@@ -47,6 +50,7 @@ export function HomePage() {
   const [allFiltersOpen, setAllFiltersOpen] = useState(false);
   const [view, setView] = useViewMode();
   const filtered = Boolean(filters.q || filters.category || activeCount);
+  usePageTitle(filters.category, filters.parish);
 
   const resultsPane = useRef<HTMLDivElement>(null);
   const scrollToTop = () => {
@@ -63,7 +67,7 @@ export function HomePage() {
     <CategorySidebar
       active={filters.category}
       counts={data?.categoryCounts}
-      onSelect={(category) => update({ category })}
+      hrefFor={(category) => searchHref({ ...filters, category, page: undefined })}
     />
   );
 
@@ -163,6 +167,19 @@ export function HomePage() {
         <AllFilters filters={filters} onChange={update} categoryNav={categoryNav} />
       </FilterDrawer>
     </Container>
+  );
+}
+
+/** Same title the server gives this page (see shared/src/seo.ts), kept up to date as filters change. */
+function usePageTitle(categorySlug?: string, parishSlug?: string) {
+  const { data: categories } = useCategories();
+  const { data: parishes } = useParishes();
+  const category = categories
+    ?.flatMap((c) => [c, ...c.children])
+    .find((c) => c.slug === categorySlug);
+  const parish = parishes?.find((p) => p.slug === parishSlug);
+  useDocumentTitle(
+    categorySlug || parishSlug ? searchPageTitle(category?.name, parish?.name) : HOME_TITLE,
   );
 }
 
