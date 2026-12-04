@@ -79,7 +79,13 @@ export async function listOwnerListings(ownerId: number): Promise<OwnerListing[]
   return rows.map((row) => toOwnerListing(row, photos.get(row.id) ?? [], promotions.get(row.id)));
 }
 
-export async function createListing(owner: User, data: ListingData): Promise<Listing> {
+export async function createListing(
+  owner: User,
+  data: ListingData,
+  sendToReview = false,
+): Promise<Listing> {
+  // Checked on creation too (e.g. "Save as draft"), so problems show before anything is saved.
+  stopUnlessSentToReview(checkListing(data), sendToReview);
   await assertReferences(data);
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
@@ -115,18 +121,18 @@ export async function updateListing(
   const availabilityChanged = data.availabilityStatus !== listing.availabilityStatus;
   // Re-check what the public sees. Otherwise someone could get a clean listing live, then edit
   // the words in. A flagged edit takes an approved listing back to staff review.
-  const recheck = APPROVED.includes(listing.status) || listing.status === 'pending_review';
-  const result = recheck ? await runCheck({ ...listing, ...data }) : null;
-  const flags = result?.flags ?? [];
-  // A live listing only changes if it's clean, or the owner chose to send it to staff.
-  if (result && APPROVED.includes(listing.status)) stopUnlessSentToReview(result, sendToReview);
+  // Every save is checked, drafts included, so problems show while editing, not only on posting.
+  const result = await runCheck({ ...listing, ...data });
+  const flags = result.flags;
+  // Changes only save if they're clean, or the owner chose to send them to staff anyway.
+  if (listing.status !== 'pending_review') stopUnlessSentToReview(result, sendToReview);
   const backToReview = APPROVED.includes(listing.status) && flags.length > 0;
   await db
     .update(listings)
     .set({
       ...data,
       ...(availabilityChanged ? { availabilityUpdatedAt: new Date() } : {}),
-      ...(recheck ? { autoFlags: flags.length ? flags : null } : {}),
+      autoFlags: flags.length ? flags : null,
       ...(backToReview ? { status: 'pending_review' as const, submittedAt: new Date() } : {}),
     })
     .where(and(eq(listings.id, listing.id), inArray(listings.status, EDITABLE)));

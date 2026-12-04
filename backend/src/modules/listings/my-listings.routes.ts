@@ -40,7 +40,11 @@ const sendToReview = (req: { query: Record<string, unknown> }) => req.query.send
 // Creating and changing listings requires a confirmed email address.
 myListingsRouter.post('/', requireVerifiedEmail, async (req, res) => {
   const data = parseInput(listingInputSchema, req.body);
-  res.status(201).json(await respond(await listingsService.createListing(currentUser(req), data)));
+  res
+    .status(201)
+    .json(
+      await respond(await listingsService.createListing(currentUser(req), data, sendToReview(req))),
+    );
 });
 
 myListingsRouter.put('/:id', requireVerifiedEmail, async (req, res) => {

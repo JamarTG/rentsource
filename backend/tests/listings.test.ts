@@ -139,7 +139,10 @@ describe('moderation', () => {
     const { client: owner } = await registerVerifiedUser();
     const { client: admin } = await registerAdmin();
     // A flagged listing the owner sent to staff anyway (a clean one would go live on submit).
-    const { body } = await owner.post('/api/my/listings', await listingInput({ priceCents: 100 }));
+    const { body } = await owner.post(
+      '/api/my/listings?sendToReview=1',
+      await listingInput({ priceCents: 100 }),
+    );
     const id = body.listing.id;
     await owner.upload(`/api/my/listings/${id}/photos`, await testPng());
     await owner.post(`/api/my/listings/${id}/submit?sendToReview=1`);

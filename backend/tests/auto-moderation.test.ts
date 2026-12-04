@@ -78,7 +78,11 @@ describe('checkListing', () => {
 
 describe('submitting a listing', () => {
   async function draftWithPhoto(owner: ReturnType<typeof client>, overrides = {}) {
-    const { body } = await owner.post('/api/my/listings', await listingInput(overrides));
+    // Saved as a draft even if flagged, so the posting step can be tested.
+    const { body } = await owner.post(
+      '/api/my/listings?sendToReview=1',
+      await listingInput(overrides),
+    );
     await owner.upload(`/api/my/listings/${body.listing.id}/photos`, await testPng());
     return body.listing as { id: number; slug: string };
   }
@@ -175,5 +179,48 @@ describe('editing a live listing', () => {
     );
     expect(res.status).toBe(200);
     expect(res.body.listing.status).toBe('active');
+  });
+});
+
+describe('everywhere people write', () => {
+  it('checks drafts while they are being edited, not only when posted', async () => {
+    const { client: owner } = await registerVerifiedUser();
+    const { body } = await owner.post('/api/my/listings', await listingInput());
+    const res = await owner.put(
+      `/api/my/listings/${body.listing.id}`,
+      await listingInput({ description: 'IDK fuck this, just rent it' }),
+    );
+    expect(res.status).toBe(422);
+    expect(res.body.error.fieldErrors.description[0]).toMatch(/offensive words/);
+  });
+
+  it('checks a new listing when it is first saved', async () => {
+    const { client: owner } = await registerVerifiedUser();
+    const res = await owner.post(
+      '/api/my/listings',
+      await listingInput({ title: 'Rass generator for rent' }),
+    );
+    expect(res.status).toBe(422);
+    expect(res.body.error.fieldErrors.title).toBeDefined();
+  });
+
+  it('checks Wanted posts, which go live straight away', async () => {
+    const { client: c } = await registerVerifiedUser();
+    const post = {
+      title: 'Need a bloodclaat generator',
+      description: 'For a party this weekend, call 876-555-1234',
+      categoryId: (await listingInput()).categoryId,
+      parishId: (await listingInput()).parishId,
+    };
+    const res = await c.post('/api/my/wanted', post);
+    expect(res.status).toBe(422);
+    expect(Object.keys(res.body.error.fieldErrors).sort()).toEqual(['description', 'title']);
+
+    const clean = await c.post('/api/my/wanted', {
+      ...post,
+      title: 'Need a generator',
+      description: 'For a party this weekend in Kingston.',
+    });
+    expect(clean.status).toBe(201);
   });
 });

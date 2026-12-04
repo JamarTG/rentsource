@@ -75,6 +75,38 @@ export function isShouting(text: string, minLetters: number): boolean {
 /** The fields people write in, as the listing form names them. */
 const TEXT_FIELDS = ['title', 'description', 'conditions', 'deliveryNotes', 'area'] as const;
 
+/**
+ * Swear words and contact details in any set of text fields (Wanted posts use this), with
+ * the owner's messages keyed by field. Empty when clean.
+ */
+export function checkText(fields: Record<string, string | null | undefined>): CheckResult {
+  const fieldErrors: Record<string, string[]> = {};
+  const bad: string[] = [];
+  const contact: string[] = [];
+  for (const [field, text] of Object.entries(fields)) {
+    if (!text) continue;
+    const b = findBadWords(text);
+    const c = findContactDetails(text);
+    if (b.length) (fieldErrors[field] ??= []).push(`Remove offensive words: ${quote(b)}.`);
+    if (c.length)
+      (fieldErrors[field] ??= []).push(
+        `Remove contact details: ${quote(c)}. People reply to you on the site.`,
+      );
+    bad.push(...b);
+    contact.push(...c);
+  }
+  const flags: AutoFlag[] = [];
+  if (bad.length)
+    flags.push({ kind: 'language', label: 'Offensive language', words: [...new Set(bad)] });
+  if (contact.length)
+    flags.push({
+      kind: 'contact',
+      label: 'Phone number, email or link in the text',
+      words: [...new Set(contact)],
+    });
+  return { flags, fieldErrors };
+}
+
 const quote = (words: string[]) => words.map((w) => `"${w}"`).join(', ');
 
 export interface CheckResult {
