@@ -23,7 +23,7 @@ export function applyServerErrors<T extends FieldValues>(
 }
 
 /** Only allow redirects to paths on this site (prevents open-redirect attacks via ?next=). */
-export function safeRedirect(next: string | null, fallback = '/account'): string {
+export function safeRedirect(next: string | null, fallback = '/'): string {
   if (!next || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\'))
     return fallback;
   return next;

@@ -68,7 +68,7 @@ async function findBy(column: typeof users.googleSub | typeof users.email, value
  * - no account: create one, already confirmed, with no password until they set one.
  * Using the button counts as agreeing to the terms (the page says so next to it).
  */
-export async function signInWithGoogle(code: string): Promise<User> {
+export async function signInWithGoogle(code: string): Promise<{ user: User; created: boolean }> {
   const profile = await verify(code);
   // Google only vouches for emails it has confirmed; never link or create on anything less.
   if (!profile.emailVerified) {
@@ -95,7 +95,7 @@ export async function signInWithGoogle(code: string): Promise<User> {
         .where(eq(users.id, user.id));
       user = (await findBy(users.googleSub, profile.sub))!;
     }
-    return user;
+    return { user, created: false };
   }
 
   try {
@@ -112,5 +112,5 @@ export async function signInWithGoogle(code: string): Promise<User> {
     // Two taps at once: the second finds the account the first made.
     if (!isDuplicateKeyError(error)) throw error;
   }
-  return (await findBy(users.googleSub, profile.sub))!;
+  return { user: (await findBy(users.googleSub, profile.sub))!, created: true };
 }

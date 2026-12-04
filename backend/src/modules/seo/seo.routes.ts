@@ -172,7 +172,7 @@ for (const [path, [heading, description, index]] of Object.entries(FIXED)) {
 }
 
 /** Signed-in areas: real pages, but nothing for search engines. */
-const PRIVATE = /^\/(my|account|admin|messages|checkout)(\/|$)/;
+const PRIVATE = /^\/(my|account|admin|messages|checkout|welcome)(\/|$)/;
 
 seoRouter.get('/wanted/:id', (req, res) =>
   // Short-lived, one-line posts: useful to visitors, too thin to help the site in Google.

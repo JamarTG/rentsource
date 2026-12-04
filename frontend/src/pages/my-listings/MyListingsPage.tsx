@@ -14,6 +14,7 @@ import { CardPhotos } from '@/features/listings/CardPhotos';
 import { LISTING_GRID } from '@/features/listings/ListingCard';
 import { priceParts } from '@/features/listings/format';
 import { useParishes } from '@/features/catalog/hooks';
+import { GettingStarted } from '@/features/onboarding/GettingStarted';
 
 export function MyListingsPage() {
   const { data: listings, isPending, isError } = useMyListings();
@@ -25,6 +26,7 @@ export function MyListingsPage() {
         description="Everything you've listed for rent."
         action={<ButtonLink to="/my/listings/new">List an item</ButtonLink>}
       />
+      <GettingStarted className="mb-8" />
 
       <div>
         {isPending && <PageSpinner />}

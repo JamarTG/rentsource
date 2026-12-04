@@ -14,6 +14,7 @@ import { CheckoutPage } from '@/pages/checkout/CheckoutPage';
 import { OrderStatusPage } from '@/pages/checkout/OrderStatusPage';
 import { TestPaymentPage } from '@/pages/checkout/TestPaymentPage';
 import { HomePage } from '@/pages/HomePage';
+import { WelcomePage } from '@/pages/WelcomePage';
 import { PrivacyPage } from '@/pages/legal/PrivacyPage';
 import { TermsPage } from '@/pages/legal/TermsPage';
 import { ListingPage } from '@/pages/ListingPage';
@@ -53,6 +54,7 @@ export const router = createBrowserRouter([
       { path: 'wanted/new', element: signedIn(<NewWantedPage />) },
       { path: 'wanted/:id', element: <WantedDetailPage /> },
 
+      { path: 'welcome', element: signedIn(<WelcomePage />) },
       { path: 'account', element: signedIn(<AccountPage />) },
       { path: 'my/listings', element: signedIn(<MyListingsPage />) },
       { path: 'my/saved', element: signedIn(<SavedPage />) },
