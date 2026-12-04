@@ -82,6 +82,14 @@ export function SavedSearchesMenu({ onPick }: { onPick: () => void }) {
           </li>
         ))}
       </ul>
+      <Link
+        to="/my/saved?tab=searches"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={onPick}
+        className="mt-1 block border-t border-line px-5 pb-1.5 pt-2.5 text-sm font-semibold text-brand-strong hover:bg-surface"
+      >
+        Manage saved searches
+      </Link>
     </div>
   );
 }
