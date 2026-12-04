@@ -86,21 +86,26 @@ export function TermsPage() {
       <LegalSection title="Fees and payments">
         <LegalList>
           <li>
-            Browsing, messaging and requesting items is free. Owners pay for listing packages and
-            promotions at the prices shown before checkout.
+            Browsing, listing items, messaging and requesting items are free. Listings stay up for a
+            set time and you can renew them free.
           </li>
           <li>
-            Payments are taken by our payment provider. A listing package or promotion starts when
-            it's paid for and, once your listing is live, isn't refundable except where the law
-            requires.
+            We may offer optional paid extras, such as promoting a listing or a verified business
+            badge. Each shows its price before you pay, and you never have to buy one to list or
+            rent.
           </li>
           <li>
-            If we reject your listing before it goes live, you can fix it and send it again, or
-            email{' '}
+            Payments for paid extras are taken by our payment provider. An extra starts when it's
+            paid for and isn't refundable once it has started, except where the law requires. If
+            something goes wrong with one, email{' '}
             <a href={`mailto:${LEGAL.supportEmail}`} className="underline">
               {LEGAL.supportEmail}
-            </a>{' '}
-            about a refund.
+            </a>
+            .
+          </li>
+          <li>
+            Money for a rental (the price and any deposit) is paid between owner and renter. It
+            never goes through {BRAND.name}.
           </li>
         </LegalList>
       </LegalSection>
